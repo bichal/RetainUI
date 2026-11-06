@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.bichal.mods.retainui.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "refmap": "retainui.refmap.json",
+  "mixins": [
+    "GuiMixin",
+    "AbstractContainerScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
