@@ -1,0 +1,50 @@
+name: Debug build log
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mod
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: mod
+      - uses: actions/checkout@v5
+        with:
+          repository: bichal/BichalBuildLogic
+          path: bichal-build-logic
+      - uses: ./bichal-build-logic/.github/actions/gradle-env
+        with:
+          cache-key: debug-retainui
+      - name: Build (capture log)
+        continue-on-error: true
+        run: |
+          chmod +x gradlew
+          ./gradlew buildAndCollect $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/build.log
+      - name: Dump real GlStateManager method signatures
+        if: always()
+        continue-on-error: true
+        run: |
+          JAR=$(find /root/.gradle /home/runner/.gradle -iname "*.jar" 2>/dev/null | while read -r f; do
+            unzip -l "$f" 2>/dev/null | grep -q "com/mojang/blaze3d/platform/GlStateManager.class" && echo "$f" && break
+          done)
+          echo "jar: $JAR" > /tmp/glstatemanager.txt
+          if [ -n "$JAR" ]; then
+            mkdir -p /tmp/extract && cd /tmp/extract
+            unzip -o -q "$JAR" "com/mojang/blaze3d/platform/GlStateManager.class" "com/mojang/blaze3d/platform/GlStateManager\$*.class" 2>/dev/null || true
+            javap -p com/mojang/blaze3d/platform/GlStateManager.class >> /tmp/glstatemanager.txt 2>&1 || true
+          fi
+      - name: Commit log to ci-debug-log branch
+        run: |
+          git config user.name "bichal"
+          git config user.email "116367817+bichal@users.noreply.github.com"
+          git fetch origin ci-debug-log 2>/dev/null && git checkout ci-debug-log || git checkout -b ci-debug-log
+          cp /tmp/build.log ci-debug-log.txt
+          cp /tmp/glstatemanager.txt ci-debug-glstatemanager.txt || true
+          git add ci-debug-log.txt ci-debug-glstatemanager.txt || git add ci-debug-log.txt
+          git commit -m "CI debug log" --allow-empty
+          git push origin ci-debug-log --force
