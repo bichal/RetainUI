@@ -1,6 +1,11 @@
 name: Debug build log
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      cross_repo_token:
+        description: "PAT with read access to bichal/StasisAPI, for this one diagnostic run only -- never stored as a secret"
+        type: string
+        required: false
 permissions:
   contents: write
 jobs:
@@ -24,6 +29,7 @@ jobs:
         with:
           repository: bichal/StasisAPI
           path: stasis-dep
+          token: ${{ inputs.cross_repo_token || github.token }}
       - name: publishToMavenLocal Stasis (diagnostic only -- no real release/tag,
           nothing published outside this runner's throwaway ~/.m2)
         working-directory: stasis-dep
