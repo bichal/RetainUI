@@ -30,25 +30,37 @@ jobs:
           repository: bichal/StasisAPI
           path: stasis-dep
           token: ${{ inputs.cross_repo_token || github.token }}
-      - name: publishToMavenLocal Stasis (diagnostic only -- no real release/tag,
-          nothing published outside this runner's throwaway ~/.m2)
+      - name: Build Stasis and hand-assemble a throwaway local Maven repo from
+          its buildAndCollect jar (diagnostic only -- no real publish task
+          involved, nothing leaves this runner)
         working-directory: stasis-dep
         continue-on-error: true
         run: |
           chmod +x gradlew
-          # publishAllPublicationsToGitHubPagesRepository only writes to the
-          # local build/publish-repo dir (a file:// Gradle repository) --
-          # the actual upload to GitHub Pages is a separate action step in the
-          # real release workflow that we are not running here. Local-only.
-          ./gradlew publishAllPublicationsToGitHubPagesRepository $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/publish.log
-          echo "=== resulting publish-repo layout ===" >> /tmp/publish.log
-          find . -path "*/publish-repo/*" -type f >> /tmp/publish.log 2>&1 || true
+          ./gradlew buildAndCollect $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/publish.log
+          JAR=$(find build/libs -name "*.jar" ! -name "*-sources.jar" | head -1)
+          echo "found jar: $JAR" >> /tmp/publish.log
+          REPO_DIR="$(pwd)/build/hand-repo/net/bichal/mods/stasis-1.21.1/0.1.0"
+          mkdir -p "$REPO_DIR"
+          cp "$JAR" "$REPO_DIR/stasis-1.21.1-0.1.0.jar"
+          printf '%s\n' \
+            '<project xmlns="http://maven.apache.org/POM/4.0.0">' \
+            '  <modelVersion>4.0.0</modelVersion>' \
+            '  <groupId>net.bichal.mods</groupId>' \
+            '  <artifactId>stasis-1.21.1</artifactId>' \
+            '  <version>0.1.0</version>' \
+            '  <packaging>jar</packaging>' \
+            '</project>' \
+            > "$REPO_DIR/stasis-1.21.1-0.1.0.pom"
+          echo "$(pwd)/build/hand-repo" > /tmp/hand-repo-path.txt
+          echo "=== hand-repo layout ===" >> /tmp/publish.log
+          find build/hand-repo -type f >> /tmp/publish.log
       - name: Build (capture log)
         continue-on-error: true
         run: |
           chmod +x gradlew
-          REPO_DIR=$(find "$(pwd)/../stasis-dep" -type d -name "publish-repo" | head -1)
-          echo "stasis publish-repo dir: $REPO_DIR" | tee /tmp/build.log
+          REPO_DIR=$(cat /tmp/hand-repo-path.txt 2>/dev/null || echo "")
+          echo "stasis hand-repo dir: $REPO_DIR" | tee /tmp/build.log
           ./gradlew buildAndCollect "-Pbichal.stasis.maven=file://$REPO_DIR" $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/build.log
       - name: Dump real GlStateManager method signatures
         if: always()
