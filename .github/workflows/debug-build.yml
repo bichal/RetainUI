@@ -36,10 +36,10 @@ jobs:
         continue-on-error: true
         run: |
           chmod +x gradlew
-          echo "=== real publish-related task list ===" > /tmp/publish.log
+          echo "=== :1.21.1:tasks --all (publish-related) ===" > /tmp/publish.log
+          ./gradlew :1.21.1:tasks --all $GRADLE_JDKS --no-watch-fs 2>&1 | grep -i publish >> /tmp/publish.log || true
+          echo "=== root tasks --all (publish-related) ===" >> /tmp/publish.log
           ./gradlew tasks --all $GRADLE_JDKS --no-watch-fs 2>&1 | grep -i publish >> /tmp/publish.log || true
-          echo "=== attempting publish ===" >> /tmp/publish.log
-          ./gradlew :1.21.1:publishToMavenLocal $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/publish.log
       - name: Build (capture log)
         continue-on-error: true
         run: |
