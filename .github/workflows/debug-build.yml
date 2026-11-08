@@ -33,9 +33,10 @@ jobs:
       - name: publishToMavenLocal Stasis (diagnostic only -- no real release/tag,
           nothing published outside this runner's throwaway ~/.m2)
         working-directory: stasis-dep
+        continue-on-error: true
         run: |
           chmod +x gradlew
-          ./gradlew publishToMavenLocal $GRADLE_JDKS --no-watch-fs
+          ./gradlew publishToMavenLocal $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/publish.log
       - name: Build (capture log)
         continue-on-error: true
         run: |
@@ -59,8 +60,9 @@ jobs:
           git config user.name "bichal"
           git config user.email "116367817+bichal@users.noreply.github.com"
           git fetch origin ci-debug-log 2>/dev/null && git checkout ci-debug-log || git checkout -b ci-debug-log
-          cp /tmp/build.log ci-debug-log.txt
+          cp /tmp/publish.log ci-debug-publish-log.txt || true
+          cp /tmp/build.log ci-debug-log.txt || true
           cp /tmp/glstatemanager.txt ci-debug-glstatemanager.txt || true
-          git add ci-debug-log.txt ci-debug-glstatemanager.txt || git add ci-debug-log.txt
+          git add ci-debug-publish-log.txt ci-debug-log.txt ci-debug-glstatemanager.txt || git add ci-debug-log.txt
           git commit -m "CI debug log" --allow-empty
           git push origin ci-debug-log --force
