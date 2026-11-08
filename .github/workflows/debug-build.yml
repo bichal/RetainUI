@@ -36,15 +36,20 @@ jobs:
         continue-on-error: true
         run: |
           chmod +x gradlew
-          echo "=== :1.21.1:tasks --all (publish-related) ===" > /tmp/publish.log
-          ./gradlew :1.21.1:tasks --all $GRADLE_JDKS --no-watch-fs 2>&1 | grep -i publish >> /tmp/publish.log || true
-          echo "=== root tasks --all (publish-related) ===" >> /tmp/publish.log
-          ./gradlew tasks --all $GRADLE_JDKS --no-watch-fs 2>&1 | grep -i publish >> /tmp/publish.log || true
+          # publishAllPublicationsToGitHubPagesRepository only writes to the
+          # local build/publish-repo dir (a file:// Gradle repository) --
+          # the actual upload to GitHub Pages is a separate action step in the
+          # real release workflow that we are not running here. Local-only.
+          ./gradlew publishAllPublicationsToGitHubPagesRepository $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/publish.log
+          echo "=== resulting publish-repo layout ===" >> /tmp/publish.log
+          find . -path "*/publish-repo/*" -type f >> /tmp/publish.log 2>&1 || true
       - name: Build (capture log)
         continue-on-error: true
         run: |
           chmod +x gradlew
-          ./gradlew buildAndCollect $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/build.log
+          REPO_DIR=$(find "$(pwd)/../stasis-dep" -type d -name "publish-repo" | head -1)
+          echo "stasis publish-repo dir: $REPO_DIR" | tee /tmp/build.log
+          ./gradlew buildAndCollect "-Pbichal.stasis.maven=file://$REPO_DIR" $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/build.log
       - name: Dump real GlStateManager method signatures
         if: always()
         continue-on-error: true
