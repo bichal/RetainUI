@@ -20,6 +20,16 @@ jobs:
       - uses: ./bichal-build-logic/.github/actions/gradle-env
         with:
           cache-key: debug-retainui
+      - uses: actions/checkout@v5
+        with:
+          repository: bichal/StasisAPI
+          path: stasis-dep
+      - name: publishToMavenLocal Stasis (diagnostic only -- no real release/tag,
+          nothing published outside this runner's throwaway ~/.m2)
+        working-directory: stasis-dep
+        run: |
+          chmod +x gradlew
+          ./gradlew publishToMavenLocal $GRADLE_JDKS --no-watch-fs
       - name: Build (capture log)
         continue-on-error: true
         run: |
