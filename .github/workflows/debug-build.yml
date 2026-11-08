@@ -60,9 +60,9 @@ jobs:
           git config user.name "bichal"
           git config user.email "116367817+bichal@users.noreply.github.com"
           git fetch origin ci-debug-log 2>/dev/null && git checkout ci-debug-log || git checkout -b ci-debug-log
-          cp /tmp/publish.log ci-debug-publish-log.txt || true
-          cp /tmp/build.log ci-debug-log.txt || true
-          cp /tmp/glstatemanager.txt ci-debug-glstatemanager.txt || true
-          git add ci-debug-publish-log.txt ci-debug-log.txt ci-debug-glstatemanager.txt || git add ci-debug-log.txt
+          cp /tmp/publish.log ci-debug-publish-log.txt 2>/dev/null || echo "(no publish.log)" > ci-debug-publish-log.txt
+          cp /tmp/build.log ci-debug-log.txt 2>/dev/null || echo "(no build.log)" > ci-debug-log.txt
+          cp /tmp/glstatemanager.txt ci-debug-glstatemanager.txt 2>/dev/null || echo "(no glstatemanager.txt)" > ci-debug-glstatemanager.txt
+          git add ci-debug-publish-log.txt ci-debug-log.txt ci-debug-glstatemanager.txt
           git commit -m "CI debug log" --allow-empty
           git push origin ci-debug-log --force
