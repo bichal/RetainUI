@@ -1,27 +1,18 @@
-
-Welcome to Gradle 9.8.0!
-
-Here are the highlights of this release:
- - Java 27 support
- - Maven mirror settings reuse
- - Linked problem locations in build output
-
-For more details see https://docs.gradle.org/9.8.0/release-notes.html
-
-Starting a Gradle Daemon (subsequent builds will be faster)
+=== real publish-related task list ===
+=== attempting publish ===
 Calculating task graph as no cached configuration is available for tasks: :1.21.1:publishToMavenLocal
 > Task :bichal-build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :bichal-build-logic:generateExternalPluginSpecBuilders FROM-CACHE
-> Task :bichal-build-logic:extractPrecompiledScriptPluginPlugins FROM-CACHE
-> Task :bichal-build-logic:compilePluginsBlocks FROM-CACHE
-> Task :bichal-build-logic:generatePrecompiledScriptPluginAccessors FROM-CACHE
-> Task :bichal-build-logic:generateScriptPluginAdapters FROM-CACHE
-> Task :bichal-build-logic:compileKotlin FROM-CACHE
+> Task :bichal-build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :bichal-build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :bichal-build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :bichal-build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :bichal-build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :bichal-build-logic:compileKotlin UP-TO-DATE
 > Task :bichal-build-logic:compileJava NO-SOURCE
-> Task :bichal-build-logic:pluginDescriptors
-> Task :bichal-build-logic:processResources
-> Task :bichal-build-logic:classes
-> Task :bichal-build-logic:jar
+> Task :bichal-build-logic:pluginDescriptors UP-TO-DATE
+> Task :bichal-build-logic:processResources UP-TO-DATE
+> Task :bichal-build-logic:classes UP-TO-DATE
+> Task :bichal-build-logic:jar UP-TO-DATE
 Running Stonecutter 0.9.7
 
 > Configure project :1.21.1
@@ -202,6 +193,6 @@ org.gradle.execution.TaskSelectionException: Cannot locate tasks that match ':1.
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
 
-BUILD FAILED in 38s
-9 actionable tasks: 3 executed, 6 from cache
+BUILD FAILED in 1s
+9 actionable tasks: 9 up-to-date
 Configuration cache entry stored.
