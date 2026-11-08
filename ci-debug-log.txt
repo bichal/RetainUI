@@ -1,3 +1,4 @@
+stasis publish-repo dir: 
 Calculating task graph as no cached configuration is available for tasks: buildAndCollect
 > Task :bichal-build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :bichal-build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
@@ -17,25 +18,17 @@ Running Stonecutter 0.9.7
 Creating Minecraft artifacts without recompilation.
 
 1 problem was found storing the configuration cache.
-- Task `:1.21.1:compileJava` of type `org.gradle.api.tasks.compile.JavaCompile`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.DefaultResolvableConfiguration'
+- Task `:1.21.1:createMinecraftArtifacts` of type `net.neoforged.nfrtgradle.CreateMinecraftArtifacts`: error writing value of type 'org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection'
 
-See the complete report at file:///home/runner/work/RetainUI/RetainUI/mod/build/reports/configuration-cache/4bps4ndur578gdrmunt54vb1a/dbudqq9jjnxno8hrcaxjoreci/configuration-cache-report.html
+See the complete report at file:///home/runner/work/RetainUI/RetainUI/mod/build/reports/configuration-cache/44oasmyo221nysrlzoyou1w9b/4w90ihozv8cfd0dcpp4f6eucg/configuration-cache-report.html
 
 [Incubating] Problems report is available at: file:///home/runner/work/RetainUI/RetainUI/mod/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Configuration cache state could not be cached: field `classpath` of task `:1.21.1:compileJava` of type `org.gradle.api.tasks.compile.JavaCompile`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.DefaultResolvableConfiguration'
-> Could not resolve all files for configuration ':1.21.1:compileClasspath'.
-   > Could not find net.bichal.mods:stasis-1.21.1:0.1.0.
-     Searched in the following locations:
-       - https://maven.neoforged.net/releases/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-       - https://repo.maven.apache.org/maven2/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-       - file:/home/runner/.m2/repository/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-       - https://bichal.github.io/StasisAPI/maven/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-     Required by:
-         project ':1.21.1'
+Configuration cache state could not be cached: field `__accessTransformers__` of task `:1.21.1:createMinecraftArtifacts` of type `net.neoforged.nfrtgradle.CreateMinecraftArtifacts`: error writing value of type 'org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection'
+> Cannot convert URI 'file://' to a file.
 
 * Try:
 > Run with --info or --debug option to get more log output.
@@ -43,7 +36,7 @@ Configuration cache state could not be cached: field `classpath` of task `:1.21.
 > Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.internal.cc.base.exceptions.ConfigurationCacheError: Configuration cache state could not be cached: field `classpath` of task `:1.21.1:compileJava` of type `org.gradle.api.tasks.compile.JavaCompile`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.DefaultResolvableConfiguration'
+org.gradle.internal.cc.base.exceptions.ConfigurationCacheError: Configuration cache state could not be cached: field `__accessTransformers__` of task `:1.21.1:createMinecraftArtifacts` of type `net.neoforged.nfrtgradle.CreateMinecraftArtifacts`: error writing value of type 'org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection'
 	at org.gradle.internal.cc.impl.problems.ConfigurationCacheProblems.onError(ConfigurationCacheProblems.kt:220)
 	at org.gradle.internal.serialize.graph.AbstractIsolateContext.onError(Contexts.kt:397)
 	at org.gradle.internal.serialize.graph.BeanPropertyExtensionsKt.writePropertyValue(BeanPropertyExtensions.kt:36)
@@ -267,34 +260,61 @@ org.gradle.internal.cc.base.exceptions.ConfigurationCacheError: Configuration ca
 	at org.gradle.launcher.daemon.server.DaemonStateCoordinator.lambda$runCommand$0(DaemonStateCoordinator.java:321)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.artifacts.ivyservice.TypedResolveException: Could not resolve all files for configuration ':1.21.1:compileClasspath'.
-	at org.gradle.api.internal.artifacts.ResolveExceptionMapper.mapFailure(ResolveExceptionMapper.java:74)
-	at org.gradle.api.internal.artifacts.ResolveExceptionMapper.mapFailures(ResolveExceptionMapper.java:66)
-	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration$DefaultResolutionHost.consolidateFailures(DefaultConfiguration.java:1815)
-	at org.gradle.api.internal.artifacts.configurations.ResolutionHost.rethrowFailuresAndReportProblems(ResolutionHost.java:75)
-	at org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection.maybeThrowResolutionFailures(ResolutionBackedFileCollection.java:86)
-	at org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection.visitContents(ResolutionBackedFileCollection.java:76)
+Caused by: org.gradle.api.InvalidUserDataException: Cannot convert URI 'file://' to a file.
+	at org.gradle.api.internal.file.FileNotationConverter.convert(FileNotationConverter.java:101)
+	at org.gradle.internal.typeconversion.TransformingConverter.convert(TransformingConverter.java:35)
+	at org.gradle.internal.typeconversion.CompositeNotationConverter.convert(CompositeNotationConverter.java:34)
+	at org.gradle.internal.typeconversion.NotationConverterToNotationParserAdapter.parseNotation(NotationConverterToNotationParserAdapter.java:31)
+	at org.gradle.internal.typeconversion.ErrorHandlingNotationParser.parseNotation(ErrorHandlingNotationParser.java:48)
+	at org.gradle.api.internal.file.AbstractFileResolver.unpackAndParseNotation(AbstractFileResolver.java:98)
+	at org.gradle.api.internal.file.AbstractFileResolver.resolveUri(AbstractFileResolver.java:90)
+	at org.gradle.api.internal.artifacts.repositories.DefaultUrlArtifactRepository.getUrl(DefaultUrlArtifactRepository.java:61)
+	at org.gradle.api.internal.artifacts.repositories.DefaultUrlArtifactRepository.validateUrl(DefaultUrlArtifactRepository.java:87)
+	at org.gradle.api.internal.artifacts.repositories.DefaultMavenArtifactRepository.validateUrl(DefaultMavenArtifactRepository.java:269)
+	at org.gradle.api.internal.artifacts.repositories.DefaultMavenArtifactRepository.createDescriptor(DefaultMavenArtifactRepository.java:246)
+	at org.gradle.api.internal.artifacts.repositories.DefaultMavenArtifactRepository.createDescriptor(DefaultMavenArtifactRepository.java:97)
+	at org.gradle.api.internal.artifacts.repositories.AbstractResolutionAwareArtifactRepository.getDescriptor(AbstractResolutionAwareArtifactRepository.java:34)
+	at org.gradle.api.internal.artifacts.configurations.ResolveConfigurationResolutionBuildOperationDetails$RepositoryImpl.lambda$transform$0(ResolveConfigurationResolutionBuildOperationDetails.java:164)
+	at org.gradle.util.internal.CollectionUtils.collect(CollectionUtils.java:193)
+	at org.gradle.util.internal.CollectionUtils.collect(CollectionUtils.java:185)
+	at org.gradle.api.internal.artifacts.configurations.ResolveConfigurationResolutionBuildOperationDetails$RepositoryImpl.transform(ResolveConfigurationResolutionBuildOperationDetails.java:164)
+	at org.gradle.api.internal.artifacts.configurations.ResolveConfigurationResolutionBuildOperationDetails.<init>(ResolveConfigurationResolutionBuildOperationDetails.java:63)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration$1.description(DefaultConfiguration.java:731)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration.resolveGraphInBuildOperation(DefaultConfiguration.java:674)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration.lambda$resolveExclusivelyIfRequired$0(DefaultConfiguration.java:666)
+	at org.gradle.internal.model.DefaultCalculatedModelValue.update(DefaultCalculatedModelValue.java:69)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration.resolveExclusivelyIfRequired(DefaultConfiguration.java:661)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration.resolveGraphIfRequired(DefaultConfiguration.java:654)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration$ResolverResultsResolutionResultProvider.getValue(DefaultConfiguration.java:636)
+	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration$ResolverResultsResolutionResultProvider.getValue(DefaultConfiguration.java:622)
+	at org.gradle.api.internal.artifacts.configurations.ResolutionResultProvider$1.getValue(ResolutionResultProvider.java:54)
+	at org.gradle.api.internal.artifacts.configurations.ResolutionResultProviderBackedSelectedArtifactSet.visitArtifacts(ResolutionResultProviderBackedSelectedArtifactSet.java:50)
+	at org.gradle.api.internal.artifacts.ivyservice.resolveengine.artifact.SelectedArtifactSet.visitFiles(SelectedArtifactSet.java:34)
+	at org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection.visitContents(ResolutionBackedFileCollection.java:75)
 	at org.gradle.api.internal.file.AbstractFileCollection.visitStructure(AbstractFileCollection.java:358)
 	at org.gradle.internal.serialize.codecs.core.CollectingVisitor.startVisit(FileCollectionCodec.kt:208)
 	at org.gradle.api.internal.file.AbstractFileCollection.visitStructure(AbstractFileCollection.java:357)
 	at org.gradle.api.internal.artifacts.configurations.DefaultConfiguration.visitContents(DefaultConfiguration.java:541)
 	at org.gradle.api.internal.file.AbstractFileCollection.visitStructure(AbstractFileCollection.java:358)
+	at org.gradle.api.internal.file.CompositeFileCollection.lambda$visitContents$0(CompositeFileCollection.java:112)
+	at org.gradle.api.internal.file.collections.UnpackingVisitor.add(UnpackingVisitor.java:66)
+	at org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection$UnresolvedItemsCollector.visitContents(DefaultConfigurableFileCollection.java:636)
+	at org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection.visitChildren(DefaultConfigurableFileCollection.java:449)
+	at org.gradle.api.internal.file.CompositeFileCollection.visitContents(CompositeFileCollection.java:112)
+	at org.gradle.api.internal.file.AbstractFileCollection.visitStructure(AbstractFileCollection.java:358)
 	at org.gradle.internal.serialize.codecs.core.FileCollectionCodec.encodeViaCollectingVisitor(FileCollectionCodec.kt:81)
 	at org.gradle.internal.serialize.codecs.core.FileCollectionCodec.encodeContents(FileCollectionCodec.kt:74)
-	at org.gradle.internal.serialize.codecs.core.FileCollectionCodec.encode(FileCollectionCodec.kt:63)
-	at org.gradle.internal.serialize.codecs.core.FileCollectionCodec.encode(FileCollectionCodec.kt:55)
+	at org.gradle.internal.serialize.codecs.core.ConfigurableFileCollectionCodec.encode(ConfigurableFileCollectionCodec.kt:40)
+	at org.gradle.internal.serialize.codecs.core.ConfigurableFileCollectionCodec.encode(ConfigurableFileCollectionCodec.kt:31)
 	at org.gradle.internal.serialize.graph.codecs.BindingsBackedCodec.encode(BindingsBackedCodec.kt:66)
 	at org.gradle.internal.serialize.graph.DefaultWriteContext.write(Contexts.kt:111)
 	at org.gradle.internal.serialize.graph.BeanPropertyExtensionsKt.writePropertyValue(BeanPropertyExtensions.kt:34)
 	... 220 more
-Caused by: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find net.bichal.mods:stasis-1.21.1:0.1.0.
-Searched in the following locations:
-  - https://maven.neoforged.net/releases/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-  - https://repo.maven.apache.org/maven2/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-  - file:/home/runner/.m2/repository/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-  - https://bichal.github.io/StasisAPI/maven/net/bichal/mods/stasis-1.21.1/0.1.0/stasis-1.21.1-0.1.0.pom
-Required by:
-    project ':1.21.1'
+Caused by: java.net.URISyntaxException: Expected authority at index 7: file://
+	at org.gradle.api.internal.file.FileNotationConverter.convert(FileNotationConverter.java:96)
+	... 269 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -303,6 +323,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 8s
+BUILD FAILED in 9s
 9 actionable tasks: 9 up-to-date
 Configuration cache entry discarded due to serialization error.
