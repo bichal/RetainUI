@@ -36,7 +36,7 @@ jobs:
         continue-on-error: true
         run: |
           chmod +x gradlew
-          ./gradlew publishToMavenLocal $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/publish.log
+          ./gradlew :1.21.1:publishToMavenLocal $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee /tmp/publish.log
       - name: Build (capture log)
         continue-on-error: true
         run: |
