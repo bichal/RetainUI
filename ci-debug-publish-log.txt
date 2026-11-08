@@ -9,7 +9,7 @@ Here are the highlights of this release:
 For more details see https://docs.gradle.org/9.8.0/release-notes.html
 
 Starting a Gradle Daemon (subsequent builds will be faster)
-Calculating task graph as no cached configuration is available for tasks: publishToMavenLocal
+Calculating task graph as no cached configuration is available for tasks: :1.21.1:publishToMavenLocal
 > Task :bichal-build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :bichal-build-logic:generateExternalPluginSpecBuilders FROM-CACHE
 > Task :bichal-build-logic:extractPrecompiledScriptPluginPlugins FROM-CACHE
@@ -33,7 +33,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Selection failed
-  Task 'publishToMavenLocal' not found in root project 'Stasis API' and its subprojects.
+  Cannot locate tasks that match ':1.21.1:publishToMavenLocal' as task 'publishToMavenLocal' not found in project ':1.21.1'.
 
 * Try:
 > Run gradlew tasks to get a list of available tasks.
@@ -43,8 +43,8 @@ Selection failed
 > Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.execution.TaskSelectionException: Task 'publishToMavenLocal' not found in root project 'Stasis API' and its subprojects.
-	at org.gradle.execution.DefaultTaskSelector.throwTaskSelectionException(DefaultTaskSelector.java:98)
+org.gradle.execution.TaskSelectionException: Cannot locate tasks that match ':1.21.1:publishToMavenLocal' as task 'publishToMavenLocal' not found in project ':1.21.1'.
+	at org.gradle.execution.DefaultTaskSelector.throwTaskSelectionException(DefaultTaskSelector.java:106)
 	at org.gradle.execution.DefaultTaskSelector.getSelection(DefaultTaskSelector.java:87)
 	at org.gradle.execution.selection.DefaultBuildTaskSelector.resolveTaskName(DefaultBuildTaskSelector.java:108)
 	at org.gradle.execution.commandline.CommandLineTaskParser.parseTasks(CommandLineTaskParser.java:49)
@@ -202,6 +202,6 @@ org.gradle.execution.TaskSelectionException: Task 'publishToMavenLocal' not foun
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
 
-BUILD FAILED in 44s
+BUILD FAILED in 38s
 9 actionable tasks: 3 executed, 6 from cache
 Configuration cache entry stored.
