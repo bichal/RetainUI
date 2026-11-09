@@ -7,9 +7,6 @@ import net.bichal.mods.stasis.text.StasisText;
 import net.bichal.mods.stasis.tree.DirtyFlag;
 import net.bichal.mods.stasis.tree.StasisGroup;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.GuiMessage;
-
-import java.util.List;
 
 /**
  * Last-N chat lines as persistent {@link StasisText} rows, re-baked only when
@@ -40,21 +37,22 @@ public final class ChatOverlayWidget extends StasisGroup {
         bindTrigger(Invalidator.ofInt(this::visibleLineCount, DirtyFlag.CONTENT));
     }
 
+    // Each access goes through `var` rather than a named return type: this
+    // version's ChatComponent#getRecentChat() returns ArrayListDeque<String>
+    // (plain strings, not GuiMessage records -- confirmed via a real compile
+    // error, not guessed), an internal Mojang collection type not worth
+    // depending on by name here.
     private int visibleLineCount() {
-        return recentChat().size();
-    }
-
-    private List<GuiMessage> recentChat() {
-        var chat = Minecraft.getInstance().gui.getChat();
-        return chat.getRecentChat();
+        var recent = Minecraft.getInstance().gui.getChat().getRecentChat();
+        return recent.size();
     }
 
     private String lineText(int index) {
-        List<GuiMessage> recent = recentChat();
+        var recent = Minecraft.getInstance().gui.getChat().getRecentChat();
         if (index >= recent.size()) {
             return "";
         }
-        return recent.get(recent.size() - 1 - index).content().getString();
+        return recent.get(recent.size() - 1 - index);
     }
 
     @Override

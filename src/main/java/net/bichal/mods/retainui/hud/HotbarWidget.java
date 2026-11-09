@@ -34,7 +34,9 @@ public final class HotbarWidget extends StasisWidget {
 
     private int selectedSlot() {
         Player player = Minecraft.getInstance().player;
-        return player == null ? 0 : player.getInventory().getSelectedSlot();
+        // Inventory.selected is a public field in this version, not a getter
+        // (confirmed via a real compile error, not guessed).
+        return player == null ? 0 : player.getInventory().selected;
     }
 
     @Override
