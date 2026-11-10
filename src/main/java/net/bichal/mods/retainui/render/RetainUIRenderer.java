@@ -70,26 +70,13 @@ public final class RetainUIRenderer {
         icons.ensureQuadCapacity(totalQuads);
 
         HudRootImpl root = new HudRootImpl();
-        int firstVertex = 0;
+        int[] cursor = {0}; // next free vertex offset into `icons`
 
-        HealthWidget health = new HealthWidget(icons, firstVertex, HealthWidget.MAX_QUADS);
-        firstVertex += HealthWidget.MAX_QUADS * vpq;
-        root.addChild(health);
-
-        ArmorWidget armor = new ArmorWidget(icons, firstVertex, ArmorWidget.MAX_QUADS);
-        firstVertex += ArmorWidget.MAX_QUADS * vpq;
-        root.addChild(armor);
-
-        FoodWidget food = new FoodWidget(icons, firstVertex, FoodWidget.MAX_QUADS);
-        firstVertex += FoodWidget.MAX_QUADS * vpq;
-        root.addChild(food);
-
-        ExperienceWidget xp = new ExperienceWidget(icons, firstVertex, ExperienceWidget.MAX_QUADS);
-        firstVertex += ExperienceWidget.MAX_QUADS * vpq;
-        root.addChild(xp);
-
-        HotbarWidget hotbar = new HotbarWidget(icons, firstVertex, HotbarWidget.MAX_QUADS);
-        root.addChild(hotbar);
+        root.addChild(new HealthWidget(icons, advance(cursor, HealthWidget.MAX_QUADS, vpq)));
+        root.addChild(new ArmorWidget(icons, advance(cursor, ArmorWidget.MAX_QUADS, vpq)));
+        root.addChild(new FoodWidget(icons, advance(cursor, FoodWidget.MAX_QUADS, vpq)));
+        root.addChild(new ExperienceWidget(icons, advance(cursor, ExperienceWidget.MAX_QUADS, vpq), ExperienceWidget.MAX_QUADS));
+        root.addChild(new HotbarWidget(icons, advance(cursor, HotbarWidget.MAX_QUADS, vpq), HotbarWidget.MAX_QUADS));
 
         // Third-party extensions own their own QuadMesh(es) for whatever they
         // bake (see StasisExtensionPoint's Javadoc) — RetainUI only owns the
@@ -120,6 +107,13 @@ public final class RetainUIRenderer {
     public void reload() {
         renderer.reload(this::recreateMeshes);
         buildHudRoot();
+    }
+
+    /** Returns the current cursor value (a vertex offset) and advances it past {@code quads} more quads. */
+    private static int advance(int[] cursor, int quads, int verticesPerQuad) {
+        int firstVertex = cursor[0];
+        cursor[0] += quads * verticesPerQuad;
+        return firstVertex;
     }
 
     private void recreateMeshes(Map<String, QuadMesh> target) {
