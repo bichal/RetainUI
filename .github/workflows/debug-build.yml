@@ -95,7 +95,11 @@ jobs:
               "com/mojang/blaze3d/vertex/VertexConsumer.class" \
               "net/minecraft/client/renderer/MultiBufferSource.class" \
               "net/minecraft/client/renderer/MultiBufferSource\$*.class" \
-              "net/minecraft/client/Minecraft.class" ; do
+              "net/minecraft/client/Minecraft.class" \
+              "net/minecraft/client/gui/GuiSpriteManager.class" \
+              "net/minecraft/client/renderer/texture/TextureAtlasSprite.class" \
+              "net/minecraft/client/renderer/texture/AbstractTexture.class" \
+              "net/minecraft/client/renderer/texture/TextureManager.class" ; do
               unzip -o -q "$FONT_JAR" "$CLS" 2>/dev/null || true
             done
             for F in $(find . -name "*.class"); do
