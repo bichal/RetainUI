@@ -64,6 +64,97 @@ public interface net.minecraft.client.renderer.MultiBufferSource {
   public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediateWithBuffers(java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>, com.mojang.blaze3d.vertex.ByteBufferBuilder);
   public abstract com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
 }
+=== ./net/minecraft/client/renderer/texture/TextureAtlasSprite.class ===
+Compiled from "TextureAtlasSprite.java"
+public class net.minecraft.client.renderer.texture.TextureAtlasSprite {
+  private final net.minecraft.resources.ResourceLocation atlasLocation;
+  private final net.minecraft.client.renderer.texture.SpriteContents contents;
+  final int x;
+  final int y;
+  private final float u0;
+  private final float u1;
+  private final float v0;
+  private final float v1;
+  protected net.minecraft.client.renderer.texture.TextureAtlasSprite(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.SpriteContents, int, int, int, int);
+  public int getX();
+  public int getY();
+  public float getU0();
+  public float getU1();
+  public net.minecraft.client.renderer.texture.SpriteContents contents();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite$Ticker createTicker();
+  public float getU(float);
+  public float getUOffset(float);
+  public float getV0();
+  public float getV1();
+  public float getV(float);
+  public float getVOffset(float);
+  public net.minecraft.resources.ResourceLocation atlasLocation();
+  public java.lang.String toString();
+  public void uploadFirstFrame();
+  private float atlasSize();
+  public float uvShrinkRatio();
+  public com.mojang.blaze3d.vertex.VertexConsumer wrap(com.mojang.blaze3d.vertex.VertexConsumer);
+  public int getPixelRGBA(int, int, int);
+}
+=== ./net/minecraft/client/renderer/texture/TextureManager.class ===
+Compiled from "TextureManager.java"
+public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.server.packs.resources.PreparableReloadListener,net.minecraft.client.renderer.texture.Tickable,java.lang.AutoCloseable {
+  private static final org.slf4j.Logger LOGGER;
+  public static final net.minecraft.resources.ResourceLocation INTENTIONAL_MISSING_TEXTURE;
+  private final java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture> byPath;
+  private final java.util.Set<net.minecraft.client.renderer.texture.Tickable> tickableTextures;
+  private final java.util.Map<java.lang.String, java.lang.Integer> prefixRegister;
+  private final net.minecraft.server.packs.resources.ResourceManager resourceManager;
+  public net.minecraft.client.renderer.texture.TextureManager(net.minecraft.server.packs.resources.ResourceManager);
+  public void bindForSetup(net.minecraft.resources.ResourceLocation);
+  private void _bind(net.minecraft.resources.ResourceLocation);
+  public void register(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  private void safeClose(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  private net.minecraft.client.renderer.texture.AbstractTexture loadTexture(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.ResourceLocation);
+  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  public net.minecraft.resources.ResourceLocation register(java.lang.String, net.minecraft.client.renderer.texture.DynamicTexture);
+  public java.util.concurrent.CompletableFuture<java.lang.Void> preload(net.minecraft.resources.ResourceLocation, java.util.concurrent.Executor);
+  private static void execute(java.lang.Runnable);
+  public void tick();
+  public void release(net.minecraft.resources.ResourceLocation);
+  public void close();
+  public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener$PreparationBarrier, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller, net.minecraft.util.profiling.ProfilerFiller, java.util.concurrent.Executor, java.util.concurrent.Executor);
+  public void dumpAllSheets(java.nio.file.Path);
+  private void _dumpAllSheets(java.nio.file.Path);
+  private static void lambda$_dumpAllSheets$8(java.nio.file.Path, net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  private void lambda$dumpAllSheets$7(java.nio.file.Path);
+  private static void lambda$reload$6(java.lang.Runnable);
+  private void lambda$reload$5(net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, java.util.concurrent.CompletableFuture, java.lang.Void);
+  private static void lambda$reload$4(java.util.concurrent.CompletableFuture);
+  private static void lambda$execute$3(java.lang.Runnable);
+  private void lambda$preload$2(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.PreloadedTexture);
+  private static java.lang.String lambda$loadTexture$1(net.minecraft.client.renderer.texture.AbstractTexture) throws java.lang.Exception;
+  private void lambda$bindForSetup$0(net.minecraft.resources.ResourceLocation);
+  static {};
+}
+=== ./net/minecraft/client/renderer/texture/AbstractTexture.class ===
+Compiled from "AbstractTexture.java"
+public abstract class net.minecraft.client.renderer.texture.AbstractTexture implements java.lang.AutoCloseable {
+  public static final int NOT_ASSIGNED;
+  protected int id;
+  protected boolean blur;
+  protected boolean mipmap;
+  private boolean lastBlur;
+  private boolean lastMipmap;
+  public net.minecraft.client.renderer.texture.AbstractTexture();
+  public void setFilter(boolean, boolean);
+  public void setBlurMipmap(boolean, boolean);
+  public void restoreLastBlurMipmap();
+  public int getId();
+  public void releaseId();
+  public abstract void load(net.minecraft.server.packs.resources.ResourceManager) throws java.io.IOException;
+  public void bind();
+  public void reset(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.resources.ResourceLocation, java.util.concurrent.Executor);
+  public void close();
+  private void lambda$bind$1();
+  private void lambda$releaseId$0();
+}
 === ./net/minecraft/client/GuiMessage.class ===
 Compiled from "GuiMessage.java"
 public final class net.minecraft.client.GuiMessage extends java.lang.Record {
@@ -549,6 +640,16 @@ public class net.minecraft.client.gui.components.ChatComponent {
   public net.minecraft.client.gui.components.ChatComponent$State storeState();
   public void restoreState(net.minecraft.client.gui.components.ChatComponent$State);
   private boolean lambda$processMessageDeletionQueue$0(int, net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion);
+  static {};
+}
+=== ./net/minecraft/client/gui/GuiSpriteManager.class ===
+Compiled from "GuiSpriteManager.java"
+public class net.minecraft.client.gui.GuiSpriteManager extends net.minecraft.client.resources.TextureAtlasHolder {
+  private static final java.util.Set<net.minecraft.server.packs.metadata.MetadataSectionSerializer<?>> METADATA_SECTIONS;
+  public net.minecraft.client.gui.GuiSpriteManager(net.minecraft.client.renderer.texture.TextureManager);
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation);
+  public net.minecraft.client.resources.metadata.gui.GuiSpriteScaling getSpriteScaling(net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private net.minecraft.client.resources.metadata.gui.GuiMetadataSection getMetadata(net.minecraft.client.renderer.texture.TextureAtlasSprite);
   static {};
 }
 === ./net/minecraft/client/gui/font/glyphs/BakedGlyph.class ===
