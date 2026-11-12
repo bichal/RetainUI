@@ -1,18 +1,18 @@
-jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/binaryPatch_6ea41adc019ae61b27f75d9f2a57ec0c602b0e17_output.jar
-Compiled from "GlStateManager.java"
+jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/stripClient_4e978522ff53800e5a6b00c341a4861aa856f7c9_output.jar
+Compiled from "SourceFile"
 public class com.mojang.blaze3d.platform.GlStateManager {
   private static final boolean ON_LINUX;
   public static final int TEXTURE_COUNT;
-  private static final com.mojang.blaze3d.platform.GlStateManager$BlendState BLEND;
-  private static final com.mojang.blaze3d.platform.GlStateManager$DepthState DEPTH;
-  private static final com.mojang.blaze3d.platform.GlStateManager$CullState CULL;
-  private static final com.mojang.blaze3d.platform.GlStateManager$PolygonOffsetState POLY_OFFSET;
-  private static final com.mojang.blaze3d.platform.GlStateManager$ColorLogicState COLOR_LOGIC;
-  private static final com.mojang.blaze3d.platform.GlStateManager$StencilState STENCIL;
-  private static final com.mojang.blaze3d.platform.GlStateManager$ScissorState SCISSOR;
+  private static final com.mojang.blaze3d.platform.GlStateManager$a BLEND;
+  private static final com.mojang.blaze3d.platform.GlStateManager$f DEPTH;
+  private static final com.mojang.blaze3d.platform.GlStateManager$e CULL;
+  private static final com.mojang.blaze3d.platform.GlStateManager$h POLY_OFFSET;
+  private static final com.mojang.blaze3d.platform.GlStateManager$c COLOR_LOGIC;
+  private static final com.mojang.blaze3d.platform.GlStateManager$k STENCIL;
+  private static final com.mojang.blaze3d.platform.GlStateManager$i SCISSOR;
   private static int activeTexture;
-  private static final com.mojang.blaze3d.platform.GlStateManager$TextureState[] TEXTURES;
-  private static final com.mojang.blaze3d.platform.GlStateManager$ColorMask COLOR_MASK;
+  private static final com.mojang.blaze3d.platform.GlStateManager$l[] TEXTURES;
+  private static final com.mojang.blaze3d.platform.GlStateManager$d COLOR_MASK;
   public com.mojang.blaze3d.platform.GlStateManager();
   public static void _disableScissorTest();
   public static void _enableScissorTest();
@@ -103,8 +103,8 @@ public class com.mojang.blaze3d.platform.GlStateManager {
   public static int _getActiveTexture();
   public static void _texImage2D(int, int, int, int, int, int, int, int, java.nio.IntBuffer);
   public static void _texSubImage2D(int, int, int, int, int, int, int, int, long);
-  public static void upload(int, int, int, int, int, com.mojang.blaze3d.platform.NativeImage$Format, java.nio.IntBuffer, java.util.function.Consumer<java.nio.IntBuffer>);
-  private static void _upload(int, int, int, int, int, com.mojang.blaze3d.platform.NativeImage$Format, java.nio.IntBuffer, java.util.function.Consumer<java.nio.IntBuffer>);
+  public static void upload(int, int, int, int, int, faj$a, java.nio.IntBuffer, java.util.function.Consumer<java.nio.IntBuffer>);
+  private static void _upload(int, int, int, int, int, faj$a, java.nio.IntBuffer, java.util.function.Consumer<java.nio.IntBuffer>);
   public static void _getTexImage(int, int, int, int, long);
   public static void _viewport(int, int, int, int);
   public static void _colorMask(boolean, boolean, boolean, boolean);
@@ -127,10 +127,8 @@ public class com.mojang.blaze3d.platform.GlStateManager {
   public static int _getError();
   public static java.lang.String _getString(int);
   public static int _getInteger(int);
-  public static void _backupGlState(net.neoforged.neoforge.client.GlStateBackup);
-  public static void _restoreGlState(net.neoforged.neoforge.client.GlStateBackup);
-  private static void lambda$upload$2(int, int, int, int, int, com.mojang.blaze3d.platform.NativeImage$Format, java.nio.IntBuffer, java.util.function.Consumer);
-  private static com.mojang.blaze3d.platform.GlStateManager$TextureState[] lambda$static$1(int);
-  private static com.mojang.blaze3d.platform.GlStateManager$TextureState lambda$static$0(int);
+  private static void lambda$upload$2(int, int, int, int, int, faj$a, java.nio.IntBuffer, java.util.function.Consumer);
+  private static com.mojang.blaze3d.platform.GlStateManager$l[] lambda$static$1(int);
+  private static com.mojang.blaze3d.platform.GlStateManager$l lambda$static$0(int);
   static {};
 }

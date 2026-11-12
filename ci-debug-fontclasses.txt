@@ -1,0 +1,77 @@
+jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/binaryPatch_6ea41adc019ae61b27f75d9f2a57ec0c602b0e17_output.jar
+=== ./net/minecraft/client/gui/Font$StringRenderOutput.class ===
+Compiled from "Font.java"
+class net.minecraft.client.gui.Font$StringRenderOutput implements net.minecraft.util.FormattedCharSink {
+  final net.minecraft.client.renderer.MultiBufferSource bufferSource;
+  private final boolean dropShadow;
+  private final float dimFactor;
+  private final float r;
+  private final float g;
+  private final float b;
+  private final float a;
+  private final org.joml.Matrix4f pose;
+  private final net.minecraft.client.gui.Font$DisplayMode mode;
+  private final int packedLightCoords;
+  float x;
+  float y;
+  private java.util.List<net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect> effects;
+  final net.minecraft.client.gui.Font this$0;
+  private void addEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect);
+  public net.minecraft.client.gui.Font$StringRenderOutput(net.minecraft.client.gui.Font, net.minecraft.client.renderer.MultiBufferSource, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.gui.Font$DisplayMode, int);
+  public boolean accept(int, net.minecraft.network.chat.Style, int);
+  public float finish(int, float);
+}
+=== ./net/minecraft/client/gui/Font.class ===
+Compiled from "Font.java"
+public class net.minecraft.client.gui.Font implements net.neoforged.neoforge.client.extensions.IFontExtension {
+  private static final float EFFECT_DEPTH;
+  private static final org.joml.Vector3f SHADOW_OFFSET;
+  public static final int ALPHA_CUTOFF;
+  public final int lineHeight;
+  public final net.minecraft.util.RandomSource random;
+  private final java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.font.FontSet> fonts;
+  final boolean filterFishyGlyphs;
+  private final net.minecraft.client.StringSplitter splitter;
+  public net.minecraft.client.gui.Font(java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.font.FontSet>, boolean);
+  net.minecraft.client.gui.font.FontSet getFontSet(net.minecraft.resources.ResourceLocation);
+  public java.lang.String bidirectionalShaping(java.lang.String);
+  public int drawInBatch(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  public int drawInBatch(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int, boolean);
+  public int drawInBatch(net.minecraft.network.chat.Component, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  public int drawInBatch(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  public void drawInBatch8xOutline(net.minecraft.util.FormattedCharSequence, float, float, int, int, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, int);
+  private static int adjustColor(int);
+  private int drawInternal(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int, boolean);
+  private int drawInternal(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  private float renderText(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  private float renderText(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  void renderChar(net.minecraft.client.gui.font.glyphs.BakedGlyph, boolean, boolean, float, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
+  public int width(java.lang.String);
+  public int width(net.minecraft.network.chat.FormattedText);
+  public int width(net.minecraft.util.FormattedCharSequence);
+  public java.lang.String plainSubstrByWidth(java.lang.String, int, boolean);
+  public java.lang.String plainSubstrByWidth(java.lang.String, int);
+  public net.minecraft.network.chat.FormattedText substrByWidth(net.minecraft.network.chat.FormattedText, int);
+  public int wordWrapHeight(java.lang.String, int);
+  public int wordWrapHeight(net.minecraft.network.chat.FormattedText, int);
+  public java.util.List<net.minecraft.util.FormattedCharSequence> split(net.minecraft.network.chat.FormattedText, int);
+  public boolean isBidirectional();
+  public net.minecraft.client.StringSplitter getSplitter();
+  public net.minecraft.client.gui.Font self();
+  private boolean lambda$drawInBatch8xOutline$1(net.minecraft.client.gui.Font$StringRenderOutput, float[], int, float, int, int, int, net.minecraft.network.chat.Style, int);
+  private float lambda$new$0(int, net.minecraft.network.chat.Style);
+  static {};
+}
+=== ./net/minecraft/client/gui/Font$DisplayMode.class ===
+Compiled from "Font.java"
+public final class net.minecraft.client.gui.Font$DisplayMode extends java.lang.Enum<net.minecraft.client.gui.Font$DisplayMode> {
+  public static final net.minecraft.client.gui.Font$DisplayMode NORMAL;
+  public static final net.minecraft.client.gui.Font$DisplayMode SEE_THROUGH;
+  public static final net.minecraft.client.gui.Font$DisplayMode POLYGON_OFFSET;
+  private static final net.minecraft.client.gui.Font$DisplayMode[] $VALUES;
+  public static net.minecraft.client.gui.Font$DisplayMode[] values();
+  public static net.minecraft.client.gui.Font$DisplayMode valueOf(java.lang.String);
+  private net.minecraft.client.gui.Font$DisplayMode();
+  private static net.minecraft.client.gui.Font$DisplayMode[] $values();
+  static {};
+}
