@@ -1,13 +1,15 @@
 package net.bichal.mods.retainui.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import net.bichal.mods.retainui.hud.ArmorWidget;
+import net.bichal.mods.retainui.hud.ChatOverlayWidget;
 import net.bichal.mods.retainui.hud.ExperienceWidget;
 import net.bichal.mods.retainui.hud.FoodWidget;
 import net.bichal.mods.retainui.hud.HealthWidget;
 import net.bichal.mods.retainui.hud.HotbarWidget;
+import net.bichal.mods.retainui.text.MinecraftGlyphBaker;
 import net.bichal.mods.stasis.api.StasisApi;
 import net.bichal.mods.stasis.gpu.QuadMesh;
+import net.bichal.mods.stasis.gpu.VertexFormat;
 import net.bichal.mods.stasis.render.StasisRenderer;
 import net.bichal.mods.stasis.tree.StasisGroup;
 import net.minecraft.client.Minecraft;
@@ -17,9 +19,10 @@ import java.util.Map;
 
 /**
  * Owns the single HUD-wide {@link StasisRenderer} RetainUI replaces vanilla's
- * {@code Gui} with. One mesh per logical HUD "layer" (vanilla icons share one
- * atlas, so in practice this is close to one draw call for the whole HUD once
- * everything is clean) — see {@link #MESH_VANILLA_ICONS}.
+ * {@code Gui} with. Two meshes — {@link #MESH_VANILLA_ICONS} (the GUI sprite
+ * atlas: health/armor/food/xp/hotbar) and {@link #MESH_TEXT} (the font
+ * texture: the chat overlay) — each bound to its own texture, each one draw
+ * call once clean.
  *
  * <p>Built once at client setup, rebuilt on {@link #reload()} (resize / resource
  * reload / GL context loss). Third-party extensions registered via
@@ -31,15 +34,18 @@ import java.util.Map;
 public final class RetainUIRenderer {
 
     public static final String MESH_VANILLA_ICONS = "vanilla_icons";
+    public static final String MESH_TEXT = "text";
+    private static final int CHAT_MAX_CHARS_PER_LINE = 80;
 
     private static RetainUIRenderer instance;
 
     private final Map<String, QuadMesh> meshes = new LinkedHashMap<>();
     private final StasisRenderer renderer;
     private StasisGroup hudRoot;
+    private ChatOverlayWidget chatOverlay;
 
     private RetainUIRenderer() {
-        createMeshes();
+        createMeshes(meshes);
         renderer = new StasisRenderer(meshes);
     }
 
@@ -50,8 +56,13 @@ public final class RetainUIRenderer {
         return instance;
     }
 
-    private void createMeshes() {
-        meshes.put(MESH_VANILLA_ICONS, new QuadMesh(QuadMesh.DYNAMIC));
+    private static void createMeshes(Map<String, QuadMesh> target) {
+        target.put(MESH_VANILLA_ICONS, new QuadMesh(QuadMesh.DYNAMIC, IconAtlas::bindAtlasTexture));
+        target.put(MESH_TEXT, new QuadMesh(QuadMesh.DYNAMIC, RetainUIRenderer::bindFontTexture));
+    }
+
+    private static void bindFontTexture() {
+        Minecraft.getInstance().getTextureManager().getTexture(MinecraftGlyphBaker.fontTexture()).bind();
     }
 
     /** Builds (or rebuilds) the HUD tree: vanilla widgets first, then every registered extension. */
@@ -60,14 +71,16 @@ public final class RetainUIRenderer {
             renderer.removeRoot(hudRoot);
         }
         QuadMesh icons = renderer.mesh(MESH_VANILLA_ICONS);
-        int vpq = net.bichal.mods.stasis.gpu.VertexFormat.VERTICES_PER_QUAD;
-        int totalQuads = HealthWidget.MAX_QUADS + ArmorWidget.MAX_QUADS + FoodWidget.MAX_QUADS
+        QuadMesh text = renderer.mesh(MESH_TEXT);
+        int vpq = VertexFormat.VERTICES_PER_QUAD;
+        int totalIconQuads = HealthWidget.MAX_QUADS + ArmorWidget.MAX_QUADS + FoodWidget.MAX_QUADS
                 + ExperienceWidget.MAX_QUADS + HotbarWidget.MAX_QUADS;
-        // Reserve capacity for every known vanilla-icon widget's vertex range up
-        // front: each widget's firstVertex below must already fall inside live
-        // GPU storage the first time it rebakes, so this has to run before any
-        // widget is constructed, not after.
-        icons.ensureQuadCapacity(totalQuads);
+        // Reserve capacity for every known widget's vertex range up front: each
+        // widget's firstVertex below must already fall inside live GPU storage
+        // the first time it rebakes, so this has to run before any widget is
+        // constructed, not after.
+        icons.ensureQuadCapacity(totalIconQuads);
+        text.ensureQuadCapacity(ChatOverlayWidget.MAX_VISIBLE_LINES * CHAT_MAX_CHARS_PER_LINE);
 
         HudRootImpl root = new HudRootImpl();
         int[] cursor = {0}; // next free vertex offset into `icons`
@@ -78,10 +91,13 @@ public final class RetainUIRenderer {
         root.addChild(new ExperienceWidget(icons, advance(cursor, ExperienceWidget.MAX_QUADS, vpq), ExperienceWidget.MAX_QUADS));
         root.addChild(new HotbarWidget(icons, advance(cursor, HotbarWidget.MAX_QUADS, vpq), HotbarWidget.MAX_QUADS));
 
+        chatOverlay = new ChatOverlayWidget(text, 0, CHAT_MAX_CHARS_PER_LINE, MinecraftGlyphBaker.INSTANCE);
+        root.addChild(chatOverlay);
+
         // Third-party extensions own their own QuadMesh(es) for whatever they
         // bake (see StasisExtensionPoint's Javadoc) — RetainUI only owns the
         // tree position, never a shared byte range, so an extension mod can
-        // never corrupt RetainUI's own vanilla-icon mesh and vice versa.
+        // never corrupt RetainUI's own meshes and vice versa.
         StasisApi.forEach((id, extension) -> {
             var node = extension.create(root);
             if (node != null) {
@@ -93,19 +109,23 @@ public final class RetainUIRenderer {
         renderer.addRoot(hudRoot);
     }
 
-    /** Client tick: polls every bound Invalidator in the HUD tree. Never allocates. */
+    /** Client tick: polls every bound Invalidator in the HUD tree, and refreshes the chat overlay's lines. Never allocates. */
     public void tick() {
         renderer.tick();
+        if (chatOverlay != null) {
+            chatOverlay.refreshLines();
+        }
     }
 
     /** Render tick, after vanilla's HUD render has been cancelled (see {@code GuiMixin}). */
     public void renderHud() {
-        renderer.renderFrame();
+        var window = Minecraft.getInstance().getWindow();
+        renderer.renderFrame(window.getGuiScaledWidth(), window.getGuiScaledHeight());
     }
 
     /** GL context loss / resize / resource reload: RetainUI's client event handlers call this. */
     public void reload() {
-        renderer.reload(this::recreateMeshes);
+        renderer.reload(RetainUIRenderer::createMeshes);
         buildHudRoot();
     }
 
@@ -114,11 +134,6 @@ public final class RetainUIRenderer {
         int firstVertex = cursor[0];
         cursor[0] += quads * verticesPerQuad;
         return firstVertex;
-    }
-
-    private void recreateMeshes(Map<String, QuadMesh> target) {
-        target.clear();
-        target.put(MESH_VANILLA_ICONS, new QuadMesh(QuadMesh.DYNAMIC));
     }
 
     private static final class HudRootImpl extends StasisGroup {

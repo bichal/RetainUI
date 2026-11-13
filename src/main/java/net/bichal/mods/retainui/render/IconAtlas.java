@@ -30,6 +30,16 @@ public final class IconAtlas {
     public static final ResourceLocation HOTBAR = id("hud/hotbar");
     public static final ResourceLocation HOTBAR_SELECTION = id("hud/hotbar_selection");
 
+    /** The texture every one of the sprites above actually lives on -- bind this once per mesh, not per icon. */
+    public static ResourceLocation atlasTexture() {
+        return sprite(HEART_FULL).atlasLocation(); // every HUD sprite shares one atlas
+    }
+
+    /** Binds {@link #atlasTexture()} via the real texture object -- for QuadMesh's per-mesh bindTexture callback. */
+    public static void bindAtlasTexture() {
+        Minecraft.getInstance().getTextureManager().getTexture(atlasTexture()).bind();
+    }
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.withDefaultNamespace(path);
     }
@@ -37,23 +47,8 @@ public final class IconAtlas {
     private IconAtlas() {
     }
 
+    /** One real sprite lookup, reused for all four of its UV coordinates -- see {@link IconQuadWriter}. */
     public static TextureAtlasSprite sprite(ResourceLocation id) {
         return Minecraft.getInstance().getGuiSprites().getSprite(id);
-    }
-
-    public static float u0(ResourceLocation id) {
-        return sprite(id).getU0();
-    }
-
-    public static float u1(ResourceLocation id) {
-        return sprite(id).getU1();
-    }
-
-    public static float v0(ResourceLocation id) {
-        return sprite(id).getV0();
-    }
-
-    public static float v1(ResourceLocation id) {
-        return sprite(id).getV1();
     }
 }

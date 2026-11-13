@@ -1,41 +1,41 @@
 package net.bichal.mods.retainui.hud;
 
+import net.bichal.mods.retainui.render.IconAtlas;
 import net.bichal.mods.stasis.gpu.VertexFormat;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.ByteBuffer;
 
-import static net.bichal.mods.retainui.render.IconAtlas.u0;
-import static net.bichal.mods.retainui.render.IconAtlas.u1;
-import static net.bichal.mods.retainui.render.IconAtlas.v0;
-import static net.bichal.mods.retainui.render.IconAtlas.v1;
-
 /**
  * Shared "write one 2D axis-aligned icon quad" helper used by every vanilla
- * HUD icon widget (health, armor, food, xp, hotbar). Vertex serialization
- * itself is {@link VertexFormat#writeVertex} -- the one place that layout is
- * written, shared with Stasis API's own {@code StasisText}.
+ * HUD icon widget (health, armor, food, xp, hotbar). Looks its sprite up
+ * exactly once per quad (the four UV coordinates all come off that one
+ * {@link TextureAtlasSprite}, rather than four separate atlas lookups).
+ * Vertex serialization itself is {@link VertexFormat#writeVertex} -- the one
+ * place that layout is written, shared with Stasis API's own
+ * {@code StasisText}.
  */
 final class IconQuadWriter {
 
     private static final int WHITE = 0xFFFFFFFF;
-    private static final float GUI_ATLAS_LAYER = 0f; // vanilla GUI atlas is a single 2D texture, no array layers
 
     private IconQuadWriter() {
     }
 
-    static void writeIcon(ByteBuffer out, ResourceLocation sprite, float x, float y, float size) {
-        writeIcon(out, sprite, x, y, size, size, WHITE);
+    static void writeIcon(ByteBuffer out, ResourceLocation spriteId, float x, float y, float size) {
+        writeIcon(out, spriteId, x, y, size, size, WHITE);
     }
 
-    static void writeIcon(ByteBuffer out, ResourceLocation sprite, float x, float y, float w, float h, int rgba) {
-        float u0 = u0(sprite), u1 = u1(sprite), v0 = v0(sprite), v1 = v1(sprite);
-        VertexFormat.writeVertex(out, x, y, u0, v0, rgba, GUI_ATLAS_LAYER);
-        VertexFormat.writeVertex(out, x + w, y, u1, v0, rgba, GUI_ATLAS_LAYER);
-        VertexFormat.writeVertex(out, x, y + h, u0, v1, rgba, GUI_ATLAS_LAYER);
-        VertexFormat.writeVertex(out, x + w, y, u1, v0, rgba, GUI_ATLAS_LAYER);
-        VertexFormat.writeVertex(out, x + w, y + h, u1, v1, rgba, GUI_ATLAS_LAYER);
-        VertexFormat.writeVertex(out, x, y + h, u0, v1, rgba, GUI_ATLAS_LAYER);
+    static void writeIcon(ByteBuffer out, ResourceLocation spriteId, float x, float y, float w, float h, int rgba) {
+        TextureAtlasSprite sprite = IconAtlas.sprite(spriteId);
+        float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
+        VertexFormat.writeVertex(out, x, y, u0, v0, rgba);
+        VertexFormat.writeVertex(out, x + w, y, u1, v0, rgba);
+        VertexFormat.writeVertex(out, x, y + h, u0, v1, rgba);
+        VertexFormat.writeVertex(out, x + w, y, u1, v0, rgba);
+        VertexFormat.writeVertex(out, x + w, y + h, u1, v1, rgba);
+        VertexFormat.writeVertex(out, x, y + h, u0, v1, rgba);
     }
 
     static void writeDegenerate(ByteBuffer out) {

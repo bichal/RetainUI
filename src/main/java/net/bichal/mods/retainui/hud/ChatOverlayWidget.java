@@ -22,7 +22,7 @@ import net.minecraft.client.Minecraft;
  */
 public final class ChatOverlayWidget extends StasisGroup {
 
-    private static final int MAX_VISIBLE_LINES = 10;
+    public static final int MAX_VISIBLE_LINES = 10;
     private final StasisText[] lines = new StasisText[MAX_VISIBLE_LINES];
 
     public ChatOverlayWidget(QuadMesh textMesh, int firstVertex, int maxCharsPerLine, GlyphBaker baker) {
