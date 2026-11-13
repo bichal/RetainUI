@@ -1,4 +1,27 @@
-jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/binaryWithNeoForge_13dc2dfd624a12e61ce1a5c5b577966054338f6f_output.jar
+jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/applyDevTransforms_e70f5e365a6e26aec5f178dd33dd55a9f3e56af9_output.jar
+=== ./com/mojang/blaze3d/vertex/VertexConsumer.class ===
+Compiled from "VertexConsumer.java"
+public interface com.mojang.blaze3d.vertex.VertexConsumer extends net.neoforged.neoforge.client.extensions.IVertexConsumerExtension {
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer addVertex(float, float, float);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setColor(int, int, int, int);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv(float, float);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv1(int, int);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv2(int, int);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setNormal(float, float, float);
+  public default void addVertex(float, float, float, int, float, float, int, int, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(float, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(int);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setWhiteAlpha(int);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setLight(int);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setOverlay(int);
+  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float, float, float, float, int, int);
+  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float[], float, float, float, float, int[], int, boolean);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Vector3f);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, org.joml.Vector3f);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Matrix4f, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setNormal(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
+}
 === ./net/minecraft/util/ArrayListDeque.class ===
 Compiled from "ArrayListDeque.java"
 public class net.minecraft.util.ArrayListDeque<T> extends java.util.AbstractList<T> implements net.minecraft.util.ListAndDeque<T> {
@@ -57,45 +80,6 @@ public class net.minecraft.client.renderer.MultiBufferSource$BufferSource implem
   public void endBatch(net.minecraft.client.renderer.RenderType);
   private void endBatch(net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder);
 }
-=== ./net/minecraft/client/renderer/MultiBufferSource.class ===
-Compiled from "MultiBufferSource.java"
-public interface net.minecraft.client.renderer.MultiBufferSource {
-  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediate(com.mojang.blaze3d.vertex.ByteBufferBuilder);
-  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediateWithBuffers(java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>, com.mojang.blaze3d.vertex.ByteBufferBuilder);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
-}
-=== ./net/minecraft/client/renderer/texture/TextureAtlasSprite.class ===
-Compiled from "TextureAtlasSprite.java"
-public class net.minecraft.client.renderer.texture.TextureAtlasSprite {
-  private final net.minecraft.resources.ResourceLocation atlasLocation;
-  private final net.minecraft.client.renderer.texture.SpriteContents contents;
-  final int x;
-  final int y;
-  private final float u0;
-  private final float u1;
-  private final float v0;
-  private final float v1;
-  protected net.minecraft.client.renderer.texture.TextureAtlasSprite(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.SpriteContents, int, int, int, int);
-  public int getX();
-  public int getY();
-  public float getU0();
-  public float getU1();
-  public net.minecraft.client.renderer.texture.SpriteContents contents();
-  public net.minecraft.client.renderer.texture.TextureAtlasSprite$Ticker createTicker();
-  public float getU(float);
-  public float getUOffset(float);
-  public float getV0();
-  public float getV1();
-  public float getV(float);
-  public float getVOffset(float);
-  public net.minecraft.resources.ResourceLocation atlasLocation();
-  public java.lang.String toString();
-  public void uploadFirstFrame();
-  private float atlasSize();
-  public float uvShrinkRatio();
-  public com.mojang.blaze3d.vertex.VertexConsumer wrap(com.mojang.blaze3d.vertex.VertexConsumer);
-  public int getPixelRGBA(int, int, int);
-}
 === ./net/minecraft/client/renderer/texture/TextureManager.class ===
 Compiled from "TextureManager.java"
 public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.server.packs.resources.PreparableReloadListener,net.minecraft.client.renderer.texture.Tickable,java.lang.AutoCloseable {
@@ -133,6 +117,38 @@ public class net.minecraft.client.renderer.texture.TextureManager implements net
   private void lambda$bindForSetup$0(net.minecraft.resources.ResourceLocation);
   static {};
 }
+=== ./net/minecraft/client/renderer/texture/TextureAtlasSprite.class ===
+Compiled from "TextureAtlasSprite.java"
+public class net.minecraft.client.renderer.texture.TextureAtlasSprite {
+  private final net.minecraft.resources.ResourceLocation atlasLocation;
+  private final net.minecraft.client.renderer.texture.SpriteContents contents;
+  final int x;
+  final int y;
+  private final float u0;
+  private final float u1;
+  private final float v0;
+  private final float v1;
+  protected net.minecraft.client.renderer.texture.TextureAtlasSprite(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.SpriteContents, int, int, int, int);
+  public int getX();
+  public int getY();
+  public float getU0();
+  public float getU1();
+  public net.minecraft.client.renderer.texture.SpriteContents contents();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite$Ticker createTicker();
+  public float getU(float);
+  public float getUOffset(float);
+  public float getV0();
+  public float getV1();
+  public float getV(float);
+  public float getVOffset(float);
+  public net.minecraft.resources.ResourceLocation atlasLocation();
+  public java.lang.String toString();
+  public void uploadFirstFrame();
+  private float atlasSize();
+  public float uvShrinkRatio();
+  public com.mojang.blaze3d.vertex.VertexConsumer wrap(com.mojang.blaze3d.vertex.VertexConsumer);
+  public int getPixelRGBA(int, int, int);
+}
 === ./net/minecraft/client/renderer/texture/AbstractTexture.class ===
 Compiled from "AbstractTexture.java"
 public abstract class net.minecraft.client.renderer.texture.AbstractTexture implements java.lang.AutoCloseable {
@@ -154,6 +170,13 @@ public abstract class net.minecraft.client.renderer.texture.AbstractTexture impl
   public void close();
   private void lambda$bind$1();
   private void lambda$releaseId$0();
+}
+=== ./net/minecraft/client/renderer/MultiBufferSource.class ===
+Compiled from "MultiBufferSource.java"
+public interface net.minecraft.client.renderer.MultiBufferSource {
+  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediate(com.mojang.blaze3d.vertex.ByteBufferBuilder);
+  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediateWithBuffers(java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>, com.mojang.blaze3d.vertex.ByteBufferBuilder);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
 }
 === ./net/minecraft/client/GuiMessage.class ===
 Compiled from "GuiMessage.java"
@@ -544,18 +567,75 @@ public class net.minecraft.client.Minecraft extends net.minecraft.util.thread.Re
   private int lambda$new$0();
   static {};
 }
-=== ./net/minecraft/client/gui/Font$DisplayMode.class ===
-Compiled from "Font.java"
-public final class net.minecraft.client.gui.Font$DisplayMode extends java.lang.Enum<net.minecraft.client.gui.Font$DisplayMode> {
-  public static final net.minecraft.client.gui.Font$DisplayMode NORMAL;
-  public static final net.minecraft.client.gui.Font$DisplayMode SEE_THROUGH;
-  public static final net.minecraft.client.gui.Font$DisplayMode POLYGON_OFFSET;
-  private static final net.minecraft.client.gui.Font$DisplayMode[] $VALUES;
-  public static net.minecraft.client.gui.Font$DisplayMode[] values();
-  public static net.minecraft.client.gui.Font$DisplayMode valueOf(java.lang.String);
-  private net.minecraft.client.gui.Font$DisplayMode();
-  private static net.minecraft.client.gui.Font$DisplayMode[] $values();
+=== ./net/minecraft/client/gui/font/FontSet.class ===
+Compiled from "FontSet.java"
+public class net.minecraft.client.gui.font.FontSet implements java.lang.AutoCloseable {
+  private static final net.minecraft.util.RandomSource RANDOM;
+  private static final float LARGE_FORWARD_ADVANCE;
+  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
+  private final net.minecraft.resources.ResourceLocation name;
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph missingGlyph;
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph;
+  private java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional> allProviders;
+  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> activeProviders;
+  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.glyphs.BakedGlyph> glyphs;
+  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.FontSet$GlyphInfoFilter> glyphInfos;
+  private final it.unimi.dsi.fastutil.ints.Int2ObjectMap<it.unimi.dsi.fastutil.ints.IntList> glyphsByWidth;
+  private final java.util.List<net.minecraft.client.gui.font.FontTexture> textures;
+  public net.minecraft.client.gui.font.FontSet(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.resources.ResourceLocation);
+  public void reload(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
+  public void reload(java.util.Set<net.minecraft.client.gui.font.FontOption>);
+  private void resetTextures();
+  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> selectProviders(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
+  public void close();
+  private void closeTextures();
+  private static boolean hasFishyAdvance(com.mojang.blaze3d.font.GlyphInfo);
+  private net.minecraft.client.gui.font.FontSet$GlyphInfoFilter computeGlyphInfo(int);
+  public com.mojang.blaze3d.font.GlyphInfo getGlyphInfo(int, boolean);
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph computeBakedGlyph(int);
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph getGlyph(int);
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph stitch(com.mojang.blaze3d.font.SheetGlyphInfo);
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph getRandomGlyph(com.mojang.blaze3d.font.GlyphInfo);
+  public net.minecraft.resources.ResourceLocation name();
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph();
+  private void lambda$selectProviders$5(java.util.List, java.util.Set, int);
+  private static it.unimi.dsi.fastutil.ints.IntList lambda$selectProviders$4(int);
+  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[][] lambda$new$3(int);
+  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[] lambda$new$2(int);
+  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[][] lambda$new$1(int);
+  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[] lambda$new$0(int);
   static {};
+}
+=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph$Effect.class ===
+Compiled from "BakedGlyph.java"
+public class net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect {
+  protected final float x0;
+  protected final float y0;
+  protected final float x1;
+  protected final float y1;
+  protected final float depth;
+  protected final float r;
+  protected final float g;
+  protected final float b;
+  protected final float a;
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect(float, float, float, float, float, float, float, float, float);
+}
+=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph.class ===
+Compiled from "BakedGlyph.java"
+public class net.minecraft.client.gui.font.glyphs.BakedGlyph {
+  private final net.minecraft.client.gui.font.GlyphRenderTypes renderTypes;
+  private final float u0;
+  private final float u1;
+  private final float v0;
+  private final float v1;
+  private final float left;
+  private final float right;
+  private final float up;
+  private final float down;
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph(net.minecraft.client.gui.font.GlyphRenderTypes, float, float, float, float, float, float, float, float);
+  public void render(boolean, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
+  public void renderEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, int);
+  public net.minecraft.client.renderer.RenderType renderType(net.minecraft.client.gui.Font$DisplayMode);
 }
 === ./net/minecraft/client/gui/Font$StringRenderOutput.class ===
 Compiled from "Font.java"
@@ -578,6 +658,16 @@ class net.minecraft.client.gui.Font$StringRenderOutput implements net.minecraft.
   public net.minecraft.client.gui.Font$StringRenderOutput(net.minecraft.client.gui.Font, net.minecraft.client.renderer.MultiBufferSource, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.gui.Font$DisplayMode, int);
   public boolean accept(int, net.minecraft.network.chat.Style, int);
   public float finish(int, float);
+}
+=== ./net/minecraft/client/gui/GuiSpriteManager.class ===
+Compiled from "GuiSpriteManager.java"
+public class net.minecraft.client.gui.GuiSpriteManager extends net.minecraft.client.resources.TextureAtlasHolder {
+  private static final java.util.Set<net.minecraft.server.packs.metadata.MetadataSectionSerializer<?>> METADATA_SECTIONS;
+  public net.minecraft.client.gui.GuiSpriteManager(net.minecraft.client.renderer.texture.TextureManager);
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation);
+  public net.minecraft.client.resources.metadata.gui.GuiSpriteScaling getSpriteScaling(net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private net.minecraft.client.resources.metadata.gui.GuiMetadataSection getMetadata(net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  static {};
 }
 === ./net/minecraft/client/gui/components/ChatComponent.class ===
 Compiled from "ChatComponent.java"
@@ -642,86 +732,6 @@ public class net.minecraft.client.gui.components.ChatComponent {
   private boolean lambda$processMessageDeletionQueue$0(int, net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion);
   static {};
 }
-=== ./net/minecraft/client/gui/GuiSpriteManager.class ===
-Compiled from "GuiSpriteManager.java"
-public class net.minecraft.client.gui.GuiSpriteManager extends net.minecraft.client.resources.TextureAtlasHolder {
-  private static final java.util.Set<net.minecraft.server.packs.metadata.MetadataSectionSerializer<?>> METADATA_SECTIONS;
-  public net.minecraft.client.gui.GuiSpriteManager(net.minecraft.client.renderer.texture.TextureManager);
-  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation);
-  public net.minecraft.client.resources.metadata.gui.GuiSpriteScaling getSpriteScaling(net.minecraft.client.renderer.texture.TextureAtlasSprite);
-  private net.minecraft.client.resources.metadata.gui.GuiMetadataSection getMetadata(net.minecraft.client.renderer.texture.TextureAtlasSprite);
-  static {};
-}
-=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph.class ===
-Compiled from "BakedGlyph.java"
-public class net.minecraft.client.gui.font.glyphs.BakedGlyph {
-  private final net.minecraft.client.gui.font.GlyphRenderTypes renderTypes;
-  private final float u0;
-  private final float u1;
-  private final float v0;
-  private final float v1;
-  private final float left;
-  private final float right;
-  private final float up;
-  private final float down;
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph(net.minecraft.client.gui.font.GlyphRenderTypes, float, float, float, float, float, float, float, float);
-  public void render(boolean, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
-  public void renderEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, int);
-  public net.minecraft.client.renderer.RenderType renderType(net.minecraft.client.gui.Font$DisplayMode);
-}
-=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph$Effect.class ===
-Compiled from "BakedGlyph.java"
-public class net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect {
-  protected final float x0;
-  protected final float y0;
-  protected final float x1;
-  protected final float y1;
-  protected final float depth;
-  protected final float r;
-  protected final float g;
-  protected final float b;
-  protected final float a;
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect(float, float, float, float, float, float, float, float, float);
-}
-=== ./net/minecraft/client/gui/font/FontSet.class ===
-Compiled from "FontSet.java"
-public class net.minecraft.client.gui.font.FontSet implements java.lang.AutoCloseable {
-  private static final net.minecraft.util.RandomSource RANDOM;
-  private static final float LARGE_FORWARD_ADVANCE;
-  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
-  private final net.minecraft.resources.ResourceLocation name;
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph missingGlyph;
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph;
-  private java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional> allProviders;
-  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> activeProviders;
-  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.glyphs.BakedGlyph> glyphs;
-  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.FontSet$GlyphInfoFilter> glyphInfos;
-  private final it.unimi.dsi.fastutil.ints.Int2ObjectMap<it.unimi.dsi.fastutil.ints.IntList> glyphsByWidth;
-  private final java.util.List<net.minecraft.client.gui.font.FontTexture> textures;
-  public net.minecraft.client.gui.font.FontSet(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.resources.ResourceLocation);
-  public void reload(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
-  public void reload(java.util.Set<net.minecraft.client.gui.font.FontOption>);
-  private void resetTextures();
-  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> selectProviders(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
-  public void close();
-  private void closeTextures();
-  private static boolean hasFishyAdvance(com.mojang.blaze3d.font.GlyphInfo);
-  private net.minecraft.client.gui.font.FontSet$GlyphInfoFilter computeGlyphInfo(int);
-  public com.mojang.blaze3d.font.GlyphInfo getGlyphInfo(int, boolean);
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph computeBakedGlyph(int);
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph getGlyph(int);
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph stitch(com.mojang.blaze3d.font.SheetGlyphInfo);
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph getRandomGlyph(com.mojang.blaze3d.font.GlyphInfo);
-  public net.minecraft.resources.ResourceLocation name();
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph();
-  private void lambda$selectProviders$5(java.util.List, java.util.Set, int);
-  private static it.unimi.dsi.fastutil.ints.IntList lambda$selectProviders$4(int);
-  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[][] lambda$new$3(int);
-  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[] lambda$new$2(int);
-  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[][] lambda$new$1(int);
-  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[] lambda$new$0(int);
-  static {};
-}
 === ./net/minecraft/client/gui/Font.class ===
 Compiled from "Font.java"
 public class net.minecraft.client.gui.Font implements net.neoforged.neoforge.client.extensions.IFontExtension {
@@ -763,26 +773,16 @@ public class net.minecraft.client.gui.Font implements net.neoforged.neoforge.cli
   private float lambda$new$0(int, net.minecraft.network.chat.Style);
   static {};
 }
-=== ./com/mojang/blaze3d/vertex/VertexConsumer.class ===
-Compiled from "VertexConsumer.java"
-public interface com.mojang.blaze3d.vertex.VertexConsumer extends net.neoforged.neoforge.client.extensions.IVertexConsumerExtension {
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer addVertex(float, float, float);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setColor(int, int, int, int);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv(float, float);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv1(int, int);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv2(int, int);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setNormal(float, float, float);
-  public default void addVertex(float, float, float, int, float, float, int, int, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(float, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(int);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setWhiteAlpha(int);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setLight(int);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setOverlay(int);
-  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float, float, float, float, int, int);
-  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float[], float, float, float, float, int[], int, boolean);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Vector3f);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, org.joml.Vector3f);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Matrix4f, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setNormal(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
+=== ./net/minecraft/client/gui/Font$DisplayMode.class ===
+Compiled from "Font.java"
+public final class net.minecraft.client.gui.Font$DisplayMode extends java.lang.Enum<net.minecraft.client.gui.Font$DisplayMode> {
+  public static final net.minecraft.client.gui.Font$DisplayMode NORMAL;
+  public static final net.minecraft.client.gui.Font$DisplayMode SEE_THROUGH;
+  public static final net.minecraft.client.gui.Font$DisplayMode POLYGON_OFFSET;
+  private static final net.minecraft.client.gui.Font$DisplayMode[] $VALUES;
+  public static net.minecraft.client.gui.Font$DisplayMode[] values();
+  public static net.minecraft.client.gui.Font$DisplayMode valueOf(java.lang.String);
+  private net.minecraft.client.gui.Font$DisplayMode();
+  private static net.minecraft.client.gui.Font$DisplayMode[] $values();
+  static {};
 }
