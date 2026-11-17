@@ -958,3 +958,58 @@ public class net.minecraft.client.gui.Gui {
   private void lambda$new$0(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
   static {};
 }
+jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/binaryWithNeoForge_13dc2dfd624a12e61ce1a5c5b577966054338f6f_output.jar
+=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Post.class ===
+Compiled from "RenderGuiLayerEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Pre.class ===
+Compiled from "RenderGuiLayerEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent implements net.neoforged.bus.api.ICancellableEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class ===
+Compiled from "RenderGuiLayerEvent.java"
+public abstract class net.neoforged.neoforge.client.event.RenderGuiLayerEvent extends net.neoforged.bus.api.Event {
+  private final net.minecraft.client.gui.GuiGraphics guiGraphics;
+  private final net.minecraft.client.DeltaTracker partialTick;
+  private final net.minecraft.resources.ResourceLocation name;
+  private final net.minecraft.client.gui.LayeredDraw$Layer layer;
+  protected net.neoforged.neoforge.client.event.RenderGuiLayerEvent(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
+  public net.minecraft.client.gui.GuiGraphics getGuiGraphics();
+  public net.minecraft.client.DeltaTracker getPartialTick();
+  public net.minecraft.resources.ResourceLocation getName();
+  public net.minecraft.client.gui.LayeredDraw$Layer getLayer();
+}
+=== ./net/neoforged/neoforge/client/gui/VanillaGuiLayers.class ===
+Compiled from "VanillaGuiLayers.java"
+public final class net.neoforged.neoforge.client.gui.VanillaGuiLayers {
+  public static final net.minecraft.resources.ResourceLocation CAMERA_OVERLAYS;
+  public static final net.minecraft.resources.ResourceLocation CROSSHAIR;
+  public static final net.minecraft.resources.ResourceLocation HOTBAR;
+  public static final net.minecraft.resources.ResourceLocation JUMP_METER;
+  public static final net.minecraft.resources.ResourceLocation EXPERIENCE_BAR;
+  public static final net.minecraft.resources.ResourceLocation PLAYER_HEALTH;
+  public static final net.minecraft.resources.ResourceLocation ARMOR_LEVEL;
+  public static final net.minecraft.resources.ResourceLocation FOOD_LEVEL;
+  public static final net.minecraft.resources.ResourceLocation VEHICLE_HEALTH;
+  public static final net.minecraft.resources.ResourceLocation AIR_LEVEL;
+  public static final net.minecraft.resources.ResourceLocation SELECTED_ITEM_NAME;
+  public static final net.minecraft.resources.ResourceLocation SPECTATOR_TOOLTIP;
+  public static final net.minecraft.resources.ResourceLocation EXPERIENCE_LEVEL;
+  public static final net.minecraft.resources.ResourceLocation EFFECTS;
+  public static final net.minecraft.resources.ResourceLocation BOSS_OVERLAY;
+  public static final net.minecraft.resources.ResourceLocation SLEEP_OVERLAY;
+  public static final net.minecraft.resources.ResourceLocation DEMO_OVERLAY;
+  public static final net.minecraft.resources.ResourceLocation DEBUG_OVERLAY;
+  public static final net.minecraft.resources.ResourceLocation SCOREBOARD_SIDEBAR;
+  public static final net.minecraft.resources.ResourceLocation OVERLAY_MESSAGE;
+  public static final net.minecraft.resources.ResourceLocation TITLE;
+  public static final net.minecraft.resources.ResourceLocation CHAT;
+  public static final net.minecraft.resources.ResourceLocation TAB_LIST;
+  public static final net.minecraft.resources.ResourceLocation SUBTITLE_OVERLAY;
+  public static final net.minecraft.resources.ResourceLocation SAVING_INDICATOR;
+  public net.neoforged.neoforge.client.gui.VanillaGuiLayers();
+  static {};
+}
