@@ -116,7 +116,9 @@ jobs:
             for CLS in \
               "net/neoforged/neoforge/client/gui/VanillaGuiLayers.class" \
               "net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class" \
-              "net/neoforged/neoforge/client/event/RenderGuiLayerEvent\$*.class" ; do
+              "net/neoforged/neoforge/client/event/RenderGuiLayerEvent\$*.class" \
+              "net/neoforged/neoforge/client/event/RenderGuiEvent.class" \
+              "net/neoforged/neoforge/client/event/RenderGuiEvent\$*.class" ; do
               unzip -o -q "$NEOFORGE_JAR" "$CLS" 2>/dev/null || true
             done
             for F in $(find . -name "*.class"); do
