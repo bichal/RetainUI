@@ -959,6 +959,20 @@ public class net.minecraft.client.gui.Gui {
   static {};
 }
 jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/binaryWithNeoForge_13dc2dfd624a12e61ce1a5c5b577966054338f6f_output.jar
+=== ./net/neoforged/neoforge/client/event/RenderGuiEvent.class ===
+Compiled from "RenderGuiEvent.java"
+public abstract class net.neoforged.neoforge.client.event.RenderGuiEvent extends net.neoforged.bus.api.Event {
+  private final net.minecraft.client.gui.GuiGraphics guiGraphics;
+  private final net.minecraft.client.DeltaTracker partialTick;
+  protected net.neoforged.neoforge.client.event.RenderGuiEvent(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  public net.minecraft.client.gui.GuiGraphics getGuiGraphics();
+  public net.minecraft.client.DeltaTracker getPartialTick();
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiEvent$Post.class ===
+Compiled from "RenderGuiEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiEvent$Post(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+}
 === ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Post.class ===
 Compiled from "RenderGuiLayerEvent.java"
 public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent {
@@ -968,6 +982,11 @@ public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post extend
 Compiled from "RenderGuiLayerEvent.java"
 public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent implements net.neoforged.bus.api.ICancellableEvent {
   public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiEvent$Pre.class ===
+Compiled from "RenderGuiEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiEvent implements net.neoforged.bus.api.ICancellableEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
 }
 === ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class ===
 Compiled from "RenderGuiLayerEvent.java"
