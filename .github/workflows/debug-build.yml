@@ -100,11 +100,24 @@ jobs:
               "net/minecraft/client/renderer/texture/TextureAtlasSprite.class" \
               "net/minecraft/client/renderer/texture/AbstractTexture.class" \
               "net/minecraft/client/renderer/texture/TextureManager.class" \
-              "net/neoforged/neoforge/client/gui/VanillaGuiLayers.class" \
-              "net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class" \
-              "net/neoforged/neoforge/client/event/RenderGuiLayerEvent\$*.class" \
               "net/minecraft/client/gui/Gui.class" ; do
               unzip -o -q "$FONT_JAR" "$CLS" 2>/dev/null || true
+            done
+            for F in $(find . -name "*.class"); do
+              echo "=== $F ===" >> /tmp/fontclasses.txt
+              javap -p "$F" >> /tmp/fontclasses.txt 2>&1 || true
+            done
+            cd /tmp
+          fi
+          NEOFORGE_JAR=$(find_jar "net/neoforged/neoforge/client/gui/VanillaGuiLayers.class")
+          echo "jar: $NEOFORGE_JAR" >> /tmp/fontclasses.txt
+          if [ -n "$NEOFORGE_JAR" ]; then
+            mkdir -p /tmp/extract3 && cd /tmp/extract3
+            for CLS in \
+              "net/neoforged/neoforge/client/gui/VanillaGuiLayers.class" \
+              "net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class" \
+              "net/neoforged/neoforge/client/event/RenderGuiLayerEvent\$*.class" ; do
+              unzip -o -q "$NEOFORGE_JAR" "$CLS" 2>/dev/null || true
             done
             for F in $(find . -name "*.class"); do
               echo "=== $F ===" >> /tmp/fontclasses.txt
