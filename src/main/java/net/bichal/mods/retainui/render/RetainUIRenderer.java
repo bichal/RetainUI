@@ -117,7 +117,7 @@ public final class RetainUIRenderer {
         }
     }
 
-    /** Render tick, after vanilla's HUD render has been cancelled (see {@code GuiMixin}). */
+    /** Called from {@code ClientEvents#onDrawReplacementLayers} ({@code RenderGuiEvent.Post}), after every vanilla layer (replaced or not) has rendered. */
     public void renderHud() {
         var window = Minecraft.getInstance().getWindow();
         renderer.renderFrame(window.getGuiScaledWidth(), window.getGuiScaledHeight());

@@ -8,7 +8,7 @@ Replaces vanilla's immediate-mode HUD and container-screen rendering with persis
 
 | Feature | What it does |
 |---|---|
-| **Total HUD cancellation** | `GuiMixin` cancels vanilla's `Gui.render` at `HEAD`, before any `RenderSystem` state is touched, and replaces it with a baked Stasis pass |
+| **Per-layer HUD replacement** | Only the 6 vanilla layers RetainUI reimplements (health, armor, food, xp, hotbar, chat) are cancelled via NeoForge's `RenderGuiLayerEvent.Pre`; every other vanilla layer (boss bar, scoreboard, action bar, title, sleep overlay, ...) renders untouched |
 | **Vanilla HUD widgets** | Health, armor, food, XP bar and hotbar re-implemented as persistent `Stasis` widgets, each bound to its own cheap per-tick trigger |
 | **Chat overlay** | Recent chat lines as baked text rows, re-baked only when the visible line count changes |
 | **Opt-in container backgrounds** | `AbstractContainerScreenMixin` only replaces a screen's background once it is registered via `ContainerScreenBridge` — every other screen keeps vanilla rendering, by design |

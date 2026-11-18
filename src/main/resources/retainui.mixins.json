@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_${java}",
   "refmap": "retainui.refmap.json",
   "mixins": [
-    "GuiMixin",
     "AbstractContainerScreenMixin"
   ],
   "injectors": {

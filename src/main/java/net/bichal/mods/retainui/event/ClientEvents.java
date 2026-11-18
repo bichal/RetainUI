@@ -6,21 +6,55 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+import java.util.Set;
 
 /**
- * Runtime (game-bus) hooks: tick and resource-reload. Window resize has no
- * dedicated NeoForge event, so {@link #onClientTick} also diff-checks the GUI
- * scaled size once per tick and marks the HUD root LAYOUT-dirty on change —
- * one cheap int comparison per tick, same cost class as any other
- * {@code Invalidator}, rather than re-laying-out unconditionally.
+ * Runtime (game-bus) hooks: tick, resource-reload, and the HUD layer swap.
+ *
+ * <p>RetainUI used to cancel vanilla's whole {@code Gui.render} at Mixin
+ * HEAD, which also silently deleted every vanilla layer it does not
+ * reimplement (boss bar, scoreboard, action bar, title/subtitle, sleep
+ * overlay, vignette, spectator HUD, ...) -- a real regression, not a
+ * "replace what we can" strategy. {@link #onReplaceVanillaLayer} instead
+ * cancels only the specific named layers RetainUI actually reimplements
+ * (see {@link #REPLACED_LAYERS}, via NeoForge's own per-layer
+ * {@code RenderGuiLayerEvent.Pre} -- every other vanilla layer renders
+ * completely untouched. {@link #onDrawReplacementLayers} then draws
+ * RetainUI's own Stasis-baked versions once, after every vanilla layer
+ * (replaced or not) has had its turn, via {@code RenderGuiEvent.Post}.
  */
 @EventBusSubscriber(modid = "retainui", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class ClientEvents {
+
+    private static final Set<net.minecraft.resources.ResourceLocation> REPLACED_LAYERS = Set.of(
+            VanillaGuiLayers.PLAYER_HEALTH,
+            VanillaGuiLayers.ARMOR_LEVEL,
+            VanillaGuiLayers.FOOD_LEVEL,
+            VanillaGuiLayers.EXPERIENCE_BAR,
+            VanillaGuiLayers.HOTBAR,
+            VanillaGuiLayers.CHAT
+    );
 
     private static int lastWidth = -1;
     private static int lastHeight = -1;
 
     private ClientEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onReplaceVanillaLayer(RenderGuiLayerEvent.Pre event) {
+        if (REPLACED_LAYERS.contains(event.getName())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDrawReplacementLayers(RenderGuiEvent.Post event) {
+        RetainUIRenderer.get().renderHud();
     }
 
     @SubscribeEvent

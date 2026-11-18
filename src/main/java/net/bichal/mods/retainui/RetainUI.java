@@ -13,8 +13,10 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Replaces vanilla's immediate-mode HUD/Screen rendering with persistent
- * Stasis API retained-mode widgets. See {@code GuiMixin} for the interception
- * point and {@code RetainUIRenderer} for the owned Stasis tree.
+ * Stasis API retained-mode widgets. See {@code ClientEvents} for the
+ * per-layer replacement (only the layers RetainUI reimplements are
+ * cancelled; every other vanilla layer renders untouched) and
+ * {@code RetainUIRenderer} for the owned Stasis tree.
  */
 @Mod(RetainUI.MOD_ID)
 public final class RetainUI {
