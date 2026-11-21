@@ -1,27 +1,4 @@
-jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/applyDevTransforms_e70f5e365a6e26aec5f178dd33dd55a9f3e56af9_output.jar
-=== ./com/mojang/blaze3d/vertex/VertexConsumer.class ===
-Compiled from "VertexConsumer.java"
-public interface com.mojang.blaze3d.vertex.VertexConsumer extends net.neoforged.neoforge.client.extensions.IVertexConsumerExtension {
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer addVertex(float, float, float);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setColor(int, int, int, int);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv(float, float);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv1(int, int);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv2(int, int);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer setNormal(float, float, float);
-  public default void addVertex(float, float, float, int, float, float, int, int, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(float, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(int);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setWhiteAlpha(int);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setLight(int);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setOverlay(int);
-  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float, float, float, float, int, int);
-  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float[], float, float, float, float, int[], int, boolean);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Vector3f);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, org.joml.Vector3f);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Matrix4f, float, float, float);
-  public default com.mojang.blaze3d.vertex.VertexConsumer setNormal(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
-}
+jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/copyUnpatchedClasses_a7d4cae25c265730fbcf5b38fca8a39cc450dc54_output.jar
 === ./net/minecraft/util/ArrayListDeque.class ===
 Compiled from "ArrayListDeque.java"
 public class net.minecraft.util.ArrayListDeque<T> extends java.util.AbstractList<T> implements net.minecraft.util.ListAndDeque<T> {
@@ -66,134 +43,396 @@ public class net.minecraft.util.ArrayListDeque<T> extends java.util.AbstractList
   public java.util.SequencedCollection reversed();
   public java.util.Deque reversed();
 }
-=== ./net/minecraft/client/renderer/MultiBufferSource$BufferSource.class ===
-Compiled from "MultiBufferSource.java"
-public class net.minecraft.client.renderer.MultiBufferSource$BufferSource implements net.minecraft.client.renderer.MultiBufferSource {
-  protected final com.mojang.blaze3d.vertex.ByteBufferBuilder sharedBuffer;
-  protected final java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder> fixedBuffers;
-  protected final java.util.Map<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder> startedBuilders;
-  protected net.minecraft.client.renderer.RenderType lastSharedType;
-  protected net.minecraft.client.renderer.MultiBufferSource$BufferSource(com.mojang.blaze3d.vertex.ByteBufferBuilder, java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>);
-  public com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
-  public void endLastBatch();
-  public void endBatch();
-  public void endBatch(net.minecraft.client.renderer.RenderType);
-  private void endBatch(net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder);
-}
-=== ./net/minecraft/client/renderer/texture/TextureManager.class ===
-Compiled from "TextureManager.java"
-public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.server.packs.resources.PreparableReloadListener,net.minecraft.client.renderer.texture.Tickable,java.lang.AutoCloseable {
-  private static final org.slf4j.Logger LOGGER;
-  public static final net.minecraft.resources.ResourceLocation INTENTIONAL_MISSING_TEXTURE;
-  private final java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture> byPath;
-  private final java.util.Set<net.minecraft.client.renderer.texture.Tickable> tickableTextures;
-  private final java.util.Map<java.lang.String, java.lang.Integer> prefixRegister;
-  private final net.minecraft.server.packs.resources.ResourceManager resourceManager;
-  public net.minecraft.client.renderer.texture.TextureManager(net.minecraft.server.packs.resources.ResourceManager);
-  public void bindForSetup(net.minecraft.resources.ResourceLocation);
-  private void _bind(net.minecraft.resources.ResourceLocation);
-  public void register(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
-  private void safeClose(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
-  private net.minecraft.client.renderer.texture.AbstractTexture loadTexture(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
-  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.ResourceLocation);
-  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
-  public net.minecraft.resources.ResourceLocation register(java.lang.String, net.minecraft.client.renderer.texture.DynamicTexture);
-  public java.util.concurrent.CompletableFuture<java.lang.Void> preload(net.minecraft.resources.ResourceLocation, java.util.concurrent.Executor);
-  private static void execute(java.lang.Runnable);
-  public void tick();
-  public void release(net.minecraft.resources.ResourceLocation);
-  public void close();
-  public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener$PreparationBarrier, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller, net.minecraft.util.profiling.ProfilerFiller, java.util.concurrent.Executor, java.util.concurrent.Executor);
-  public void dumpAllSheets(java.nio.file.Path);
-  private void _dumpAllSheets(java.nio.file.Path);
-  private static void lambda$_dumpAllSheets$8(java.nio.file.Path, net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
-  private void lambda$dumpAllSheets$7(java.nio.file.Path);
-  private static void lambda$reload$6(java.lang.Runnable);
-  private void lambda$reload$5(net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, java.util.concurrent.CompletableFuture, java.lang.Void);
-  private static void lambda$reload$4(java.util.concurrent.CompletableFuture);
-  private static void lambda$execute$3(java.lang.Runnable);
-  private void lambda$preload$2(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.PreloadedTexture);
-  private static java.lang.String lambda$loadTexture$1(net.minecraft.client.renderer.texture.AbstractTexture) throws java.lang.Exception;
-  private void lambda$bindForSetup$0(net.minecraft.resources.ResourceLocation);
+=== ./net/minecraft/client/gui/GuiSpriteManager.class ===
+Compiled from "GuiSpriteManager.java"
+public class net.minecraft.client.gui.GuiSpriteManager extends net.minecraft.client.resources.TextureAtlasHolder {
+  private static final java.util.Set<net.minecraft.server.packs.metadata.MetadataSectionSerializer<?>> METADATA_SECTIONS;
+  public net.minecraft.client.gui.GuiSpriteManager(net.minecraft.client.renderer.texture.TextureManager);
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation);
+  public net.minecraft.client.resources.metadata.gui.GuiSpriteScaling getSpriteScaling(net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private net.minecraft.client.resources.metadata.gui.GuiMetadataSection getMetadata(net.minecraft.client.renderer.texture.TextureAtlasSprite);
   static {};
 }
-=== ./net/minecraft/client/renderer/texture/TextureAtlasSprite.class ===
-Compiled from "TextureAtlasSprite.java"
-public class net.minecraft.client.renderer.texture.TextureAtlasSprite {
-  private final net.minecraft.resources.ResourceLocation atlasLocation;
-  private final net.minecraft.client.renderer.texture.SpriteContents contents;
-  final int x;
-  final int y;
+=== ./net/minecraft/client/gui/Font.class ===
+Compiled from "Font.java"
+public class net.minecraft.client.gui.Font implements net.neoforged.neoforge.client.extensions.IFontExtension {
+  private static final float EFFECT_DEPTH;
+  private static final org.joml.Vector3f SHADOW_OFFSET;
+  public static final int ALPHA_CUTOFF;
+  public final int lineHeight;
+  public final net.minecraft.util.RandomSource random;
+  private final java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.font.FontSet> fonts;
+  final boolean filterFishyGlyphs;
+  private final net.minecraft.client.StringSplitter splitter;
+  public net.minecraft.client.gui.Font(java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.font.FontSet>, boolean);
+  net.minecraft.client.gui.font.FontSet getFontSet(net.minecraft.resources.ResourceLocation);
+  public java.lang.String bidirectionalShaping(java.lang.String);
+  public int drawInBatch(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  public int drawInBatch(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int, boolean);
+  public int drawInBatch(net.minecraft.network.chat.Component, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  public int drawInBatch(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  public void drawInBatch8xOutline(net.minecraft.util.FormattedCharSequence, float, float, int, int, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, int);
+  private static int adjustColor(int);
+  private int drawInternal(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int, boolean);
+  private int drawInternal(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  private float renderText(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  private float renderText(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
+  void renderChar(net.minecraft.client.gui.font.glyphs.BakedGlyph, boolean, boolean, float, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
+  public int width(java.lang.String);
+  public int width(net.minecraft.network.chat.FormattedText);
+  public int width(net.minecraft.util.FormattedCharSequence);
+  public java.lang.String plainSubstrByWidth(java.lang.String, int, boolean);
+  public java.lang.String plainSubstrByWidth(java.lang.String, int);
+  public net.minecraft.network.chat.FormattedText substrByWidth(net.minecraft.network.chat.FormattedText, int);
+  public int wordWrapHeight(java.lang.String, int);
+  public int wordWrapHeight(net.minecraft.network.chat.FormattedText, int);
+  public java.util.List<net.minecraft.util.FormattedCharSequence> split(net.minecraft.network.chat.FormattedText, int);
+  public boolean isBidirectional();
+  public net.minecraft.client.StringSplitter getSplitter();
+  public net.minecraft.client.gui.Font self();
+  private boolean lambda$drawInBatch8xOutline$1(net.minecraft.client.gui.Font$StringRenderOutput, float[], int, float, int, int, int, net.minecraft.network.chat.Style, int);
+  private float lambda$new$0(int, net.minecraft.network.chat.Style);
+  static {};
+}
+=== ./net/minecraft/client/gui/font/FontSet.class ===
+Compiled from "FontSet.java"
+public class net.minecraft.client.gui.font.FontSet implements java.lang.AutoCloseable {
+  private static final net.minecraft.util.RandomSource RANDOM;
+  private static final float LARGE_FORWARD_ADVANCE;
+  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
+  private final net.minecraft.resources.ResourceLocation name;
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph missingGlyph;
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph;
+  private java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional> allProviders;
+  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> activeProviders;
+  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.glyphs.BakedGlyph> glyphs;
+  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.FontSet$GlyphInfoFilter> glyphInfos;
+  private final it.unimi.dsi.fastutil.ints.Int2ObjectMap<it.unimi.dsi.fastutil.ints.IntList> glyphsByWidth;
+  private final java.util.List<net.minecraft.client.gui.font.FontTexture> textures;
+  public net.minecraft.client.gui.font.FontSet(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.resources.ResourceLocation);
+  public void reload(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
+  public void reload(java.util.Set<net.minecraft.client.gui.font.FontOption>);
+  private void resetTextures();
+  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> selectProviders(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
+  public void close();
+  private void closeTextures();
+  private static boolean hasFishyAdvance(com.mojang.blaze3d.font.GlyphInfo);
+  private net.minecraft.client.gui.font.FontSet$GlyphInfoFilter computeGlyphInfo(int);
+  public com.mojang.blaze3d.font.GlyphInfo getGlyphInfo(int, boolean);
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph computeBakedGlyph(int);
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph getGlyph(int);
+  private net.minecraft.client.gui.font.glyphs.BakedGlyph stitch(com.mojang.blaze3d.font.SheetGlyphInfo);
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph getRandomGlyph(com.mojang.blaze3d.font.GlyphInfo);
+  public net.minecraft.resources.ResourceLocation name();
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph();
+  private void lambda$selectProviders$5(java.util.List, java.util.Set, int);
+  private static it.unimi.dsi.fastutil.ints.IntList lambda$selectProviders$4(int);
+  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[][] lambda$new$3(int);
+  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[] lambda$new$2(int);
+  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[][] lambda$new$1(int);
+  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[] lambda$new$0(int);
+  static {};
+}
+=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph.class ===
+Compiled from "BakedGlyph.java"
+public class net.minecraft.client.gui.font.glyphs.BakedGlyph {
+  private final net.minecraft.client.gui.font.GlyphRenderTypes renderTypes;
   private final float u0;
   private final float u1;
   private final float v0;
   private final float v1;
-  protected net.minecraft.client.renderer.texture.TextureAtlasSprite(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.SpriteContents, int, int, int, int);
-  public int getX();
-  public int getY();
-  public float getU0();
-  public float getU1();
-  public net.minecraft.client.renderer.texture.SpriteContents contents();
-  public net.minecraft.client.renderer.texture.TextureAtlasSprite$Ticker createTicker();
-  public float getU(float);
-  public float getUOffset(float);
-  public float getV0();
-  public float getV1();
-  public float getV(float);
-  public float getVOffset(float);
-  public net.minecraft.resources.ResourceLocation atlasLocation();
-  public java.lang.String toString();
-  public void uploadFirstFrame();
-  private float atlasSize();
-  public float uvShrinkRatio();
-  public com.mojang.blaze3d.vertex.VertexConsumer wrap(com.mojang.blaze3d.vertex.VertexConsumer);
-  public int getPixelRGBA(int, int, int);
+  private final float left;
+  private final float right;
+  private final float up;
+  private final float down;
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph(net.minecraft.client.gui.font.GlyphRenderTypes, float, float, float, float, float, float, float, float);
+  public void render(boolean, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
+  public void renderEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, int);
+  public net.minecraft.client.renderer.RenderType renderType(net.minecraft.client.gui.Font$DisplayMode);
 }
-=== ./net/minecraft/client/renderer/texture/AbstractTexture.class ===
-Compiled from "AbstractTexture.java"
-public abstract class net.minecraft.client.renderer.texture.AbstractTexture implements java.lang.AutoCloseable {
-  public static final int NOT_ASSIGNED;
-  protected int id;
-  protected boolean blur;
-  protected boolean mipmap;
-  private boolean lastBlur;
-  private boolean lastMipmap;
-  public net.minecraft.client.renderer.texture.AbstractTexture();
-  public void setFilter(boolean, boolean);
-  public void setBlurMipmap(boolean, boolean);
-  public void restoreLastBlurMipmap();
-  public int getId();
-  public void releaseId();
-  public abstract void load(net.minecraft.server.packs.resources.ResourceManager) throws java.io.IOException;
-  public void bind();
-  public void reset(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.resources.ResourceLocation, java.util.concurrent.Executor);
-  public void close();
-  private void lambda$bind$1();
-  private void lambda$releaseId$0();
+=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph$Effect.class ===
+Compiled from "BakedGlyph.java"
+public class net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect {
+  protected final float x0;
+  protected final float y0;
+  protected final float x1;
+  protected final float y1;
+  protected final float depth;
+  protected final float r;
+  protected final float g;
+  protected final float b;
+  protected final float a;
+  public net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect(float, float, float, float, float, float, float, float, float);
 }
-=== ./net/minecraft/client/renderer/MultiBufferSource.class ===
-Compiled from "MultiBufferSource.java"
-public interface net.minecraft.client.renderer.MultiBufferSource {
-  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediate(com.mojang.blaze3d.vertex.ByteBufferBuilder);
-  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediateWithBuffers(java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>, com.mojang.blaze3d.vertex.ByteBufferBuilder);
-  public abstract com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
+=== ./net/minecraft/client/gui/Font$DisplayMode.class ===
+Compiled from "Font.java"
+public final class net.minecraft.client.gui.Font$DisplayMode extends java.lang.Enum<net.minecraft.client.gui.Font$DisplayMode> {
+  public static final net.minecraft.client.gui.Font$DisplayMode NORMAL;
+  public static final net.minecraft.client.gui.Font$DisplayMode SEE_THROUGH;
+  public static final net.minecraft.client.gui.Font$DisplayMode POLYGON_OFFSET;
+  private static final net.minecraft.client.gui.Font$DisplayMode[] $VALUES;
+  public static net.minecraft.client.gui.Font$DisplayMode[] values();
+  public static net.minecraft.client.gui.Font$DisplayMode valueOf(java.lang.String);
+  private net.minecraft.client.gui.Font$DisplayMode();
+  private static net.minecraft.client.gui.Font$DisplayMode[] $values();
+  static {};
 }
-=== ./net/minecraft/client/GuiMessage.class ===
-Compiled from "GuiMessage.java"
-public final class net.minecraft.client.GuiMessage extends java.lang.Record {
-  private final int addedTime;
-  private final net.minecraft.network.chat.Component content;
-  private final net.minecraft.network.chat.MessageSignature signature;
-  private final net.minecraft.client.GuiMessageTag tag;
-  public net.minecraft.client.GuiMessage(int, net.minecraft.network.chat.Component, net.minecraft.network.chat.MessageSignature, net.minecraft.client.GuiMessageTag);
-  public net.minecraft.client.GuiMessageTag$Icon icon();
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public int addedTime();
-  public net.minecraft.network.chat.Component content();
-  public net.minecraft.network.chat.MessageSignature signature();
-  public net.minecraft.client.GuiMessageTag tag();
+=== ./net/minecraft/client/gui/Font$StringRenderOutput.class ===
+Compiled from "Font.java"
+class net.minecraft.client.gui.Font$StringRenderOutput implements net.minecraft.util.FormattedCharSink {
+  final net.minecraft.client.renderer.MultiBufferSource bufferSource;
+  private final boolean dropShadow;
+  private final float dimFactor;
+  private final float r;
+  private final float g;
+  private final float b;
+  private final float a;
+  private final org.joml.Matrix4f pose;
+  private final net.minecraft.client.gui.Font$DisplayMode mode;
+  private final int packedLightCoords;
+  float x;
+  float y;
+  private java.util.List<net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect> effects;
+  final net.minecraft.client.gui.Font this$0;
+  private void addEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect);
+  public net.minecraft.client.gui.Font$StringRenderOutput(net.minecraft.client.gui.Font, net.minecraft.client.renderer.MultiBufferSource, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.gui.Font$DisplayMode, int);
+  public boolean accept(int, net.minecraft.network.chat.Style, int);
+  public float finish(int, float);
+}
+=== ./net/minecraft/client/gui/Gui.class ===
+Compiled from "Gui.java"
+public class net.minecraft.client.gui.Gui {
+  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation EFFECT_BACKGROUND_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HOTBAR_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HOTBAR_SELECTION_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation JUMP_BAR_BACKGROUND_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation JUMP_BAR_COOLDOWN_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation JUMP_BAR_PROGRESS_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation ARMOR_EMPTY_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation ARMOR_HALF_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation ARMOR_FULL_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FOOD_EMPTY_HUNGER_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FOOD_HALF_HUNGER_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FOOD_FULL_HUNGER_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FOOD_EMPTY_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FOOD_HALF_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FOOD_FULL_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation AIR_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation AIR_BURSTING_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HEART_VEHICLE_CONTAINER_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HEART_VEHICLE_FULL_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation HEART_VEHICLE_HALF_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation VIGNETTE_LOCATION;
+  private static final net.minecraft.resources.ResourceLocation PUMPKIN_BLUR_LOCATION;
+  public static final net.minecraft.resources.ResourceLocation SPYGLASS_SCOPE_LOCATION;
+  private static final net.minecraft.resources.ResourceLocation POWDER_SNOW_OUTLINE_LOCATION;
+  private static final java.util.Comparator<net.minecraft.world.scores.PlayerScoreEntry> SCORE_DISPLAY_ORDER;
+  private static final net.minecraft.network.chat.Component DEMO_EXPIRED_TEXT;
+  private static final net.minecraft.network.chat.Component SAVING_TEXT;
+  private static final float MIN_CROSSHAIR_ATTACK_SPEED;
+  private static final int NUM_HEARTS_PER_ROW;
+  private static final int LINE_HEIGHT;
+  private static final java.lang.String SPACER;
+  private static final float PORTAL_OVERLAY_ALPHA_MIN;
+  private static final int HEART_SIZE;
+  private static final int HEART_SEPARATION;
+  private static final float AUTOSAVE_FADE_SPEED_FACTOR;
+  private final net.minecraft.util.RandomSource random;
+  private final net.minecraft.client.Minecraft minecraft;
+  private final net.minecraft.client.gui.components.ChatComponent chat;
+  private int tickCount;
+  private net.minecraft.network.chat.Component overlayMessageString;
+  private int overlayMessageTime;
+  private boolean animateOverlayMessageColor;
+  private boolean chatDisabledByPlayerShown;
+  public float vignetteBrightness;
+  private int toolHighlightTimer;
+  private net.minecraft.world.item.ItemStack lastToolHighlight;
+  private final net.minecraft.client.gui.components.DebugScreenOverlay debugOverlay;
+  private final net.minecraft.client.gui.components.SubtitleOverlay subtitleOverlay;
+  private final net.minecraft.client.gui.components.spectator.SpectatorGui spectatorGui;
+  private final net.minecraft.client.gui.components.PlayerTabOverlay tabList;
+  private final net.minecraft.client.gui.components.BossHealthOverlay bossOverlay;
+  private int titleTime;
+  private net.minecraft.network.chat.Component title;
+  private net.minecraft.network.chat.Component subtitle;
+  private int titleFadeInTime;
+  private int titleStayTime;
+  private int titleFadeOutTime;
+  private int lastHealth;
+  private int displayHealth;
+  private long lastHealthTime;
+  private long healthBlinkTime;
+  private float autosaveIndicatorValue;
+  private float lastAutosaveIndicatorValue;
+  private final net.minecraft.client.gui.LayeredDraw layers;
+  private final net.neoforged.neoforge.client.gui.GuiLayerManager layerManager;
+  private float scopeScale;
+  public int leftHeight;
+  public int rightHeight;
+  public net.minecraft.client.gui.Gui(net.minecraft.client.Minecraft);
+  public void resetTitleTimes();
+  public void render(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderCameraOverlays(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderSleepOverlay(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderOverlayMessage(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderTitle(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderChat(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderScoreboardSidebar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderTabList(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderCrosshair(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private boolean canRenderCrosshairForSpectator(net.minecraft.world.phys.HitResult);
+  private void renderEffects(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderHotbarAndDecorations(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderHotbar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void maybeRenderJumpMeter(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void maybeRenderExperienceBar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void maybeRenderPlayerHealth(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void maybeRenderVehicleHealth(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void maybeRenderSelectedItemName(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void maybeRenderSpectatorTooltip(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderItemHotbar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void renderJumpMeter(net.minecraft.world.entity.PlayerRideableJumping, net.minecraft.client.gui.GuiGraphics, int);
+  private void renderExperienceBar(net.minecraft.client.gui.GuiGraphics, int);
+  private void renderExperienceLevel(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private boolean isExperienceBarVisible();
+  private void renderSelectedItemName(net.minecraft.client.gui.GuiGraphics);
+  public void renderSelectedItemName(net.minecraft.client.gui.GuiGraphics, int);
+  private void renderDemoOverlay(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void displayScoreboardSidebar(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.scores.Objective);
+  private net.minecraft.world.entity.player.Player getCameraPlayer();
+  private net.minecraft.world.entity.LivingEntity getPlayerVehicleWithHealth();
+  private int getVehicleMaxHearts(net.minecraft.world.entity.LivingEntity);
+  private int getVisibleVehicleHeartRows(int);
+  private void renderPlayerHealth(net.minecraft.client.gui.GuiGraphics);
+  private void renderHealthLevel(net.minecraft.client.gui.GuiGraphics);
+  private void renderArmorLevel(net.minecraft.client.gui.GuiGraphics);
+  private void renderFoodLevel(net.minecraft.client.gui.GuiGraphics);
+  private void renderAirLevel(net.minecraft.client.gui.GuiGraphics);
+  private static void renderArmor(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.player.Player, int, int, int, int);
+  private void renderHearts(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.player.Player, int, int, int, int, float, int, int, int, boolean);
+  private void renderHeart(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.gui.Gui$HeartType, int, int, boolean, boolean, boolean);
+  private void renderFood(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.player.Player, int, int);
+  private void renderVehicleHealth(net.minecraft.client.gui.GuiGraphics);
+  private void renderTextureOverlay(net.minecraft.client.gui.GuiGraphics, net.minecraft.resources.ResourceLocation, float);
+  private void renderSpyglassOverlay(net.minecraft.client.gui.GuiGraphics, float);
+  private void updateVignetteBrightness(net.minecraft.world.entity.Entity);
+  private void renderVignette(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.Entity);
+  private void renderPortalOverlay(net.minecraft.client.gui.GuiGraphics, float);
+  private void renderSlot(net.minecraft.client.gui.GuiGraphics, int, int, net.minecraft.client.DeltaTracker, net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack, int);
+  public void tick(boolean);
+  private void tick();
+  private void tickAutosaveIndicator();
+  public void setNowPlaying(net.minecraft.network.chat.Component);
+  public void setOverlayMessage(net.minecraft.network.chat.Component, boolean);
+  public void setChatDisabledByPlayerShown(boolean);
+  public boolean isShowingChatDisabledByPlayer();
+  public void setTimes(int, int, int);
+  public void setSubtitle(net.minecraft.network.chat.Component);
+  public void setTitle(net.minecraft.network.chat.Component);
+  public void clear();
+  public net.minecraft.client.gui.components.ChatComponent getChat();
+  public int getGuiTicks();
+  public net.minecraft.client.gui.Font getFont();
+  public net.minecraft.client.gui.components.spectator.SpectatorGui getSpectatorGui();
+  public net.minecraft.client.gui.components.PlayerTabOverlay getTabList();
+  public void onDisconnected();
+  public net.minecraft.client.gui.components.BossHealthOverlay getBossOverlay();
+  public net.minecraft.client.gui.components.DebugScreenOverlay getDebugOverlay();
+  public void clearCache();
+  public void renderSavingIndicator(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  public void initModdedOverlays();
+  public int getLayerCount();
+  private void lambda$displayScoreboardSidebar$14(net.minecraft.client.gui.Gui$1DisplayEntry[], net.minecraft.client.gui.GuiGraphics, int, net.minecraft.network.chat.Component, int);
+  private static net.minecraft.client.gui.Gui$1DisplayEntry[] lambda$displayScoreboardSidebar$13(int);
+  private net.minecraft.client.gui.Gui$1DisplayEntry lambda$displayScoreboardSidebar$12(net.minecraft.world.scores.Scoreboard, net.minecraft.network.chat.numbers.NumberFormat, net.minecraft.world.scores.PlayerScoreEntry);
+  private static boolean lambda$displayScoreboardSidebar$11(net.minecraft.world.scores.PlayerScoreEntry);
+  private static void lambda$renderEffects$10(net.minecraft.client.gui.GuiGraphics, float, int, int, net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private static boolean lambda$new$9(net.minecraft.client.Minecraft);
+  private static boolean lambda$new$8(net.minecraft.client.Minecraft);
+  private void lambda$new$7(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void lambda$new$6(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void lambda$new$5(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void lambda$new$4(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private boolean lambda$new$3();
+  private void lambda$new$2(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void lambda$new$1(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  private void lambda$new$0(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  static {};
+}
+=== ./net/minecraft/client/gui/components/ChatComponent.class ===
+Compiled from "ChatComponent.java"
+public class net.minecraft.client.gui.components.ChatComponent {
+  private static final org.slf4j.Logger LOGGER;
+  private static final int MAX_CHAT_HISTORY;
+  private static final int MESSAGE_NOT_FOUND;
+  private static final int MESSAGE_INDENT;
+  private static final int MESSAGE_TAG_MARGIN_LEFT;
+  private static final int BOTTOM_MARGIN;
+  private static final int TIME_BEFORE_MESSAGE_DELETION;
+  private static final net.minecraft.network.chat.Component DELETED_CHAT_MESSAGE;
+  private final net.minecraft.client.Minecraft minecraft;
+  private final net.minecraft.util.ArrayListDeque<java.lang.String> recentChat;
+  private final java.util.List<net.minecraft.client.GuiMessage> allMessages;
+  private final java.util.List<net.minecraft.client.GuiMessage$Line> trimmedMessages;
+  private int chatScrollbarPos;
+  private boolean newMessageSinceScroll;
+  private final java.util.List<net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion> messageDeletionQueue;
+  public net.minecraft.client.gui.components.ChatComponent(net.minecraft.client.Minecraft);
+  public void tick();
+  public void render(net.minecraft.client.gui.GuiGraphics, int, int, int, boolean);
+  private void drawTagIcon(net.minecraft.client.gui.GuiGraphics, int, int, net.minecraft.client.GuiMessageTag$Icon);
+  private int getTagIconLeft(net.minecraft.client.GuiMessage$Line);
+  private boolean isChatHidden();
+  private static double getTimeFactor(int);
+  public void clearMessages(boolean);
+  public void addMessage(net.minecraft.network.chat.Component);
+  public void addMessage(net.minecraft.network.chat.Component, net.minecraft.network.chat.MessageSignature, net.minecraft.client.GuiMessageTag);
+  private void logChatMessage(net.minecraft.client.GuiMessage);
+  private void addMessageToDisplayQueue(net.minecraft.client.GuiMessage);
+  private void addMessageToQueue(net.minecraft.client.GuiMessage);
+  private void processMessageDeletionQueue();
+  public void deleteMessage(net.minecraft.network.chat.MessageSignature);
+  private net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion deleteMessageOrDelay(net.minecraft.network.chat.MessageSignature);
+  private net.minecraft.client.GuiMessage createDeletedMarker(net.minecraft.client.GuiMessage);
+  public void rescaleChat();
+  private void refreshTrimmedMessages();
+  public net.minecraft.util.ArrayListDeque<java.lang.String> getRecentChat();
+  public void addRecentChat(java.lang.String);
+  public void resetChatScroll();
+  public void scrollChat(int);
+  public boolean handleChatQueueClicked(double, double);
+  public net.minecraft.network.chat.Style getClickedComponentStyleAt(double, double);
+  public net.minecraft.client.GuiMessageTag getMessageTagAt(double, double);
+  private boolean hasSelectedMessageTag(double, net.minecraft.client.GuiMessage$Line, net.minecraft.client.GuiMessageTag);
+  private double screenToChatX(double);
+  private double screenToChatY(double);
+  private int getMessageEndIndexAt(double, double);
+  private int getMessageLineIndexAt(double, double);
+  public boolean isChatFocused();
+  public int getWidth();
+  public int getHeight();
+  public double getScale();
+  public static int getWidth(double);
+  public static int getHeight(double);
+  public static double defaultUnfocusedPct();
+  public int getLinesPerPage();
+  private int getLineHeight();
+  public net.minecraft.client.gui.components.ChatComponent$State storeState();
+  public void restoreState(net.minecraft.client.gui.components.ChatComponent$State);
+  private boolean lambda$processMessageDeletionQueue$0(int, net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion);
+  static {};
 }
 === ./net/minecraft/client/Minecraft.class ===
 Compiled from "Minecraft.java"
@@ -567,440 +806,159 @@ public class net.minecraft.client.Minecraft extends net.minecraft.util.thread.Re
   private int lambda$new$0();
   static {};
 }
-=== ./net/minecraft/client/gui/font/FontSet.class ===
-Compiled from "FontSet.java"
-public class net.minecraft.client.gui.font.FontSet implements java.lang.AutoCloseable {
-  private static final net.minecraft.util.RandomSource RANDOM;
-  private static final float LARGE_FORWARD_ADVANCE;
-  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
-  private final net.minecraft.resources.ResourceLocation name;
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph missingGlyph;
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph;
-  private java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional> allProviders;
-  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> activeProviders;
-  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.glyphs.BakedGlyph> glyphs;
-  private final net.minecraft.client.gui.font.CodepointMap<net.minecraft.client.gui.font.FontSet$GlyphInfoFilter> glyphInfos;
-  private final it.unimi.dsi.fastutil.ints.Int2ObjectMap<it.unimi.dsi.fastutil.ints.IntList> glyphsByWidth;
-  private final java.util.List<net.minecraft.client.gui.font.FontTexture> textures;
-  public net.minecraft.client.gui.font.FontSet(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.resources.ResourceLocation);
-  public void reload(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
-  public void reload(java.util.Set<net.minecraft.client.gui.font.FontOption>);
-  private void resetTextures();
-  private java.util.List<com.mojang.blaze3d.font.GlyphProvider> selectProviders(java.util.List<com.mojang.blaze3d.font.GlyphProvider$Conditional>, java.util.Set<net.minecraft.client.gui.font.FontOption>);
+=== ./net/minecraft/client/GuiMessage.class ===
+Compiled from "GuiMessage.java"
+public final class net.minecraft.client.GuiMessage extends java.lang.Record {
+  private final int addedTime;
+  private final net.minecraft.network.chat.Component content;
+  private final net.minecraft.network.chat.MessageSignature signature;
+  private final net.minecraft.client.GuiMessageTag tag;
+  public net.minecraft.client.GuiMessage(int, net.minecraft.network.chat.Component, net.minecraft.network.chat.MessageSignature, net.minecraft.client.GuiMessageTag);
+  public net.minecraft.client.GuiMessageTag$Icon icon();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int addedTime();
+  public net.minecraft.network.chat.Component content();
+  public net.minecraft.network.chat.MessageSignature signature();
+  public net.minecraft.client.GuiMessageTag tag();
+}
+=== ./net/minecraft/client/renderer/MultiBufferSource$BufferSource.class ===
+Compiled from "MultiBufferSource.java"
+public class net.minecraft.client.renderer.MultiBufferSource$BufferSource implements net.minecraft.client.renderer.MultiBufferSource {
+  protected final com.mojang.blaze3d.vertex.ByteBufferBuilder sharedBuffer;
+  protected final java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder> fixedBuffers;
+  protected final java.util.Map<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder> startedBuilders;
+  protected net.minecraft.client.renderer.RenderType lastSharedType;
+  protected net.minecraft.client.renderer.MultiBufferSource$BufferSource(com.mojang.blaze3d.vertex.ByteBufferBuilder, java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>);
+  public com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
+  public void endLastBatch();
+  public void endBatch();
+  public void endBatch(net.minecraft.client.renderer.RenderType);
+  private void endBatch(net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder);
+}
+=== ./net/minecraft/client/renderer/MultiBufferSource.class ===
+Compiled from "MultiBufferSource.java"
+public interface net.minecraft.client.renderer.MultiBufferSource {
+  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediate(com.mojang.blaze3d.vertex.ByteBufferBuilder);
+  public static net.minecraft.client.renderer.MultiBufferSource$BufferSource immediateWithBuffers(java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>, com.mojang.blaze3d.vertex.ByteBufferBuilder);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
+}
+=== ./net/minecraft/client/renderer/texture/TextureManager.class ===
+Compiled from "TextureManager.java"
+public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.server.packs.resources.PreparableReloadListener,net.minecraft.client.renderer.texture.Tickable,java.lang.AutoCloseable {
+  private static final org.slf4j.Logger LOGGER;
+  public static final net.minecraft.resources.ResourceLocation INTENTIONAL_MISSING_TEXTURE;
+  private final java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture> byPath;
+  private final java.util.Set<net.minecraft.client.renderer.texture.Tickable> tickableTextures;
+  private final java.util.Map<java.lang.String, java.lang.Integer> prefixRegister;
+  private final net.minecraft.server.packs.resources.ResourceManager resourceManager;
+  public net.minecraft.client.renderer.texture.TextureManager(net.minecraft.server.packs.resources.ResourceManager);
+  public void bindForSetup(net.minecraft.resources.ResourceLocation);
+  private void _bind(net.minecraft.resources.ResourceLocation);
+  public void register(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  private void safeClose(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  private net.minecraft.client.renderer.texture.AbstractTexture loadTexture(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.ResourceLocation);
+  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  public net.minecraft.resources.ResourceLocation register(java.lang.String, net.minecraft.client.renderer.texture.DynamicTexture);
+  public java.util.concurrent.CompletableFuture<java.lang.Void> preload(net.minecraft.resources.ResourceLocation, java.util.concurrent.Executor);
+  private static void execute(java.lang.Runnable);
+  public void tick();
+  public void release(net.minecraft.resources.ResourceLocation);
   public void close();
-  private void closeTextures();
-  private static boolean hasFishyAdvance(com.mojang.blaze3d.font.GlyphInfo);
-  private net.minecraft.client.gui.font.FontSet$GlyphInfoFilter computeGlyphInfo(int);
-  public com.mojang.blaze3d.font.GlyphInfo getGlyphInfo(int, boolean);
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph computeBakedGlyph(int);
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph getGlyph(int);
-  private net.minecraft.client.gui.font.glyphs.BakedGlyph stitch(com.mojang.blaze3d.font.SheetGlyphInfo);
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph getRandomGlyph(com.mojang.blaze3d.font.GlyphInfo);
-  public net.minecraft.resources.ResourceLocation name();
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph whiteGlyph();
-  private void lambda$selectProviders$5(java.util.List, java.util.Set, int);
-  private static it.unimi.dsi.fastutil.ints.IntList lambda$selectProviders$4(int);
-  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[][] lambda$new$3(int);
-  private static net.minecraft.client.gui.font.FontSet$GlyphInfoFilter[] lambda$new$2(int);
-  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[][] lambda$new$1(int);
-  private static net.minecraft.client.gui.font.glyphs.BakedGlyph[] lambda$new$0(int);
+  public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener$PreparationBarrier, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller, net.minecraft.util.profiling.ProfilerFiller, java.util.concurrent.Executor, java.util.concurrent.Executor);
+  public void dumpAllSheets(java.nio.file.Path);
+  private void _dumpAllSheets(java.nio.file.Path);
+  private static void lambda$_dumpAllSheets$8(java.nio.file.Path, net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.AbstractTexture);
+  private void lambda$dumpAllSheets$7(java.nio.file.Path);
+  private static void lambda$reload$6(java.lang.Runnable);
+  private void lambda$reload$5(net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, java.util.concurrent.CompletableFuture, java.lang.Void);
+  private static void lambda$reload$4(java.util.concurrent.CompletableFuture);
+  private static void lambda$execute$3(java.lang.Runnable);
+  private void lambda$preload$2(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.PreloadedTexture);
+  private static java.lang.String lambda$loadTexture$1(net.minecraft.client.renderer.texture.AbstractTexture) throws java.lang.Exception;
+  private void lambda$bindForSetup$0(net.minecraft.resources.ResourceLocation);
   static {};
 }
-=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph$Effect.class ===
-Compiled from "BakedGlyph.java"
-public class net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect {
-  protected final float x0;
-  protected final float y0;
-  protected final float x1;
-  protected final float y1;
-  protected final float depth;
-  protected final float r;
-  protected final float g;
-  protected final float b;
-  protected final float a;
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect(float, float, float, float, float, float, float, float, float);
+=== ./net/minecraft/client/renderer/texture/AbstractTexture.class ===
+Compiled from "AbstractTexture.java"
+public abstract class net.minecraft.client.renderer.texture.AbstractTexture implements java.lang.AutoCloseable {
+  public static final int NOT_ASSIGNED;
+  protected int id;
+  protected boolean blur;
+  protected boolean mipmap;
+  private boolean lastBlur;
+  private boolean lastMipmap;
+  public net.minecraft.client.renderer.texture.AbstractTexture();
+  public void setFilter(boolean, boolean);
+  public void setBlurMipmap(boolean, boolean);
+  public void restoreLastBlurMipmap();
+  public int getId();
+  public void releaseId();
+  public abstract void load(net.minecraft.server.packs.resources.ResourceManager) throws java.io.IOException;
+  public void bind();
+  public void reset(net.minecraft.client.renderer.texture.TextureManager, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.resources.ResourceLocation, java.util.concurrent.Executor);
+  public void close();
+  private void lambda$bind$1();
+  private void lambda$releaseId$0();
 }
-=== ./net/minecraft/client/gui/font/glyphs/BakedGlyph.class ===
-Compiled from "BakedGlyph.java"
-public class net.minecraft.client.gui.font.glyphs.BakedGlyph {
-  private final net.minecraft.client.gui.font.GlyphRenderTypes renderTypes;
+=== ./net/minecraft/client/renderer/texture/TextureAtlasSprite.class ===
+Compiled from "TextureAtlasSprite.java"
+public class net.minecraft.client.renderer.texture.TextureAtlasSprite {
+  private final net.minecraft.resources.ResourceLocation atlasLocation;
+  private final net.minecraft.client.renderer.texture.SpriteContents contents;
+  final int x;
+  final int y;
   private final float u0;
   private final float u1;
   private final float v0;
   private final float v1;
-  private final float left;
-  private final float right;
-  private final float up;
-  private final float down;
-  public net.minecraft.client.gui.font.glyphs.BakedGlyph(net.minecraft.client.gui.font.GlyphRenderTypes, float, float, float, float, float, float, float, float);
-  public void render(boolean, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
-  public void renderEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, int);
-  public net.minecraft.client.renderer.RenderType renderType(net.minecraft.client.gui.Font$DisplayMode);
+  protected net.minecraft.client.renderer.texture.TextureAtlasSprite(net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.SpriteContents, int, int, int, int);
+  public int getX();
+  public int getY();
+  public float getU0();
+  public float getU1();
+  public net.minecraft.client.renderer.texture.SpriteContents contents();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite$Ticker createTicker();
+  public float getU(float);
+  public float getUOffset(float);
+  public float getV0();
+  public float getV1();
+  public float getV(float);
+  public float getVOffset(float);
+  public net.minecraft.resources.ResourceLocation atlasLocation();
+  public java.lang.String toString();
+  public void uploadFirstFrame();
+  private float atlasSize();
+  public float uvShrinkRatio();
+  public com.mojang.blaze3d.vertex.VertexConsumer wrap(com.mojang.blaze3d.vertex.VertexConsumer);
+  public int getPixelRGBA(int, int, int);
 }
-=== ./net/minecraft/client/gui/Font$StringRenderOutput.class ===
-Compiled from "Font.java"
-class net.minecraft.client.gui.Font$StringRenderOutput implements net.minecraft.util.FormattedCharSink {
-  final net.minecraft.client.renderer.MultiBufferSource bufferSource;
-  private final boolean dropShadow;
-  private final float dimFactor;
-  private final float r;
-  private final float g;
-  private final float b;
-  private final float a;
-  private final org.joml.Matrix4f pose;
-  private final net.minecraft.client.gui.Font$DisplayMode mode;
-  private final int packedLightCoords;
-  float x;
-  float y;
-  private java.util.List<net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect> effects;
-  final net.minecraft.client.gui.Font this$0;
-  private void addEffect(net.minecraft.client.gui.font.glyphs.BakedGlyph$Effect);
-  public net.minecraft.client.gui.Font$StringRenderOutput(net.minecraft.client.gui.Font, net.minecraft.client.renderer.MultiBufferSource, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.gui.Font$DisplayMode, int);
-  public boolean accept(int, net.minecraft.network.chat.Style, int);
-  public float finish(int, float);
+=== ./com/mojang/blaze3d/vertex/VertexConsumer.class ===
+Compiled from "VertexConsumer.java"
+public interface com.mojang.blaze3d.vertex.VertexConsumer extends net.neoforged.neoforge.client.extensions.IVertexConsumerExtension {
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer addVertex(float, float, float);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setColor(int, int, int, int);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv(float, float);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv1(int, int);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setUv2(int, int);
+  public abstract com.mojang.blaze3d.vertex.VertexConsumer setNormal(float, float, float);
+  public default void addVertex(float, float, float, int, float, float, int, int, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(float, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setColor(int);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setWhiteAlpha(int);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setLight(int);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setOverlay(int);
+  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float, float, float, float, int, int);
+  public default void putBulkData(com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, float[], float, float, float, float, int[], int, boolean);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Vector3f);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, org.joml.Vector3f);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Matrix4f, float, float, float);
+  public default com.mojang.blaze3d.vertex.VertexConsumer setNormal(com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float);
 }
-=== ./net/minecraft/client/gui/GuiSpriteManager.class ===
-Compiled from "GuiSpriteManager.java"
-public class net.minecraft.client.gui.GuiSpriteManager extends net.minecraft.client.resources.TextureAtlasHolder {
-  private static final java.util.Set<net.minecraft.server.packs.metadata.MetadataSectionSerializer<?>> METADATA_SECTIONS;
-  public net.minecraft.client.gui.GuiSpriteManager(net.minecraft.client.renderer.texture.TextureManager);
-  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation);
-  public net.minecraft.client.resources.metadata.gui.GuiSpriteScaling getSpriteScaling(net.minecraft.client.renderer.texture.TextureAtlasSprite);
-  private net.minecraft.client.resources.metadata.gui.GuiMetadataSection getMetadata(net.minecraft.client.renderer.texture.TextureAtlasSprite);
-  static {};
-}
-=== ./net/minecraft/client/gui/components/ChatComponent.class ===
-Compiled from "ChatComponent.java"
-public class net.minecraft.client.gui.components.ChatComponent {
-  private static final org.slf4j.Logger LOGGER;
-  private static final int MAX_CHAT_HISTORY;
-  private static final int MESSAGE_NOT_FOUND;
-  private static final int MESSAGE_INDENT;
-  private static final int MESSAGE_TAG_MARGIN_LEFT;
-  private static final int BOTTOM_MARGIN;
-  private static final int TIME_BEFORE_MESSAGE_DELETION;
-  private static final net.minecraft.network.chat.Component DELETED_CHAT_MESSAGE;
-  private final net.minecraft.client.Minecraft minecraft;
-  private final net.minecraft.util.ArrayListDeque<java.lang.String> recentChat;
-  private final java.util.List<net.minecraft.client.GuiMessage> allMessages;
-  private final java.util.List<net.minecraft.client.GuiMessage$Line> trimmedMessages;
-  private int chatScrollbarPos;
-  private boolean newMessageSinceScroll;
-  private final java.util.List<net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion> messageDeletionQueue;
-  public net.minecraft.client.gui.components.ChatComponent(net.minecraft.client.Minecraft);
-  public void tick();
-  public void render(net.minecraft.client.gui.GuiGraphics, int, int, int, boolean);
-  private void drawTagIcon(net.minecraft.client.gui.GuiGraphics, int, int, net.minecraft.client.GuiMessageTag$Icon);
-  private int getTagIconLeft(net.minecraft.client.GuiMessage$Line);
-  private boolean isChatHidden();
-  private static double getTimeFactor(int);
-  public void clearMessages(boolean);
-  public void addMessage(net.minecraft.network.chat.Component);
-  public void addMessage(net.minecraft.network.chat.Component, net.minecraft.network.chat.MessageSignature, net.minecraft.client.GuiMessageTag);
-  private void logChatMessage(net.minecraft.client.GuiMessage);
-  private void addMessageToDisplayQueue(net.minecraft.client.GuiMessage);
-  private void addMessageToQueue(net.minecraft.client.GuiMessage);
-  private void processMessageDeletionQueue();
-  public void deleteMessage(net.minecraft.network.chat.MessageSignature);
-  private net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion deleteMessageOrDelay(net.minecraft.network.chat.MessageSignature);
-  private net.minecraft.client.GuiMessage createDeletedMarker(net.minecraft.client.GuiMessage);
-  public void rescaleChat();
-  private void refreshTrimmedMessages();
-  public net.minecraft.util.ArrayListDeque<java.lang.String> getRecentChat();
-  public void addRecentChat(java.lang.String);
-  public void resetChatScroll();
-  public void scrollChat(int);
-  public boolean handleChatQueueClicked(double, double);
-  public net.minecraft.network.chat.Style getClickedComponentStyleAt(double, double);
-  public net.minecraft.client.GuiMessageTag getMessageTagAt(double, double);
-  private boolean hasSelectedMessageTag(double, net.minecraft.client.GuiMessage$Line, net.minecraft.client.GuiMessageTag);
-  private double screenToChatX(double);
-  private double screenToChatY(double);
-  private int getMessageEndIndexAt(double, double);
-  private int getMessageLineIndexAt(double, double);
-  public boolean isChatFocused();
-  public int getWidth();
-  public int getHeight();
-  public double getScale();
-  public static int getWidth(double);
-  public static int getHeight(double);
-  public static double defaultUnfocusedPct();
-  public int getLinesPerPage();
-  private int getLineHeight();
-  public net.minecraft.client.gui.components.ChatComponent$State storeState();
-  public void restoreState(net.minecraft.client.gui.components.ChatComponent$State);
-  private boolean lambda$processMessageDeletionQueue$0(int, net.minecraft.client.gui.components.ChatComponent$DelayedMessageDeletion);
-  static {};
-}
-=== ./net/minecraft/client/gui/Font.class ===
-Compiled from "Font.java"
-public class net.minecraft.client.gui.Font implements net.neoforged.neoforge.client.extensions.IFontExtension {
-  private static final float EFFECT_DEPTH;
-  private static final org.joml.Vector3f SHADOW_OFFSET;
-  public static final int ALPHA_CUTOFF;
-  public final int lineHeight;
-  public final net.minecraft.util.RandomSource random;
-  private final java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.font.FontSet> fonts;
-  final boolean filterFishyGlyphs;
-  private final net.minecraft.client.StringSplitter splitter;
-  public net.minecraft.client.gui.Font(java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.font.FontSet>, boolean);
-  net.minecraft.client.gui.font.FontSet getFontSet(net.minecraft.resources.ResourceLocation);
-  public java.lang.String bidirectionalShaping(java.lang.String);
-  public int drawInBatch(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
-  public int drawInBatch(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int, boolean);
-  public int drawInBatch(net.minecraft.network.chat.Component, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
-  public int drawInBatch(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
-  public void drawInBatch8xOutline(net.minecraft.util.FormattedCharSequence, float, float, int, int, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, int);
-  private static int adjustColor(int);
-  private int drawInternal(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int, boolean);
-  private int drawInternal(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
-  private float renderText(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
-  private float renderText(net.minecraft.util.FormattedCharSequence, float, float, int, boolean, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.gui.Font$DisplayMode, int, int);
-  void renderChar(net.minecraft.client.gui.font.glyphs.BakedGlyph, boolean, boolean, float, float, float, org.joml.Matrix4f, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, float, int);
-  public int width(java.lang.String);
-  public int width(net.minecraft.network.chat.FormattedText);
-  public int width(net.minecraft.util.FormattedCharSequence);
-  public java.lang.String plainSubstrByWidth(java.lang.String, int, boolean);
-  public java.lang.String plainSubstrByWidth(java.lang.String, int);
-  public net.minecraft.network.chat.FormattedText substrByWidth(net.minecraft.network.chat.FormattedText, int);
-  public int wordWrapHeight(java.lang.String, int);
-  public int wordWrapHeight(net.minecraft.network.chat.FormattedText, int);
-  public java.util.List<net.minecraft.util.FormattedCharSequence> split(net.minecraft.network.chat.FormattedText, int);
-  public boolean isBidirectional();
-  public net.minecraft.client.StringSplitter getSplitter();
-  public net.minecraft.client.gui.Font self();
-  private boolean lambda$drawInBatch8xOutline$1(net.minecraft.client.gui.Font$StringRenderOutput, float[], int, float, int, int, int, net.minecraft.network.chat.Style, int);
-  private float lambda$new$0(int, net.minecraft.network.chat.Style);
-  static {};
-}
-=== ./net/minecraft/client/gui/Font$DisplayMode.class ===
-Compiled from "Font.java"
-public final class net.minecraft.client.gui.Font$DisplayMode extends java.lang.Enum<net.minecraft.client.gui.Font$DisplayMode> {
-  public static final net.minecraft.client.gui.Font$DisplayMode NORMAL;
-  public static final net.minecraft.client.gui.Font$DisplayMode SEE_THROUGH;
-  public static final net.minecraft.client.gui.Font$DisplayMode POLYGON_OFFSET;
-  private static final net.minecraft.client.gui.Font$DisplayMode[] $VALUES;
-  public static net.minecraft.client.gui.Font$DisplayMode[] values();
-  public static net.minecraft.client.gui.Font$DisplayMode valueOf(java.lang.String);
-  private net.minecraft.client.gui.Font$DisplayMode();
-  private static net.minecraft.client.gui.Font$DisplayMode[] $values();
-  static {};
-}
-=== ./net/minecraft/client/gui/Gui.class ===
-Compiled from "Gui.java"
-public class net.minecraft.client.gui.Gui {
-  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation EFFECT_BACKGROUND_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HOTBAR_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HOTBAR_SELECTION_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation JUMP_BAR_BACKGROUND_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation JUMP_BAR_COOLDOWN_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation JUMP_BAR_PROGRESS_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation ARMOR_EMPTY_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation ARMOR_HALF_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation ARMOR_FULL_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation FOOD_EMPTY_HUNGER_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation FOOD_HALF_HUNGER_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation FOOD_FULL_HUNGER_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation FOOD_EMPTY_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation FOOD_HALF_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation FOOD_FULL_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation AIR_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation AIR_BURSTING_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HEART_VEHICLE_CONTAINER_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HEART_VEHICLE_FULL_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation HEART_VEHICLE_HALF_SPRITE;
-  private static final net.minecraft.resources.ResourceLocation VIGNETTE_LOCATION;
-  private static final net.minecraft.resources.ResourceLocation PUMPKIN_BLUR_LOCATION;
-  public static final net.minecraft.resources.ResourceLocation SPYGLASS_SCOPE_LOCATION;
-  private static final net.minecraft.resources.ResourceLocation POWDER_SNOW_OUTLINE_LOCATION;
-  private static final java.util.Comparator<net.minecraft.world.scores.PlayerScoreEntry> SCORE_DISPLAY_ORDER;
-  private static final net.minecraft.network.chat.Component DEMO_EXPIRED_TEXT;
-  private static final net.minecraft.network.chat.Component SAVING_TEXT;
-  private static final float MIN_CROSSHAIR_ATTACK_SPEED;
-  private static final int NUM_HEARTS_PER_ROW;
-  private static final int LINE_HEIGHT;
-  private static final java.lang.String SPACER;
-  private static final float PORTAL_OVERLAY_ALPHA_MIN;
-  private static final int HEART_SIZE;
-  private static final int HEART_SEPARATION;
-  private static final float AUTOSAVE_FADE_SPEED_FACTOR;
-  private final net.minecraft.util.RandomSource random;
-  private final net.minecraft.client.Minecraft minecraft;
-  private final net.minecraft.client.gui.components.ChatComponent chat;
-  private int tickCount;
-  private net.minecraft.network.chat.Component overlayMessageString;
-  private int overlayMessageTime;
-  private boolean animateOverlayMessageColor;
-  private boolean chatDisabledByPlayerShown;
-  public float vignetteBrightness;
-  private int toolHighlightTimer;
-  private net.minecraft.world.item.ItemStack lastToolHighlight;
-  private final net.minecraft.client.gui.components.DebugScreenOverlay debugOverlay;
-  private final net.minecraft.client.gui.components.SubtitleOverlay subtitleOverlay;
-  private final net.minecraft.client.gui.components.spectator.SpectatorGui spectatorGui;
-  private final net.minecraft.client.gui.components.PlayerTabOverlay tabList;
-  private final net.minecraft.client.gui.components.BossHealthOverlay bossOverlay;
-  private int titleTime;
-  private net.minecraft.network.chat.Component title;
-  private net.minecraft.network.chat.Component subtitle;
-  private int titleFadeInTime;
-  private int titleStayTime;
-  private int titleFadeOutTime;
-  private int lastHealth;
-  private int displayHealth;
-  private long lastHealthTime;
-  private long healthBlinkTime;
-  private float autosaveIndicatorValue;
-  private float lastAutosaveIndicatorValue;
-  private final net.minecraft.client.gui.LayeredDraw layers;
-  private final net.neoforged.neoforge.client.gui.GuiLayerManager layerManager;
-  private float scopeScale;
-  public int leftHeight;
-  public int rightHeight;
-  public net.minecraft.client.gui.Gui(net.minecraft.client.Minecraft);
-  public void resetTitleTimes();
-  public void render(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderCameraOverlays(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderSleepOverlay(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderOverlayMessage(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderTitle(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderChat(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderScoreboardSidebar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderTabList(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderCrosshair(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private boolean canRenderCrosshairForSpectator(net.minecraft.world.phys.HitResult);
-  private void renderEffects(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderHotbarAndDecorations(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderHotbar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void maybeRenderJumpMeter(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void maybeRenderExperienceBar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void maybeRenderPlayerHealth(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void maybeRenderVehicleHealth(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void maybeRenderSelectedItemName(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void maybeRenderSpectatorTooltip(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderItemHotbar(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void renderJumpMeter(net.minecraft.world.entity.PlayerRideableJumping, net.minecraft.client.gui.GuiGraphics, int);
-  private void renderExperienceBar(net.minecraft.client.gui.GuiGraphics, int);
-  private void renderExperienceLevel(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private boolean isExperienceBarVisible();
-  private void renderSelectedItemName(net.minecraft.client.gui.GuiGraphics);
-  public void renderSelectedItemName(net.minecraft.client.gui.GuiGraphics, int);
-  private void renderDemoOverlay(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void displayScoreboardSidebar(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.scores.Objective);
-  private net.minecraft.world.entity.player.Player getCameraPlayer();
-  private net.minecraft.world.entity.LivingEntity getPlayerVehicleWithHealth();
-  private int getVehicleMaxHearts(net.minecraft.world.entity.LivingEntity);
-  private int getVisibleVehicleHeartRows(int);
-  private void renderPlayerHealth(net.minecraft.client.gui.GuiGraphics);
-  private void renderHealthLevel(net.minecraft.client.gui.GuiGraphics);
-  private void renderArmorLevel(net.minecraft.client.gui.GuiGraphics);
-  private void renderFoodLevel(net.minecraft.client.gui.GuiGraphics);
-  private void renderAirLevel(net.minecraft.client.gui.GuiGraphics);
-  private static void renderArmor(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.player.Player, int, int, int, int);
-  private void renderHearts(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.player.Player, int, int, int, int, float, int, int, int, boolean);
-  private void renderHeart(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.gui.Gui$HeartType, int, int, boolean, boolean, boolean);
-  private void renderFood(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.player.Player, int, int);
-  private void renderVehicleHealth(net.minecraft.client.gui.GuiGraphics);
-  private void renderTextureOverlay(net.minecraft.client.gui.GuiGraphics, net.minecraft.resources.ResourceLocation, float);
-  private void renderSpyglassOverlay(net.minecraft.client.gui.GuiGraphics, float);
-  private void updateVignetteBrightness(net.minecraft.world.entity.Entity);
-  private void renderVignette(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.entity.Entity);
-  private void renderPortalOverlay(net.minecraft.client.gui.GuiGraphics, float);
-  private void renderSlot(net.minecraft.client.gui.GuiGraphics, int, int, net.minecraft.client.DeltaTracker, net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack, int);
-  public void tick(boolean);
-  private void tick();
-  private void tickAutosaveIndicator();
-  public void setNowPlaying(net.minecraft.network.chat.Component);
-  public void setOverlayMessage(net.minecraft.network.chat.Component, boolean);
-  public void setChatDisabledByPlayerShown(boolean);
-  public boolean isShowingChatDisabledByPlayer();
-  public void setTimes(int, int, int);
-  public void setSubtitle(net.minecraft.network.chat.Component);
-  public void setTitle(net.minecraft.network.chat.Component);
-  public void clear();
-  public net.minecraft.client.gui.components.ChatComponent getChat();
-  public int getGuiTicks();
-  public net.minecraft.client.gui.Font getFont();
-  public net.minecraft.client.gui.components.spectator.SpectatorGui getSpectatorGui();
-  public net.minecraft.client.gui.components.PlayerTabOverlay getTabList();
-  public void onDisconnected();
-  public net.minecraft.client.gui.components.BossHealthOverlay getBossOverlay();
-  public net.minecraft.client.gui.components.DebugScreenOverlay getDebugOverlay();
-  public void clearCache();
-  public void renderSavingIndicator(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  public void initModdedOverlays();
-  public int getLayerCount();
-  private void lambda$displayScoreboardSidebar$14(net.minecraft.client.gui.Gui$1DisplayEntry[], net.minecraft.client.gui.GuiGraphics, int, net.minecraft.network.chat.Component, int);
-  private static net.minecraft.client.gui.Gui$1DisplayEntry[] lambda$displayScoreboardSidebar$13(int);
-  private net.minecraft.client.gui.Gui$1DisplayEntry lambda$displayScoreboardSidebar$12(net.minecraft.world.scores.Scoreboard, net.minecraft.network.chat.numbers.NumberFormat, net.minecraft.world.scores.PlayerScoreEntry);
-  private static boolean lambda$displayScoreboardSidebar$11(net.minecraft.world.scores.PlayerScoreEntry);
-  private static void lambda$renderEffects$10(net.minecraft.client.gui.GuiGraphics, float, int, int, net.minecraft.client.renderer.texture.TextureAtlasSprite);
-  private static boolean lambda$new$9(net.minecraft.client.Minecraft);
-  private static boolean lambda$new$8(net.minecraft.client.Minecraft);
-  private void lambda$new$7(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void lambda$new$6(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void lambda$new$5(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void lambda$new$4(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private boolean lambda$new$3();
-  private void lambda$new$2(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void lambda$new$1(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  private void lambda$new$0(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  static {};
-}
-jar: /home/runner/.gradle/caches/neoformruntime/intermediate_results/binaryWithNeoForge_13dc2dfd624a12e61ce1a5c5b577966054338f6f_output.jar
-=== ./net/neoforged/neoforge/client/event/RenderGuiEvent.class ===
-Compiled from "RenderGuiEvent.java"
-public abstract class net.neoforged.neoforge.client.event.RenderGuiEvent extends net.neoforged.bus.api.Event {
-  private final net.minecraft.client.gui.GuiGraphics guiGraphics;
-  private final net.minecraft.client.DeltaTracker partialTick;
-  protected net.neoforged.neoforge.client.event.RenderGuiEvent(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-  public net.minecraft.client.gui.GuiGraphics getGuiGraphics();
-  public net.minecraft.client.DeltaTracker getPartialTick();
-}
-=== ./net/neoforged/neoforge/client/event/RenderGuiEvent$Post.class ===
-Compiled from "RenderGuiEvent.java"
-public class net.neoforged.neoforge.client.event.RenderGuiEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiEvent {
-  public net.neoforged.neoforge.client.event.RenderGuiEvent$Post(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-}
-=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Post.class ===
-Compiled from "RenderGuiLayerEvent.java"
-public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent {
-  public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
-}
-=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Pre.class ===
-Compiled from "RenderGuiLayerEvent.java"
-public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent implements net.neoforged.bus.api.ICancellableEvent {
-  public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
-}
-=== ./net/neoforged/neoforge/client/event/RenderGuiEvent$Pre.class ===
-Compiled from "RenderGuiEvent.java"
-public class net.neoforged.neoforge.client.event.RenderGuiEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiEvent implements net.neoforged.bus.api.ICancellableEvent {
-  public net.neoforged.neoforge.client.event.RenderGuiEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
-}
-=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class ===
-Compiled from "RenderGuiLayerEvent.java"
-public abstract class net.neoforged.neoforge.client.event.RenderGuiLayerEvent extends net.neoforged.bus.api.Event {
-  private final net.minecraft.client.gui.GuiGraphics guiGraphics;
-  private final net.minecraft.client.DeltaTracker partialTick;
-  private final net.minecraft.resources.ResourceLocation name;
-  private final net.minecraft.client.gui.LayeredDraw$Layer layer;
-  protected net.neoforged.neoforge.client.event.RenderGuiLayerEvent(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
-  public net.minecraft.client.gui.GuiGraphics getGuiGraphics();
-  public net.minecraft.client.DeltaTracker getPartialTick();
-  public net.minecraft.resources.ResourceLocation getName();
-  public net.minecraft.client.gui.LayeredDraw$Layer getLayer();
-}
+jar: /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/21.1.248/9a97bebbd7641685052d59368bb32c56ecb9c913/neoforge-21.1.248-universal.jar
 === ./net/neoforged/neoforge/client/gui/VanillaGuiLayers.class ===
 Compiled from "VanillaGuiLayers.java"
 public final class net.neoforged.neoforge.client.gui.VanillaGuiLayers {
@@ -1031,4 +989,46 @@ public final class net.neoforged.neoforge.client.gui.VanillaGuiLayers {
   public static final net.minecraft.resources.ResourceLocation SAVING_INDICATOR;
   public net.neoforged.neoforge.client.gui.VanillaGuiLayers();
   static {};
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiEvent.class ===
+Compiled from "RenderGuiEvent.java"
+public abstract class net.neoforged.neoforge.client.event.RenderGuiEvent extends net.neoforged.bus.api.Event {
+  private final net.minecraft.client.gui.GuiGraphics guiGraphics;
+  private final net.minecraft.client.DeltaTracker partialTick;
+  protected net.neoforged.neoforge.client.event.RenderGuiEvent(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+  public net.minecraft.client.gui.GuiGraphics getGuiGraphics();
+  public net.minecraft.client.DeltaTracker getPartialTick();
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiEvent$Pre.class ===
+Compiled from "RenderGuiEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiEvent implements net.neoforged.bus.api.ICancellableEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Pre.class ===
+Compiled from "RenderGuiLayerEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent implements net.neoforged.bus.api.ICancellableEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent.class ===
+Compiled from "RenderGuiLayerEvent.java"
+public abstract class net.neoforged.neoforge.client.event.RenderGuiLayerEvent extends net.neoforged.bus.api.Event {
+  private final net.minecraft.client.gui.GuiGraphics guiGraphics;
+  private final net.minecraft.client.DeltaTracker partialTick;
+  private final net.minecraft.resources.ResourceLocation name;
+  private final net.minecraft.client.gui.LayeredDraw$Layer layer;
+  protected net.neoforged.neoforge.client.event.RenderGuiLayerEvent(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
+  public net.minecraft.client.gui.GuiGraphics getGuiGraphics();
+  public net.minecraft.client.DeltaTracker getPartialTick();
+  public net.minecraft.resources.ResourceLocation getName();
+  public net.minecraft.client.gui.LayeredDraw$Layer getLayer();
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiEvent$Post.class ===
+Compiled from "RenderGuiEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiEvent$Post(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker);
+}
+=== ./net/neoforged/neoforge/client/event/RenderGuiLayerEvent$Post.class ===
+Compiled from "RenderGuiLayerEvent.java"
+public class net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post extends net.neoforged.neoforge.client.event.RenderGuiLayerEvent {
+  public net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker, net.minecraft.resources.ResourceLocation, net.minecraft.client.gui.LayeredDraw$Layer);
 }

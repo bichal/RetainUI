@@ -1,5 +1,5 @@
 stasis hand-repo dir: /home/runner/work/RetainUI/RetainUI/stasis-dep/build/hand-repo
-Calculating task graph as no cached configuration is available for tasks: buildAndCollect
+Calculating task graph as no cached configuration is available for tasks: buildAndCollect test
 > Task :bichal-build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :bichal-build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
 > Task :bichal-build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
@@ -18,11 +18,14 @@ Running Stonecutter 0.9.7
 Creating Minecraft artifacts without recompilation.
 
 > Task :1.21.1:optimizeAllTextures UP-TO-DATE
+> Task :1.21.1:stonecutterPrepare FROM-CACHE
+> Task :1.21.1:stonecutterGenerate
 > Task :1.21.1:processResources
 > Task :1.21.1:jarJar NO-SOURCE
 > Task :1.21.1:sourcesJar
-> Task :1.21.1:stonecutterPrepare
-> Task :1.21.1:stonecutterGenerate
+> Task :1.21.1:stonecutterPrepareTest
+> Task :1.21.1:stonecutterGenerateTest
+> Task :1.21.1:processTestResources NO-SOURCE
 
 > Task :1.21.1:createMinecraftArtifacts
 Loaded 131 artifacts from /home/runner/work/RetainUI/RetainUI/mod/versions/1.21.1/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
@@ -30,10 +33,10 @@ Loaded 131 artifacts from /home/runner/work/RetainUI/RetainUI/mod/versions/1.21.
  [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
 [1m*** Started working on [4mdownloadClientMappings[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
 [1m*** Started working on [4mdownloadClient[0m[0m
  [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
- [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.00s
 [1m*** Started working on [4mstripClient[0m[0m
  [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
 [1m*** Started working on [4mmergeMappings[0m[0m
@@ -54,21 +57,16 @@ Loaded 131 artifacts from /home/runner/work/RetainUI/RetainUI/mod/versions/1.21.
  [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
 [1m*** Started working on [4mbinaryWithNeoForge[0m[0m
  [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
-Total runtime: 0.93s
+Total runtime: 1.10s
 
 
-> Task :1.21.1:compileJava
-/home/runner/work/RetainUI/RetainUI/mod/src/main/java/net/bichal/mods/retainui/event/ClientEvents.java:30: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
-@EventBusSubscriber(modid = "retainui", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
-                                        ^
-/home/runner/work/RetainUI/RetainUI/mod/src/main/java/net/bichal/mods/retainui/event/ClientEvents.java:30: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
-@EventBusSubscriber(modid = "retainui", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
-                                                                ^
-2 warnings
-
+> Task :1.21.1:compileJava FROM-CACHE
 > Task :1.21.1:classes
 > Task :1.21.1:jar
 > Task :1.21.1:buildAndCollect
+> Task :1.21.1:compileTestJava
+> Task :1.21.1:testClasses
+> Task :1.21.1:test
 
 [Incubating] Problems report is available at: file:///home/runner/work/RetainUI/RetainUI/mod/build/reports/problems/problems-report.html
 
@@ -78,6 +76,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 13s
-17 actionable tasks: 8 executed, 9 up-to-date
+BUILD SUCCESSFUL in 23s
+21 actionable tasks: 10 executed, 2 from cache, 9 up-to-date
 Configuration cache entry stored.
