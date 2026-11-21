@@ -61,7 +61,7 @@ jobs:
           chmod +x gradlew
           REPO_DIR=$(cat /tmp/hand-repo-path.txt 2>/dev/null || echo "")
           echo "stasis hand-repo dir: $REPO_DIR" | tee /tmp/build.log
-          ./gradlew buildAndCollect "-Pbichal.stasis.maven=file://$REPO_DIR" $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/build.log
+          ./gradlew buildAndCollect test "-Pbichal.stasis.maven=file://$REPO_DIR" $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/build.log
       - name: Dump real method signatures (GlStateManager + font/chat classes)
         if: always()
         continue-on-error: true
