@@ -85,14 +85,25 @@ public final class RetainUIRenderer {
         HudRootImpl root = new HudRootImpl();
         int[] cursor = {0}; // next free vertex offset into `icons`
 
-        root.addChild(new HealthWidget(icons, advance(cursor, HealthWidget.MAX_QUADS, vpq)));
-        root.addChild(new ArmorWidget(icons, advance(cursor, ArmorWidget.MAX_QUADS, vpq)));
-        root.addChild(new FoodWidget(icons, advance(cursor, FoodWidget.MAX_QUADS, vpq)));
-        root.addChild(new ExperienceWidget(icons, advance(cursor, ExperienceWidget.MAX_QUADS, vpq), ExperienceWidget.MAX_QUADS));
-        root.addChild(new HotbarWidget(icons, advance(cursor, HotbarWidget.MAX_QUADS, vpq), HotbarWidget.MAX_QUADS));
-
+        HealthWidget health = new HealthWidget(icons, advance(cursor, HealthWidget.MAX_QUADS, vpq));
+        ArmorWidget armor = new ArmorWidget(icons, advance(cursor, ArmorWidget.MAX_QUADS, vpq));
+        FoodWidget food = new FoodWidget(icons, advance(cursor, FoodWidget.MAX_QUADS, vpq));
+        ExperienceWidget xp = new ExperienceWidget(icons, advance(cursor, ExperienceWidget.MAX_QUADS, vpq), ExperienceWidget.MAX_QUADS);
+        HotbarWidget hotbar = new HotbarWidget(icons, advance(cursor, HotbarWidget.MAX_QUADS, vpq), HotbarWidget.MAX_QUADS);
         chatOverlay = new ChatOverlayWidget(text, 0, CHAT_MAX_CHARS_PER_LINE, MinecraftGlyphBaker.INSTANCE);
+
+        root.addChild(health);
+        root.addChild(armor);
+        root.addChild(food);
+        root.addChild(xp);
+        root.addChild(hotbar);
         root.addChild(chatOverlay);
+        root.health = health;
+        root.armor = armor;
+        root.food = food;
+        root.xp = xp;
+        root.hotbar = hotbar;
+        root.chat = chatOverlay;
 
         // Third-party extensions own their own QuadMesh(es) for whatever they
         // bake (see StasisExtensionPoint's Javadoc) — RetainUI only owns the
@@ -136,16 +147,47 @@ public final class RetainUIRenderer {
         return firstVertex;
     }
 
+    /**
+     * Standard vanilla bottom-HUD layout, stable across Minecraft versions:
+     * a 182px-wide hotbar centered on screen, the XP bar directly above it,
+     * and the health/armor/food icon rows above that — health+armor on the
+     * left (armor one row above health), food mirrored on the right. These
+     * offsets are well-known vanilla convention, not pixel-verified in this
+     * session (that needs an actual client window to compare against) --
+     * see the open item about visual verification.
+     */
     private static final class HudRootImpl extends StasisGroup {
+        private HealthWidget health;
+        private ArmorWidget armor;
+        private FoodWidget food;
+        private ExperienceWidget xp;
+        private HotbarWidget hotbar;
+        private ChatOverlayWidget chat;
+
         @Override
         protected void layoutChildren() {
-            // Vanilla HUD anchoring (bottom-left health/armor/food/xp, centered
-            // hotbar) is screen-size dependent; recomputed only on LAYOUT dirty
-            // (resize), never per frame for an unchanged window size.
             var window = Minecraft.getInstance().getWindow();
             int guiWidth = window.getGuiScaledWidth();
             int guiHeight = window.getGuiScaledHeight();
             setBounds(0, 0, guiWidth, guiHeight);
+
+            int centerX = guiWidth / 2;
+            int hotbarLeft = centerX - 91; // hotbar is 182px wide
+            int hotbarRight = centerX + 91;
+
+            hotbar.setBounds(hotbarLeft, guiHeight - 22, 182, 22);
+            xp.setBounds(hotbarLeft, guiHeight - 29, 182, 5);
+            health.setBounds(hotbarLeft, guiHeight - 39, 80, 9);
+            armor.setBounds(hotbarLeft, guiHeight - 49, 80, 9);
+            // FoodWidget draws right-to-left from its own x() (see its class
+            // doc) -- its x() is the RIGHTMOST icon's position, mirroring
+            // health's row on the other side of the hotbar.
+            food.setBounds(hotbarRight - 9, guiHeight - 39, 80, 9);
+            // Chat sits above the health/armor cluster, vanilla's left margin,
+            // growing upward from its own baseline (see ChatOverlayWidget).
+            int chatLineHeight = 9;
+            int chatBlockHeight = ChatOverlayWidget.MAX_VISIBLE_LINES * chatLineHeight;
+            chat.setBounds(4, guiHeight - 49 - 10 - chatBlockHeight, 320, chatBlockHeight);
         }
     }
 }
