@@ -62,6 +62,20 @@ jobs:
           REPO_DIR=$(cat /tmp/hand-repo-path.txt 2>/dev/null || echo "")
           echo "stasis hand-repo dir: $REPO_DIR" | tee /tmp/build.log
           ./gradlew buildAndCollect test "-Pbichal.stasis.maven=file://$REPO_DIR" $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/build.log
+      - uses: actions/upload-artifact@v5
+        if: always()
+        continue-on-error: true
+        with:
+          name: retainui-jars
+          path: build/libs/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v5
+        if: always()
+        continue-on-error: true
+        with:
+          name: stasis-dep-jars
+          path: stasis-dep/build/libs/
+          if-no-files-found: warn
       - name: Dump real method signatures (GlStateManager + font/chat classes)
         if: always()
         continue-on-error: true
