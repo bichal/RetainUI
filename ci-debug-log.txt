@@ -19,9 +19,9 @@ Creating Minecraft artifacts without recompilation.
 
 > Task :1.21.1:optimizeAllTextures UP-TO-DATE
 > Task :1.21.1:stonecutterPrepare FROM-CACHE
-> Task :1.21.1:stonecutterGenerate
 > Task :1.21.1:processResources
 > Task :1.21.1:jarJar NO-SOURCE
+> Task :1.21.1:stonecutterGenerate
 > Task :1.21.1:sourcesJar
 > Task :1.21.1:stonecutterPrepareTest FROM-CACHE
 > Task :1.21.1:stonecutterGenerateTest
@@ -31,12 +31,12 @@ Creating Minecraft artifacts without recompilation.
 Loaded 131 artifacts from /home/runner/work/RetainUI/RetainUI/mod/versions/1.21.1/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadJson[0m[0m
  [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
-[1m*** Started working on [4mdownloadServer[0m[0m
 [1m*** Started working on [4mdownloadClientMappings[0m[0m
- [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.03s
+[1m*** Started working on [4mdownloadServer[0m[0m
  [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.03s
 [1m*** Started working on [4mdownloadClient[0m[0m
  [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.00s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
 [1m*** Started working on [4mstripClient[0m[0m
  [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
 [1m*** Started working on [4mmergeMappings[0m[0m
@@ -57,7 +57,7 @@ Loaded 131 artifacts from /home/runner/work/RetainUI/RetainUI/mod/versions/1.21.
  [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
 [1m*** Started working on [4mbinaryWithNeoForge[0m[0m
  [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
-Total runtime: 0.96s
+Total runtime: 1.02s
 
 
 > Task :1.21.1:compileJava FROM-CACHE
@@ -76,6 +76,14 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 10s
+BUILD SUCCESSFUL in 6s
 21 actionable tasks: 7 executed, 5 from cache, 9 up-to-date
 Configuration cache entry stored.
+=== every jar anywhere under the RetainUI checkout ===
+./gradle/wrapper/gradle-wrapper.jar
+./versions/1.21.1/build/moddev/artifacts/neoforge-21.1.248.jar
+./versions/1.21.1/build/moddev/artifacts/neoforge-21.1.248-client-extra-aka-minecraft-resources.jar
+./versions/1.21.1/build/libs/retainui-0.1.0+1.21.1-sources.jar
+./versions/1.21.1/build/libs/retainui-0.1.0+1.21.1.jar
+./build/libs/0.1.0/retainui-0.1.0+1.21.1-sources.jar
+./build/libs/0.1.0/retainui-0.1.0+1.21.1.jar
