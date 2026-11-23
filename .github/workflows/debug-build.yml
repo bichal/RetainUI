@@ -62,6 +62,8 @@ jobs:
           REPO_DIR=$(cat /tmp/hand-repo-path.txt 2>/dev/null || echo "")
           echo "stasis hand-repo dir: $REPO_DIR" | tee /tmp/build.log
           ./gradlew buildAndCollect test "-Pbichal.stasis.maven=file://$REPO_DIR" $GRADLE_JDKS --stacktrace --no-watch-fs 2>&1 | tee -a /tmp/build.log
+          echo "=== every jar anywhere under the RetainUI checkout ===" >> /tmp/build.log
+          find . -name "*.jar" >> /tmp/build.log 2>&1 || true
       - uses: actions/upload-artifact@v5
         if: always()
         continue-on-error: true
