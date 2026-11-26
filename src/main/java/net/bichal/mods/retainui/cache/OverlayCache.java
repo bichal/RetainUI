@@ -3,6 +3,7 @@ package net.bichal.mods.retainui.cache;
 import net.bichal.mods.retainui.config.RetainUIConfig.Limit;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix4f;
 
 import java.util.List;
 
@@ -16,8 +17,10 @@ import java.util.List;
 public final class OverlayCache {
 
     private static final int SETTLE_FRAMES = 3;
+    private static final Matrix4f SCREEN = new Matrix4f();
 
     private final Limit limit;
+    private final boolean screenSpace;
     private final Refresher refresher = new Refresher();
     private final CaptureTarget target = new CaptureTarget();
     private List<Object> configSnapshot = List.of();
@@ -26,7 +29,17 @@ public final class OverlayCache {
     private int settleFrames;
 
     public OverlayCache(Limit limit) {
+        this(limit, false);
+    }
+
+    /**
+     * @param screenSpace composite the image without the current pose: for drawing that
+     *                    happens under a translation (e.g. a container's labels), which the
+     *                    captured image already holds
+     */
+    public OverlayCache(Limit limit, boolean screenSpace) {
         this.limit = limit;
+        this.screenSpace = screenSpace;
     }
 
     /** Returns true if the overlay must not draw this frame: its cached image was drawn instead. */
@@ -59,7 +72,7 @@ public final class OverlayCache {
             refresher.refreshed(now);
             return false;
         }
-        target.composite(graphics);
+        composite(graphics);
         return true;
     }
 
@@ -67,6 +80,19 @@ public final class OverlayCache {
     public void end(GuiGraphics graphics) {
         if (target.isBound()) {
             CaptureTarget.unbind(graphics);
+            composite(graphics);
+        }
+    }
+
+    /** True between a {@link #begin} that returned false and {@link #end}, if the drawing goes into the image. */
+    public boolean isCapturing() {
+        return target.isBound();
+    }
+
+    private void composite(GuiGraphics graphics) {
+        if (screenSpace) {
+            target.composite(graphics, SCREEN);
+        } else {
             target.composite(graphics);
         }
     }

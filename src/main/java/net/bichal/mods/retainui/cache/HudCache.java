@@ -93,6 +93,11 @@ public final class HudCache {
     private HudCache() {
     }
 
+    /** True if any HUD image was drawn again this frame (or the HUD was drawn uncached). */
+    public boolean refreshedThisFrame() {
+        return !active || refreshesThisFrame > 0;
+    }
+
     public static HudCache get() {
         return INSTANCE;
     }

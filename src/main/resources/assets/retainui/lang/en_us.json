@@ -53,8 +53,17 @@
   "retainui.configuration.exclude": "Excluded items",
   "retainui.configuration.exclude.tooltip": "Items always drawn as usual: \"modid:item\", or \"modid:*\" for a whole mod.",
   "retainui.configuration.pausedWorld": "Freeze paused world",
-  "retainui.configuration.pausedWorld.tooltip": "While the game is paused behind a menu, the world is rendered once and that frame is reused, rendered again only on input or the idle refresh.",
+  "retainui.configuration.pausedWorld.tooltip": "While the game is paused behind a menu, the world is rendered once and that frame is reused, rendered again only on input or the idle refresh. The menu's blurred backdrop is kept too.",
   "retainui.configuration.entityPreviewCache": "Player preview cache",
   "retainui.configuration.entityPreviewCache.button": "Edit",
-  "retainui.configuration.entityPreviewCache.tooltip": "The 3D player preview of inventory screens, kept apart from the slots: redrawn when it follows the mouse and, in TICK mode, once per game tick."
+  "retainui.configuration.entityPreviewCache.tooltip": "The 3D player preview of inventory screens, kept apart from the slots: redrawn when it follows the mouse and, in TICK mode, once per game tick.",
+  "retainui.configuration.panelCache": "Container panel cache",
+  "retainui.configuration.panelCache.button": "Edit",
+  "retainui.configuration.panelCache.tooltip": "A container screen's panel (its texture, the dimmed world behind it, furnace flames and machine gauges), kept in an image. The player preview is drawn on top of it.",
+  "retainui.configuration.widgetCache": "Widget cache",
+  "retainui.configuration.widgetCache.button": "Edit",
+  "retainui.configuration.widgetCache.tooltip": "Every screen's widgets (buttons, text fields, lists), kept in an image while the mouse is not over one of them, so hover effects and tooltips stay live.",
+  "retainui.configuration.labelCache": "Label cache",
+  "retainui.configuration.labelCache.button": "Edit",
+  "retainui.configuration.labelCache.tooltip": "A container screen's labels (its title, \"Inventory\" and the like), kept in an image."
 }

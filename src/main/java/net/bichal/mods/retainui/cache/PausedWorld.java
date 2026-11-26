@@ -29,6 +29,7 @@ public final class PausedWorld {
     private static boolean valid;
     private static long seenState = -1;
     private static long lastRender;
+    private static long reusedFrame = -1;
 
     private PausedWorld() {
     }
@@ -52,6 +53,7 @@ public final class PausedWorld {
             return false;
         }
         copy(frame, main);
+        reusedFrame = ChangeTracker.frames();
         return true;
     }
 
@@ -76,7 +78,12 @@ public final class PausedWorld {
         lastRender = Util.getNanos();
     }
 
-    private static void copy(RenderTarget from, RenderTarget to) {
+    /** True if this frame's world is the kept one, unchanged since the last frame. */
+    public static boolean reusedThisFrame() {
+        return frame != null && reusedFrame == ChangeTracker.frames();
+    }
+
+    static void copy(RenderTarget from, RenderTarget to) {
         GL30.glBindFramebuffer(GL_READ_FRAMEBUFFER, from.frameBufferId);
         GL30.glBindFramebuffer(GL_DRAW_FRAMEBUFFER, to.frameBufferId);
         GL30.glBlitFramebuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height,

@@ -15,7 +15,9 @@
     "GuiGraphicsInvoker",
     "GuiGraphicsMixin",
     "InventoryScreenMixin",
-    "JeiGuiEventHandlerMixin"
+    "JeiGuiEventHandlerMixin",
+    "ScreenAccessor",
+    "ScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

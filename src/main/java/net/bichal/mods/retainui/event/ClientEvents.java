@@ -5,7 +5,9 @@ import net.bichal.mods.retainui.atlas.ItemIconAtlas;
 import net.bichal.mods.retainui.cache.ChangeTracker;
 import net.bichal.mods.retainui.cache.EntityPreviewCache;
 import net.bichal.mods.retainui.cache.HudCache;
+import net.bichal.mods.retainui.cache.MenuBackdrop;
 import net.bichal.mods.retainui.cache.PausedWorld;
+import net.bichal.mods.retainui.cache.ScreenCache;
 import net.bichal.mods.retainui.cache.SlotGridCache;
 import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
@@ -90,6 +92,7 @@ public final class ClientEvents {
     public static void onScreenClosing(ScreenEvent.Closing event) {
         SlotGridCache.release();
         EntityPreviewCache.release();
+        ScreenCache.release();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -161,6 +164,8 @@ public final class ClientEvents {
             SlotGridCache.onReload();
             ItemIconAtlas.release();
             PausedWorld.release();
+            MenuBackdrop.release();
+            ScreenCache.release();
         });
     }
 }

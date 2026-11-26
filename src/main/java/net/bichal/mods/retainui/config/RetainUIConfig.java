@@ -32,6 +32,9 @@ public final class RetainUIConfig {
     public static final Limit EMI;
     public static final Limit CONTAINER;
     public static final Limit ENTITY_PREVIEW;
+    public static final Limit PANEL;
+    public static final Limit WIDGETS;
+    public static final Limit LABELS;
     public static final ModConfigSpec.BooleanValue ITEM_ATLAS;
     public static final ModConfigSpec.BooleanValue PAUSED_WORLD;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_ATLAS_EXCLUDE;
@@ -112,9 +115,26 @@ public final class RetainUIConfig {
                 .push("entityPreviewCache");
         ENTITY_PREVIEW = limitValues(builder, RefreshMode.TICK, 60, null);
         builder.pop();
+        builder.comment("A container screen's panel: its background texture, the dimmed world behind it, and what",
+                        "it draws on top (furnace flames and arrows, machine gauges). TICK (default) keeps gauges",
+                        "up to date at the game's tick rate. The entity preview is drawn apart, on top of it.")
+                .push("panelCache");
+        PANEL = limitValues(builder, RefreshMode.TICK, 60, null);
+        builder.pop();
+        builder.comment("A screen's widgets (buttons, text fields, lists, mod widgets), in any screen. They are",
+                        "drawn as usual while the mouse is over one of them, so hover effects and tooltips stay",
+                        "live; otherwise their image is reused.")
+                .push("widgetCache");
+        WIDGETS = limitValues(builder, RefreshMode.TICK, 60, null);
+        builder.pop();
+        builder.comment("A container screen's labels (its title, \"Inventory\", and whatever a mod writes there).")
+                .push("labelCache");
+        LABELS = limitValues(builder, RefreshMode.TICK, 60, null);
+        builder.pop();
         PAUSED_WORLD = builder
                 .comment("While the game is paused behind a menu, render the world once and reuse that frame,",
-                        "rendering it again only on input, a state change or the idle refresh.")
+                        "rendering it again only on input, a state change or the idle refresh. The menu's",
+                        "blurred backdrop is kept too, so the blur is not computed again either.")
                 .define("pausedWorld", true);
         builder.comment("Item icons in the GUI (inventories, JEI, EMI, the hotbar) drawn from an atlas: each item is",
                         "drawn once at the GUI's pixel size, then reused as a single quad. Glinting, animated and",

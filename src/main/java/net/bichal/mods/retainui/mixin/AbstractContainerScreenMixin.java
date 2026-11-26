@@ -2,9 +2,12 @@ package net.bichal.mods.retainui.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.bichal.mods.retainui.cache.ScreenCache;
 import net.bichal.mods.retainui.cache.SlotGridCache;
 import net.bichal.mods.retainui.render.ContainerScreenBridge;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +27,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *   <li>the slots' items are cached by {@link SlotGridCache}: each {@code renderSlot} call in
  *       {@code render} (which reaches a subclass's override too) is skipped while the cached
  *       image is reused; slots with an animated item, then the hovered slot's highlight, are
- *       drawn after the image.</li>
+ *       drawn after the image;</li>
+ *   <li>the panel ({@code renderBackground}), the widgets and the labels are each cached by
+ *       {@link ScreenCache}.</li>
  * </ul>
  */
 @Mixin(AbstractContainerScreen.class)
@@ -56,6 +61,53 @@ public abstract class AbstractContainerScreenMixin {
 
     @WrapOperation(method = "render",
             at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+    private void retainui$cachePanel(AbstractContainerScreen<?> screen, GuiGraphics graphics, int mouseX, int mouseY,
+                                     float partialTick, Operation<Void> original) {
+        if (!ScreenCache.beginPanel(screen, graphics, mouseX, mouseY)) {
+            original.call(screen, graphics, mouseX, mouseY, partialTick);
+        }
+        ScreenCache.endPanel(graphics, mouseX, mouseY);
+    }
+
+    @WrapOperation(method = "render",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/Renderable;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+    private void retainui$cacheWidget(Renderable renderable, GuiGraphics graphics, int mouseX, int mouseY, float partialTick,
+                                      Operation<Void> original) {
+        if (!ScreenCache.widget((AbstractContainerScreen<?>) (Object) this, graphics, mouseX, mouseY)) {
+            original.call(renderable, graphics, mouseX, mouseY, partialTick);
+        }
+    }
+
+    @Inject(method = "render",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;disableDepthTest()V", ordinal = 0))
+    private void retainui$endWidgets(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        ScreenCache.endWidgets((AbstractContainerScreen<?>) (Object) this, graphics);
+    }
+
+    @WrapOperation(method = "render",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
+    private void retainui$cacheLabels(AbstractContainerScreen<?> screen, GuiGraphics graphics, int mouseX, int mouseY,
+                                      Operation<Void> original, @Local(argsOnly = true) float partialTick) {
+        // the slots end here
+        retainui$slotsStarted = false;
+        SlotGridCache.afterSlots(graphics);
+        for (Slot slot : SlotGridCache.liveSlots()) {
+            renderSlot(graphics, slot);
+        }
+        for (Slot slot : SlotGridCache.highlights()) {
+            renderSlotHighlight(graphics, slot, mouseX, mouseY, partialTick);
+        }
+        if (!ScreenCache.beginLabels(screen, graphics, mouseX, mouseY)) {
+            original.call(screen, graphics, mouseX, mouseY);
+            ScreenCache.endLabels(graphics);
+        }
+    }
+
+    @WrapOperation(method = "render",
+            at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;)V"))
     private void retainui$cacheSlot(AbstractContainerScreen<?> screen, GuiGraphics graphics, Slot slot, Operation<Void> original) {
         retainui$startSlots(graphics);
@@ -72,20 +124,6 @@ public abstract class AbstractContainerScreenMixin {
         retainui$startSlots(graphics);
         if (!SlotGridCache.deferHighlight(slot)) {
             original.call(screen, graphics, slot, mouseX, mouseY, partialTick);
-        }
-    }
-
-    @Inject(method = "render",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
-    private void retainui$endSlots(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        retainui$slotsStarted = false;
-        SlotGridCache.afterSlots(graphics);
-        for (Slot slot : SlotGridCache.liveSlots()) {
-            renderSlot(graphics, slot);
-        }
-        for (Slot slot : SlotGridCache.highlights()) {
-            renderSlotHighlight(graphics, slot, mouseX, mouseY, partialTick);
         }
     }
 
