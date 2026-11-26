@@ -1,6 +1,10 @@
 package net.bichal.mods.retainui.cache;
 
+import net.bichal.mods.retainui.compat.ModCompat;
 import net.bichal.mods.retainui.config.RetainUIConfig.Limit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Matrix4f;
@@ -21,6 +25,8 @@ public final class OverlayCache {
 
     private final Limit limit;
     private final boolean screenSpace;
+    @Nullable
+    private final String owner;
     private final Refresher refresher = new Refresher();
     private final CaptureTarget target = new CaptureTarget();
     private List<Object> configSnapshot = List.of();
@@ -29,17 +35,23 @@ public final class OverlayCache {
     private int settleFrames;
 
     public OverlayCache(Limit limit) {
-        this(limit, false);
+        this(limit, false, null);
+    }
+
+    public OverlayCache(Limit limit, boolean screenSpace) {
+        this(limit, screenSpace, null);
     }
 
     /**
      * @param screenSpace composite the image without the current pose: for drawing that
      *                    happens under a translation (e.g. a container's labels), which the
      *                    captured image already holds
+     * @param owner       the mod that draws what is cached, or null for the screen on display's mod
      */
-    public OverlayCache(Limit limit, boolean screenSpace) {
+    public OverlayCache(Limit limit, boolean screenSpace, @Nullable String owner) {
         this.limit = limit;
         this.screenSpace = screenSpace;
+        this.owner = owner;
     }
 
     /** Returns true if the overlay must not draw this frame: its cached image was drawn instead. */
@@ -51,7 +63,7 @@ public final class OverlayCache {
             configSnapshot = snapshot;
             refresher.configure(mode, maxFps);
         }
-        if (mode == RefreshMode.LIVE || CaptureTarget.isCapturing()) {
+        if (mode == RefreshMode.LIVE || CaptureTarget.isCapturing() || !allowed()) {
             target.release();
             return false;
         }
@@ -79,8 +91,24 @@ public final class OverlayCache {
     /** After the overlay drew: if it drew into the image, puts the image on screen. */
     public void end(GuiGraphics graphics) {
         if (target.isBound()) {
+            if (CaptureTarget.checkBypassed()) {
+                caught();
+            }
             CaptureTarget.unbind(graphics);
             composite(graphics);
+        }
+    }
+
+    private boolean allowed() {
+        return owner == null ? ModCompat.screenAllowed() : ModCompat.guiCachesEnabled() && ModCompat.allowed(owner);
+    }
+
+    private void caught() {
+        Screen screen = Minecraft.getInstance().screen;
+        if (owner != null) {
+            ModCompat.caught(owner, owner, owner);
+        } else if (screen != null) {
+            ModCompat.caught(ModCompat.modOf(screen.getClass()), screen.getClass().getName(), "screen");
         }
     }
 

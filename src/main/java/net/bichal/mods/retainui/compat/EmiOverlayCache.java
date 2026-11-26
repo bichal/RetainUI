@@ -22,7 +22,7 @@ import java.lang.invoke.MethodType;
  */
 public final class EmiOverlayCache {
 
-    private static final OverlayCache CACHE = new OverlayCache(RetainUIConfig.EMI);
+    private static final OverlayCache CACHE = new OverlayCache(RetainUIConfig.EMI, false, "emi");
     private static MethodHandle raw;
     private static boolean broken;
 

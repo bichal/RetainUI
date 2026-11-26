@@ -37,6 +37,8 @@ public final class RetainUIConfig {
     public static final Limit LABELS;
     public static final ModConfigSpec.BooleanValue ITEM_ATLAS;
     public static final ModConfigSpec.BooleanValue PAUSED_WORLD;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_MODS;
+    public static final ModConfigSpec.BooleanValue AUTO_DISABLE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_ATLAS_EXCLUDE;
 
     /** One cached image's refresh policy, and its size ({@code null}: always full size). */
@@ -145,6 +147,19 @@ public final class RetainUIConfig {
                 .comment("Items always drawn as usual: \"modid:item\", or \"modid:*\" for a whole mod.")
                 .defineListAllowEmpty("exclude", List.of(), () -> "modid:item",
                         value -> value instanceof String s && (ResourceLocation.tryParse(s.replace(":*", ":x")) != null));
+        builder.pop();
+        builder.comment("Mods RetainUI leaves alone, for when one misbehaves with the caches. RetainUI also steps",
+                        "aside by itself under renderers it can't work with (VulkanMod, Vivecraft) and leaves the",
+                        "HUD and screens to another GUI cache (Exordium).")
+                .push("compatibility");
+        DISABLED_MODS = builder
+                .comment("Mod ids whose HUD layers, screens, overlays and items are drawn as usual, never cached.")
+                .defineListAllowEmpty("disabledMods", List.of(), () -> "modid",
+                        value -> value instanceof String s && !s.isBlank());
+        AUTO_DISABLE = builder
+                .comment("Leave a mod alone for the rest of the session when it is caught drawing around a cache",
+                        "(binding a framebuffer directly), which would make it flicker or vanish. Logged as a warning.")
+                .define("autoDisable", true);
         builder.pop();
         SPEC = builder.build();
     }

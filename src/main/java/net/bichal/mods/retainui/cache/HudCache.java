@@ -1,6 +1,7 @@
 package net.bichal.mods.retainui.cache;
 
 import net.bichal.mods.retainui.RetainUI;
+import net.bichal.mods.retainui.compat.ModCompat;
 import net.bichal.mods.retainui.config.RetainUIConfig;
 import net.bichal.mods.retainui.config.RetainUIConfig.LayerRule;
 import net.bichal.mods.retainui.config.RetainUIConfig.Limit;
@@ -79,6 +80,7 @@ public final class HudCache {
     private Group vanilla;
     private Group debug;
     private Group mods;
+    private Group live;
     private final Map<ResourceLocation, Group> ruled = new HashMap<>();
     private final Map<String, Group> ruledMods = new HashMap<>();
     private final Map<ResourceLocation, Group> groupOfLayer = new HashMap<>();
@@ -104,7 +106,7 @@ public final class HudCache {
 
     /** Start of the GUI pass. */
     public void beginFrame() {
-        active = RetainUIConfig.HUD_CACHE.get();
+        active = RetainUIConfig.HUD_CACHE.get() && ModCompat.guiCachesEnabled();
         if (!active) {
             releaseAll();
             configSnapshot = List.of();
@@ -186,6 +188,11 @@ public final class HudCache {
 
     /** After a layer drew: if it drew into an image, records the row height it claimed. */
     public void afterLayer(ResourceLocation layer, Gui gui) {
+        if (CaptureTarget.checkBypassed()) {
+            // what it drew went to the screen behind the image: from now on it is drawn live
+            ModCompat.caught(layer.getNamespace(), layer.toString(), "HUD");
+            groupOfLayer.clear();
+        }
         if (CaptureTarget.isCapturing()) {
             int left = gui.leftHeight - leftBefore;
             int right = gui.rightHeight - rightBefore;
@@ -209,7 +216,11 @@ public final class HudCache {
     private Group groupOf(ResourceLocation layer) {
         Group group = groupOfLayer.get(layer);
         if (group == null) {
-            group = ruled.get(layer);
+            if (!ModCompat.allowed(layer.getNamespace(), layer.toString())) {
+                group = live;
+            } else {
+                group = ruled.get(layer);
+            }
             if (group == null) {
                 group = ruledMods.get(layer.getNamespace());
             }
@@ -230,7 +241,7 @@ public final class HudCache {
     private void reloadConfigIfChanged() {
         List<Object> snapshot = List.of(
                 limitValues(RetainUIConfig.VANILLA), limitValues(RetainUIConfig.DEBUG), limitValues(RetainUIConfig.MODS),
-                RetainUIConfig.LAYER_RULES.get());
+                RetainUIConfig.LAYER_RULES.get(), RetainUIConfig.DISABLED_MODS.get());
         if (snapshot.equals(configSnapshot)) {
             return;
         }
@@ -244,6 +255,7 @@ public final class HudCache {
         vanilla = add(new Group(RetainUIConfig.VANILLA));
         debug = add(new Group(RetainUIConfig.DEBUG));
         mods = add(new Group(RetainUIConfig.MODS));
+        live = add(new Group(RefreshMode.LIVE, 1, Resolution.FULL));
         for (String entry : RetainUIConfig.LAYER_RULES.get()) {
             LayerRule rule = LayerRule.parse(entry);
             if (rule != null) {

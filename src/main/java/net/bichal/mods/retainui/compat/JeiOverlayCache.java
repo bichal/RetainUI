@@ -11,7 +11,7 @@ import net.bichal.mods.retainui.config.RetainUIConfig;
  */
 public final class JeiOverlayCache {
 
-    private static final OverlayCache CACHE = new OverlayCache(RetainUIConfig.JEI);
+    private static final OverlayCache CACHE = new OverlayCache(RetainUIConfig.JEI, false, "jei");
 
     private JeiOverlayCache() {
     }

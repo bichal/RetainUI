@@ -1,5 +1,6 @@
 package net.bichal.mods.retainui.cache;
 
+import net.bichal.mods.retainui.compat.ModCompat;
 import net.bichal.mods.retainui.config.RetainUIConfig;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -75,7 +76,7 @@ public final class SlotGridCache {
             // CHANGES is this class's own fingerprint below; the refresher only paces it
             REFRESHER.configure(mode == RefreshMode.CHANGES ? RefreshMode.STATIC : mode, maxFps);
         }
-        if (mode == RefreshMode.LIVE || live || CaptureTarget.isCapturing()) {
+        if (mode == RefreshMode.LIVE || live || CaptureTarget.isCapturing() || !ModCompat.allowed(current)) {
             TARGET.release();
             REFRESHER.force();
             return;
@@ -167,6 +168,9 @@ public final class SlotGridCache {
         inFrame = false;
         boolean cached = reusing || TARGET.isBound();
         if (TARGET.isBound()) {
+            if (CaptureTarget.checkBypassed() && screen != null) {
+                ModCompat.caught(ModCompat.modOf(screen.getClass()), screen.getClass().getName(), "container slot");
+            }
             CaptureTarget.unbind(graphics);
         }
         if (cached) {

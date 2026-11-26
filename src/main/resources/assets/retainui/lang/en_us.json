@@ -65,5 +65,12 @@
   "retainui.configuration.widgetCache.tooltip": "Every screen's widgets (buttons, text fields, lists), kept in an image while the mouse is not over one of them, so hover effects and tooltips stay live.",
   "retainui.configuration.labelCache": "Label cache",
   "retainui.configuration.labelCache.button": "Edit",
-  "retainui.configuration.labelCache.tooltip": "A container screen's labels (its title, \"Inventory\" and the like), kept in an image."
+  "retainui.configuration.labelCache.tooltip": "A container screen's labels (its title, \"Inventory\" and the like), kept in an image.",
+  "retainui.configuration.compatibility": "Compatibility",
+  "retainui.configuration.compatibility.button": "Edit",
+  "retainui.configuration.compatibility.tooltip": "Mods RetainUI leaves alone. It also steps aside by itself under renderers it can't work with (VulkanMod, Vivecraft) and leaves the HUD and screens to Exordium.",
+  "retainui.configuration.disabledMods": "Mods left alone",
+  "retainui.configuration.disabledMods.tooltip": "Mod ids whose HUD layers, screens, overlays and items are drawn as usual, never cached.",
+  "retainui.configuration.autoDisable": "Leave misbehaving mods alone",
+  "retainui.configuration.autoDisable.tooltip": "When a mod is caught drawing around a cache (binding a framebuffer directly), leave it alone for the rest of the session. Logged as a warning."
 }

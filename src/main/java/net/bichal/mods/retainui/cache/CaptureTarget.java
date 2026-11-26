@@ -14,7 +14,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import org.jetbrains.annotations.Nullable;
+import net.bichal.mods.retainui.compat.ModCompat;
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 import static org.lwjgl.opengl.GL11.GL_LINEAR;
 import static org.lwjgl.opengl.GL11.GL_NEAREST;
@@ -112,6 +115,22 @@ public final class CaptureTarget {
         return scissorBox.clone();
     }
 
+    /**
+     * True if, while an image is bound, something bound a framebuffer straight through
+     * OpenGL, around {@code GlStateManager} (so the redirect into the image never saw it):
+     * what it drew next went past the image. Puts back the framebuffer GL state should hold.
+     */
+    public static boolean checkBypassed() {
+        if (bound == null) {
+            return false;
+        }
+        if (GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING) == drawFramebuffer) {
+            return false;
+        }
+        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
+        return true;
+    }
+
     /** The framebuffer drawing currently goes to. */
     public static int drawFramebuffer() {
         return drawFramebuffer;
@@ -168,7 +187,15 @@ public final class CaptureTarget {
         internal = true;
         try {
             if (target == null) {
-                target = new TextureTarget(width, height, true, Minecraft.ON_OSX);
+                try {
+                    target = new TextureTarget(width, height, true, Minecraft.ON_OSX);
+                } catch (RuntimeException e) {
+                    // the driver can't give us an offscreen image: the caller still draws into the screen
+                    ModCompat.framebuffersUnavailable(e);
+                    Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+                    hasImage = false;
+                    return;
+                }
                 target.setClearColor(0f, 0f, 0f, 0f);
             } else if (target.width != width || target.height != height) {
                 target.resize(width, height, Minecraft.ON_OSX);
@@ -185,7 +212,7 @@ public final class CaptureTarget {
 
     /** Redirects drawing into this image (after {@link #clear}). */
     void bind(GuiGraphics graphics) {
-        if (bound != this) {
+        if (bound != this && target != null) {
             graphics.flush();
             internal = true;
             try {

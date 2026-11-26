@@ -1,5 +1,6 @@
 package net.bichal.mods.retainui.cache;
 
+import net.bichal.mods.retainui.compat.ModCompat;
 import net.bichal.mods.retainui.config.RetainUIConfig;
 import net.bichal.mods.retainui.mixin.ScreenAccessor;
 import net.minecraft.client.Minecraft;
@@ -54,7 +55,7 @@ public final class ScreenCache {
     }
 
     private static boolean onDisplay(Screen screen) {
-        if (Minecraft.getInstance().screen != screen) {
+        if (Minecraft.getInstance().screen != screen || !ModCompat.allowed(screen)) {
             return false;
         }
         if (seen != screen) {

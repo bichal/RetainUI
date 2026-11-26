@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "net.bichal.mods.retainui.mixin",
+  "plugin": "net.bichal.mods.retainui.compat.RetainUIMixinPlugin",
   "compatibilityLevel": "${java}",
   "client": [
     "AbstractContainerScreenMixin",

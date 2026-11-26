@@ -2,6 +2,7 @@ package net.bichal.mods.retainui.cache;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import net.bichal.mods.retainui.compat.ModCompat;
 import net.bichal.mods.retainui.config.RetainUIConfig;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -37,7 +38,7 @@ public final class PausedWorld {
     /** True if the world need not be rendered this frame: the kept frame has been put on screen. */
     public static boolean reuse() {
         Minecraft mc = Minecraft.getInstance();
-        if (!RetainUIConfig.PAUSED_WORLD.get() || !mc.isPaused() || mc.screen == null) {
+        if (!RetainUIConfig.PAUSED_WORLD.get() || !mc.isPaused() || mc.screen == null || !ModCompat.cachesEnabled()) {
             if (frame != null) {
                 release();
             }

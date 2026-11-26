@@ -1,5 +1,6 @@
 package net.bichal.mods.retainui.atlas;
 
+import net.bichal.mods.retainui.compat.ModCompat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -107,14 +108,15 @@ public final class ItemIconAtlas {
      */
     public static boolean draw(GuiGraphics graphics, @Nullable LivingEntity entity, @Nullable Level level, ItemStack stack,
                                int x, int y, int seed, int guiOffset) {
-        if (drawingIntoAtlas || stack.isEmpty() || !RetainUIConfig.ITEM_ATLAS.get()) {
+        if (drawingIntoAtlas || stack.isEmpty() || !RetainUIConfig.ITEM_ATLAS.get() || !ModCompat.cachesEnabled()) {
             return false;
         }
         Matrix4f pose = graphics.pose().last().pose();
         if (pose.m00() != 1f || pose.m11() != 1f || pose.m01() != 0f || pose.m10() != 0f) {
             return false; // drawn scaled or rotated: the icon would not match pixel for pixel
         }
-        if (stack.hasFoil() || isExcluded(stack.getItem())) {
+        if (stack.hasFoil() || isExcluded(stack.getItem())
+                || !ModCompat.allowed(stack.getItemHolder().unwrapKey().map(k -> k.location().getNamespace()).orElse(""))) {
             return false;
         }
         Minecraft mc = Minecraft.getInstance();

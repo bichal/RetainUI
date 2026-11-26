@@ -65,5 +65,12 @@
   "retainui.configuration.widgetCache.tooltip": "Los widgets de cualquier pantalla (botones, campos de texto, listas), guardados en una imagen mientras el ratón no está encima de ninguno, para que los efectos al pasar el ratón y los tooltips sigan en vivo.",
   "retainui.configuration.labelCache": "Caché de etiquetas",
   "retainui.configuration.labelCache.button": "Editar",
-  "retainui.configuration.labelCache.tooltip": "Las etiquetas de los inventarios (el título, \"Inventario\" y similares), guardadas en una imagen."
+  "retainui.configuration.labelCache.tooltip": "Las etiquetas de los inventarios (el título, \"Inventario\" y similares), guardadas en una imagen.",
+  "retainui.configuration.compatibility": "Compatibilidad",
+  "retainui.configuration.compatibility.button": "Editar",
+  "retainui.configuration.compatibility.tooltip": "Mods que RetainUI deja en paz. También se aparta solo con renderizadores con los que no puede funcionar (VulkanMod, Vivecraft) y deja el HUD y las pantallas a Exordium.",
+  "retainui.configuration.disabledMods": "Mods excluidos",
+  "retainui.configuration.disabledMods.tooltip": "Ids de mods cuyas capas del HUD, pantallas, overlays e ítems se dibujan como siempre, sin caché.",
+  "retainui.configuration.autoDisable": "Excluir mods conflictivos",
+  "retainui.configuration.autoDisable.tooltip": "Si se detecta que un mod dibuja saltándose una caché (enlazando un framebuffer directamente), se le deja en paz el resto de la sesión. Se avisa en el log."
 }

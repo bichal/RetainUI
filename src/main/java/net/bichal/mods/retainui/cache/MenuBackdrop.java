@@ -2,6 +2,7 @@ package net.bichal.mods.retainui.cache;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import net.bichal.mods.retainui.compat.ModCompat;
 import net.bichal.mods.retainui.config.RetainUIConfig;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +26,7 @@ public final class MenuBackdrop {
     /** True if the blur need not run: the kept backdrop has been put on screen. */
     public static boolean reuse() {
         Minecraft mc = Minecraft.getInstance();
-        if (!RetainUIConfig.PAUSED_WORLD.get() || mc.level == null
+        if (!RetainUIConfig.PAUSED_WORLD.get() || mc.level == null || !ModCompat.screenAllowed()
                 || mc.options.getMenuBackgroundBlurriness() < 1 || CaptureTarget.isCapturing()) {
             release();
             return false;
@@ -43,7 +44,7 @@ public final class MenuBackdrop {
     /** The blur just ran: keep its result if it can be reused. */
     public static void blurred() {
         Minecraft mc = Minecraft.getInstance();
-        if (!RetainUIConfig.PAUSED_WORLD.get() || mc.level == null || !mc.isPaused()
+        if (!RetainUIConfig.PAUSED_WORLD.get() || mc.level == null || !mc.isPaused() || !ModCompat.screenAllowed()
                 || mc.options.getMenuBackgroundBlurriness() < 1 || CaptureTarget.isCapturing()) {
             return;
         }
