@@ -5,11 +5,8 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
@@ -45,8 +42,6 @@ public final class SlotGridCache {
     private static final Refresher REFRESHER = new Refresher();
     private static final CaptureTarget TARGET = new CaptureTarget();
     private static final Matrix4f SCREEN = new Matrix4f();
-    private static final Direction[] SIDES = {null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH,
-            Direction.WEST, Direction.EAST};
     private static final Map<BakedModel, Boolean> ANIMATED_MODELS = new IdentityHashMap<>();
 
     private static AbstractContainerScreen<?> screen;
@@ -140,23 +135,13 @@ public final class SlotGridCache {
     }
 
     private static boolean isAnimated(BakedModel model) {
-        if (model.getOverrides() != ItemOverrides.EMPTY) {
-            return true;
-        }
-        RandomSource random = RandomSource.create(42L);
-        for (Direction side : SIDES) {
-            for (BakedQuad quad : model.getQuads(null, side, random)) {
-                if (quad.getSprite().contents().getUniqueFrames().count() > 1) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return model.getOverrides() != ItemOverrides.EMPTY || ItemAnimation.hasAnimatedTexture(model);
     }
 
     /** Resources reloaded: models were rebuilt. */
     public static void onReload() {
         ANIMATED_MODELS.clear();
+        ItemAnimation.clear();
         release();
     }
 

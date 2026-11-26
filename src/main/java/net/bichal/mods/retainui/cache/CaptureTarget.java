@@ -2,6 +2,7 @@ package net.bichal.mods.retainui.cache;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -55,6 +56,65 @@ public final class CaptureTarget {
 
     public static boolean isCapturing() {
         return bound != null;
+    }
+
+    /** Set while GUI drawing goes into some image of this mod (a capture or the item atlas). */
+    private static boolean drawingImage;
+
+    /** True while drawing goes into an image, whose alpha must be blended "over" (premultiplied). */
+    public static boolean writesImage() {
+        return bound != null || drawingImage;
+    }
+
+    public static void setDrawingImage(boolean drawing) {
+        drawingImage = drawing;
+    }
+
+    private static boolean scissorTest;
+    private static final int[] scissorBox = new int[4];
+
+    public static void recordScissorTest(boolean enabled) {
+        scissorTest = enabled;
+    }
+
+    public static void recordScissorBox(int x, int y, int width, int height) {
+        scissorBox[0] = x;
+        scissorBox[1] = y;
+        scissorBox[2] = width;
+        scissorBox[3] = height;
+    }
+
+    /** Puts back the scissor state recorded before something of this mod changed it. */
+    public static void restoreScissor(boolean enabled, int[] box) {
+        GlStateManager._scissorBox(box[0], box[1], box[2], box[3]);
+        if (enabled) {
+            GlStateManager._enableScissorTest();
+        } else {
+            GlStateManager._disableScissorTest();
+        }
+    }
+
+    /** Puts back a viewport read from {@code GlStateManager}, which already holds it in the image's pixels. */
+    public static void restoreViewport(int x, int y, int width, int height) {
+        internal = true;
+        try {
+            RenderSystem.viewport(x, y, width, height);
+        } finally {
+            internal = false;
+        }
+    }
+
+    public static boolean scissorTest() {
+        return scissorTest;
+    }
+
+    public static int[] scissorBox() {
+        return scissorBox.clone();
+    }
+
+    /** The framebuffer drawing currently goes to. */
+    public static int drawFramebuffer() {
+        return drawFramebuffer;
     }
 
     /** True while drawing goes into a smaller image, so window-pixel boxes must be scaled. */

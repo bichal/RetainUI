@@ -25,7 +25,7 @@ public final class ChangeTracker {
     private ChangeTracker() {
     }
 
-    static long state() {
+    public static long state() {
         return state;
     }
 

@@ -1,8 +1,10 @@
 package net.bichal.mods.retainui.event;
 
 import net.bichal.mods.retainui.RetainUI;
+import net.bichal.mods.retainui.atlas.ItemIconAtlas;
 import net.bichal.mods.retainui.cache.ChangeTracker;
 import net.bichal.mods.retainui.cache.HudCache;
+import net.bichal.mods.retainui.cache.PausedWorld;
 import net.bichal.mods.retainui.cache.SlotGridCache;
 import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
@@ -155,6 +157,8 @@ public final class ClientEvents {
             RetainUIRenderer.get().onResourcesReloaded();
             ChangeTracker.invalidateAll();
             SlotGridCache.onReload();
+            ItemIconAtlas.release();
+            PausedWorld.release();
         });
     }
 }

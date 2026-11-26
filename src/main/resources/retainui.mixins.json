@@ -9,8 +9,11 @@
     "ChatComponentAccessor",
     "EmiScreenManagerMixin",
     "EmiSidebarPanelMixin",
+    "GameRendererMixin",
     "GlStateManagerMixin",
     "GuiAccessor",
+    "GuiGraphicsInvoker",
+    "GuiGraphicsMixin",
     "JeiGuiEventHandlerMixin"
   ],
   "injectors": {

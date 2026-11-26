@@ -37,7 +37,7 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_blendFunc", at = @At("HEAD"), cancellable = true)
     private static void retainui$blendAlphaOver(int srcFactor, int dstFactor, CallbackInfo ci) {
-        if (CaptureTarget.isCapturing()) {
+        if (CaptureTarget.writesImage()) {
             GlStateManager._blendFuncSeparate(srcFactor, dstFactor, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             ci.cancel();
         }
@@ -45,7 +45,7 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_blendFuncSeparate", at = @At("HEAD"), cancellable = true)
     private static void retainui$blendAlphaOverSeparate(int srcFactor, int dstFactor, int srcFactorAlpha, int dstFactorAlpha, CallbackInfo ci) {
-        if (CaptureTarget.isCapturing() && srcFactorAlpha == GL_ONE && dstFactorAlpha == GL_ZERO) {
+        if (CaptureTarget.writesImage() && srcFactorAlpha == GL_ONE && dstFactorAlpha == GL_ZERO) {
             GlStateManager._blendFuncSeparate(srcFactor, dstFactor, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             ci.cancel();
         }
@@ -53,7 +53,7 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_colorMask", at = @At("HEAD"), cancellable = true)
     private static void retainui$keepAlphaWrites(boolean red, boolean green, boolean blue, boolean alpha, CallbackInfo ci) {
-        if (CaptureTarget.isCapturing() && !alpha && (red || green || blue)) {
+        if (CaptureTarget.writesImage() && !alpha && (red || green || blue)) {
             GlStateManager._colorMask(red, green, blue, true);
             ci.cancel();
         }
@@ -88,6 +88,9 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_scissorBox", at = @At("HEAD"), cancellable = true)
     private static void retainui$scaleScissor(int x, int y, int width, int height, CallbackInfo ci) {
+        if (!retainui$scaling) {
+            CaptureTarget.recordScissorBox(x, y, width, height);
+        }
         if (!retainui$scaling && CaptureTarget.isScaling()) {
             retainui$scaling = true;
             try {
@@ -99,5 +102,15 @@ public abstract class GlStateManagerMixin {
             }
             ci.cancel();
         }
+    }
+
+    @Inject(method = "_enableScissorTest", at = @At("HEAD"))
+    private static void retainui$scissorOn(CallbackInfo ci) {
+        CaptureTarget.recordScissorTest(true);
+    }
+
+    @Inject(method = "_disableScissorTest", at = @At("HEAD"))
+    private static void retainui$scissorOff(CallbackInfo ci) {
+        CaptureTarget.recordScissorTest(false);
     }
 }

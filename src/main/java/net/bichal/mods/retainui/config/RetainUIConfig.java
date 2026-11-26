@@ -31,6 +31,9 @@ public final class RetainUIConfig {
     public static final Limit JEI;
     public static final Limit EMI;
     public static final Limit CONTAINER;
+    public static final ModConfigSpec.BooleanValue ITEM_ATLAS;
+    public static final ModConfigSpec.BooleanValue PAUSED_WORLD;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_ATLAS_EXCLUDE;
 
     /** One cached image's refresh policy, and its size ({@code null}: always full size). */
     public record Limit(ModConfigSpec.EnumValue<RefreshMode> mode, ModConfigSpec.IntValue maxFps,
@@ -101,6 +104,20 @@ public final class RetainUIConfig {
                         "compass, animated textures) and the hovered slot's highlight stay live.")
                 .push("containerCache");
         CONTAINER = limitValues(builder, RefreshMode.CHANGES, 60, null);
+        builder.pop();
+        PAUSED_WORLD = builder
+                .comment("While the game is paused behind a menu, render the world once and reuse that frame,",
+                        "rendering it again only on input, a state change or the idle refresh.")
+                .define("pausedWorld", true);
+        builder.comment("Item icons in the GUI (inventories, JEI, EMI, the hotbar) drawn from an atlas: each item is",
+                        "drawn once at the GUI's pixel size, then reused as a single quad. Glinting, animated and",
+                        "code-drawn items are drawn as usual.")
+                .push("itemAtlas");
+        ITEM_ATLAS = builder.define("enabled", true);
+        ITEM_ATLAS_EXCLUDE = builder
+                .comment("Items always drawn as usual: \"modid:item\", or \"modid:*\" for a whole mod.")
+                .defineListAllowEmpty("exclude", List.of(), () -> "modid:item",
+                        value -> value instanceof String s && (ResourceLocation.tryParse(s.replace(":*", ":x")) != null));
         builder.pop();
         SPEC = builder.build();
     }

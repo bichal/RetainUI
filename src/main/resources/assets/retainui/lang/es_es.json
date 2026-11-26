@@ -46,5 +46,12 @@
   "retainui.configuration.containerCache.tooltip": "Los objetos de los slots de las pantallas de contenedor, redibujados solo cuando cambia un slot o con entrada del usuario. Los objetos animados (brillo, cooldown, brújula, texturas animadas) y el resaltado bajo el ratón siguen en vivo.",
   "retainui.configuration.emiCache": "Caché de EMI",
   "retainui.configuration.emiCache.button": "Editar",
-  "retainui.configuration.emiCache.tooltip": "Las barras laterales de EMI (índice, favoritos, fabricables). Mover el ratón también cuenta como cambio."
+  "retainui.configuration.emiCache.tooltip": "Las barras laterales de EMI (índice, favoritos, fabricables). Mover el ratón también cuenta como cambio.",
+  "retainui.configuration.itemAtlas": "Atlas de iconos",
+  "retainui.configuration.itemAtlas.button": "Editar",
+  "retainui.configuration.itemAtlas.tooltip": "Los iconos de objetos de la GUI se dibujan una vez en un atlas y luego se reutilizan como un solo quad. Los objetos con brillo, animados o dibujados por código se dibujan como siempre.",
+  "retainui.configuration.exclude": "Objetos excluidos",
+  "retainui.configuration.exclude.tooltip": "Objetos que siempre se dibujan como siempre: \"modid:objeto\", o \"modid:*\" para un mod entero.",
+  "retainui.configuration.pausedWorld": "Congelar el mundo en pausa",
+  "retainui.configuration.pausedWorld.tooltip": "Mientras el juego está en pausa tras un menú, el mundo se renderiza una vez y se reutiliza ese frame; solo se vuelve a renderizar con entrada del usuario o con el refresco en reposo."
 }
