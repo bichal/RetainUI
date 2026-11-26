@@ -1,7 +1,7 @@
 package net.bichal.mods.retainui.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import net.bichal.mods.retainui.cache.HudCache;
+import net.bichal.mods.retainui.cache.CaptureTarget;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,7 +22,7 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_blendFunc", at = @At("HEAD"), cancellable = true)
     private static void retainui$blendAlphaOver(int srcFactor, int dstFactor, CallbackInfo ci) {
-        if (HudCache.isCapturing()) {
+        if (CaptureTarget.isCapturing()) {
             GlStateManager._blendFuncSeparate(srcFactor, dstFactor, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             ci.cancel();
         }
@@ -30,7 +30,7 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_blendFuncSeparate", at = @At("HEAD"), cancellable = true)
     private static void retainui$blendAlphaOverSeparate(int srcFactor, int dstFactor, int srcFactorAlpha, int dstFactorAlpha, CallbackInfo ci) {
-        if (HudCache.isCapturing() && srcFactorAlpha == GL_ONE && dstFactorAlpha == GL_ZERO) {
+        if (CaptureTarget.isCapturing() && srcFactorAlpha == GL_ONE && dstFactorAlpha == GL_ZERO) {
             GlStateManager._blendFuncSeparate(srcFactor, dstFactor, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             ci.cancel();
         }

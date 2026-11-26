@@ -1,6 +1,7 @@
 package net.bichal.mods.retainui.event;
 
 import net.bichal.mods.retainui.RetainUI;
+import net.bichal.mods.retainui.cache.ChangeTracker;
 import net.bichal.mods.retainui.cache.HudCache;
 import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
@@ -14,14 +15,18 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Client hooks: tick, resource reload, the HUD layer swap and the HUD cache.
+ * Client hooks: tick, resource reload, the HUD layer swap, and the change
+ * signals the caches refresh on (frame state, ticks, input).
  *
  * <p>Only the vanilla layers RetainUI redraws are cancelled, and only while
  * {@link HudGates} says RetainUI draws them; every other layer (hotbar, chat,
@@ -45,6 +50,36 @@ public final class ClientEvents {
             ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "hud_rows");
 
     private ClientEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onFrameStart(RenderFrameEvent.Pre event) {
+        ChangeTracker.onFrame();
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        ChangeTracker.onInput();
+    }
+
+    @SubscribeEvent
+    public static void onMouseButton(InputEvent.MouseButton.Post event) {
+        ChangeTracker.onInput();
+    }
+
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent event) {
+        ChangeTracker.onInput();
+    }
+
+    @SubscribeEvent
+    public static void onScreenScroll(ScreenEvent.MouseScrolled.Post event) {
+        ChangeTracker.onInput();
+    }
+
+    @SubscribeEvent
+    public static void onScreenTyped(ScreenEvent.CharacterTyped.Post event) {
+        ChangeTracker.onInput();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -104,12 +139,15 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        ChangeTracker.onTick();
         RetainUIRenderer.get().tick();
     }
 
     /** Registered on the mod bus (see {@link RetainUI}'s constructor): resource pack reload, F3+T. */
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) (ResourceManager manager) ->
-                RetainUIRenderer.get().onResourcesReloaded());
+        event.registerReloadListener((ResourceManagerReloadListener) (ResourceManager manager) -> {
+            RetainUIRenderer.get().onResourcesReloaded();
+            ChangeTracker.invalidateAll();
+        });
     }
 }

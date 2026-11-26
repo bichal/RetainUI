@@ -1,65 +1,74 @@
 package net.bichal.mods.retainui.cache;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.config.RetainUIConfig;
+import net.bichal.mods.retainui.config.RetainUIConfig.LayerRule;
+import net.bichal.mods.retainui.config.RetainUIConfig.Limit;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-
-import static org.lwjgl.opengl.GL11.GL_ONE;
-import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
 
 /**
- * Caches the whole HUD in an offscreen buffer and redraws it only a few dozen
- * times per second, instead of on every frame.
+ * Splits the HUD into groups of GUI layers, each cached in its own offscreen
+ * image with its own refresh limiter, so an expensive or fast-changing element
+ * (a minimap, the F3 screen) is redrawn on its own schedule without dragging
+ * the rest of the HUD with it, and a static one is not redrawn at all until it
+ * changes.
  *
- * <p>On a refresh frame every cached GUI layer draws into the buffer instead of
- * the screen; on the frames in between those layers are skipped. Either way the
- * buffer is composited once, at the end of the GUI pass, so what is on screen
- * is the same on both kinds of frame. Uncached layers (see
- * {@link RetainUIConfig#UNCACHED_LAYERS}) draw live, beneath the cached HUD.
+ * <p>Groups: vanilla layers, the F3 screen, every other mod's layer, and one
+ * per layer rule (see {@link RetainUIConfig}). On a frame where a group is due,
+ * its layers draw into its image; on the frames in between they are skipped.
+ * Every image is composited at the end of the GUI pass, in the order its first
+ * layer comes in, so the screen looks the same on both kinds of frame. Live
+ * layers draw straight to the screen, beneath the cached images.
  *
- * <p>While capturing, the alpha half of the blend function is switched to
- * "over" ({@code ONE, ONE_MINUS_SRC_ALPHA}, see {@code GlStateManagerMixin}),
- * so the buffer holds premultiplied color with correct coverage, and the
- * composite uses the matching premultiplied blend.
- *
- * <p>A skipped layer still claims the row height it claimed on the last
- * refresh ({@code Gui.leftHeight}/{@code rightHeight}), so a live layer stacked
- * above it lands where it would without the cache.
+ * <p>A skipped layer still claims the row height it claimed when last drawn
+ * ({@code Gui.leftHeight}/{@code rightHeight}), so a layer stacked above it
+ * lands where it would without the cache.
  */
 public final class HudCache {
 
     private static final HudCache INSTANCE = new HudCache();
-    private static boolean capturing;
+    private static final ResourceLocation OWN_ROWS = ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "hud_rows");
 
-    private RenderTarget target;
+    private static final class Group {
+        final Refresher refresher = new Refresher();
+        final CaptureTarget target = new CaptureTarget();
+        boolean seen;
+        boolean refreshing;
+
+        Group(Limit limit) {
+            this(limit.mode().get(), limit.maxFps().get());
+        }
+
+        Group(RefreshMode mode, int maxFps) {
+            refresher.configure(mode, maxFps);
+        }
+
+        boolean live() {
+            return refresher.mode() == RefreshMode.LIVE;
+        }
+    }
+
     private boolean active;
-    private boolean valid;
-    private boolean refreshing;
-    private long lastRefreshNanos;
+    private List<Object> configSnapshot = List.of();
 
-    private List<? extends String> uncachedSource;
-    private final Set<ResourceLocation> uncached = new HashSet<>();
+    private final List<Group> groups = new ArrayList<>();
+    private Group vanilla;
+    private Group debug;
+    private Group mods;
+    private final Map<ResourceLocation, Group> ruled = new HashMap<>();
+    private final Map<ResourceLocation, Group> groupOfLayer = new HashMap<>();
 
+    private final List<Group> drawOrder = new ArrayList<>();
     private final Map<ResourceLocation, int[]> heightDeltas = new HashMap<>();
     private int leftBefore;
     private int rightBefore;
@@ -71,72 +80,69 @@ public final class HudCache {
         return INSTANCE;
     }
 
-    /** True while a cached layer is drawing into the buffer. */
-    public static boolean isCapturing() {
-        return capturing;
-    }
-
-    /** Start of the GUI pass: decides whether this frame redraws the cache. */
+    /** Start of the GUI pass. */
     public void beginFrame() {
         active = RetainUIConfig.HUD_CACHE.get();
         if (!active) {
-            release();
+            releaseAll();
+            configSnapshot = List.of();
             return;
         }
-        reloadUncachedLayers();
-        Window window = Minecraft.getInstance().getWindow();
-        int width = window.getWidth();
-        int height = window.getHeight();
-        if (target == null) {
-            target = new TextureTarget(width, height, true, Minecraft.ON_OSX);
-            target.setClearColor(0f, 0f, 0f, 0f);
-            valid = false;
-        } else if (target.width != width || target.height != height) {
-            target.resize(width, height, Minecraft.ON_OSX);
-            valid = false;
-        }
-        long now = Util.getNanos();
-        refreshing = !valid || now - lastRefreshNanos >= 1_000_000_000L / RetainUIConfig.HUD_CACHE_MAX_FPS.get();
-        if (refreshing) {
-            lastRefreshNanos = now;
-            heightDeltas.clear();
-            target.clear(Minecraft.ON_OSX); // leaves framebuffer 0 bound
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        reloadConfigIfChanged();
+        drawOrder.clear();
+        for (Group group : groups) {
+            group.seen = false;
         }
     }
 
     /**
      * Before a layer draws. Returns true if the layer must be skipped because
-     * its cached image is reused this frame.
+     * its group's image is reused this frame.
      */
     public boolean beforeLayer(ResourceLocation layer, GuiGraphics graphics, Gui gui) {
         if (!active) {
             return false;
         }
-        boolean cached = !uncached.contains(layer);
-        if (!refreshing) {
-            if (cached) {
-                int[] delta = heightDeltas.get(layer);
-                if (delta != null) {
-                    gui.leftHeight += delta[0];
-                    gui.rightHeight += delta[1];
-                }
+        Group group = groupOf(layer);
+        if (group.live()) {
+            CaptureTarget.unbind(graphics);
+            return false;
+        }
+        if (group == debug && !Minecraft.getInstance().getDebugOverlay().showDebugScreen()) {
+            CaptureTarget.unbind(graphics);
+            if (!group.seen) {
+                group.target.release(); // nothing to draw: don't keep a window-sized image around
             }
-            return cached;
+            return false;
         }
-        if (cached) {
-            bindTarget(graphics);
-            leftBefore = gui.leftHeight;
-            rightBefore = gui.rightHeight;
-        } else {
-            bindMain(graphics);
+        if (!group.seen) {
+            group.seen = true;
+            drawOrder.add(group);
+            long now = Util.getNanos();
+            group.refreshing = group.refresher.due(now) || !group.target.isValid();
+            if (group.refreshing) {
+                group.target.clear(graphics);
+                group.refresher.refreshed(now);
+            }
         }
+        if (!group.refreshing) {
+            int[] delta = heightDeltas.get(layer);
+            if (delta != null) {
+                gui.leftHeight += delta[0];
+                gui.rightHeight += delta[1];
+            }
+            return true;
+        }
+        heightDeltas.remove(layer);
+        group.target.bind(graphics);
+        leftBefore = gui.leftHeight;
+        rightBefore = gui.rightHeight;
         return false;
     }
 
-    /** After a layer drew: on a refresh, records the row height it claimed. */
+    /** After a layer drew: if it drew into an image, records the row height it claimed. */
     public void afterLayer(ResourceLocation layer, Gui gui) {
-        if (capturing) {
+        if (CaptureTarget.isCapturing()) {
             int left = gui.leftHeight - leftBefore;
             int right = gui.rightHeight - rightBefore;
             if (left != 0 || right != 0) {
@@ -145,75 +151,70 @@ public final class HudCache {
         }
     }
 
-    /** End of the GUI pass: stops capturing and draws the cached HUD. */
+    /** End of the GUI pass: back to the screen, then every image in layer order. */
     public void endFrame(GuiGraphics graphics) {
         if (!active) {
             return;
         }
-        if (refreshing) {
-            bindMain(graphics);
-            refreshing = false;
-            valid = true;
-        }
-        composite(graphics);
-    }
-
-    private void bindTarget(GuiGraphics graphics) {
-        if (!capturing) {
-            graphics.flush();
-            target.bindWrite(true);
-            capturing = true;
+        CaptureTarget.unbind(graphics);
+        for (Group group : drawOrder) {
+            group.target.composite(graphics);
         }
     }
 
-    private void bindMain(GuiGraphics graphics) {
-        if (capturing) {
-            graphics.flush();
-            capturing = false;
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
-        }
-    }
-
-    private void composite(GuiGraphics graphics) {
-        float w = graphics.guiWidth();
-        float h = graphics.guiHeight();
-        Matrix4f pose = graphics.pose().last().pose();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // the buffer is premultiplied
-        RenderSystem.disableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, target.getColorTextureId());
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        // the buffer's rows run bottom-up, so the screen's top samples v = 1
-        buffer.addVertex(pose, 0, 0, 0).setUv(0, 1);
-        buffer.addVertex(pose, 0, h, 0).setUv(0, 0);
-        buffer.addVertex(pose, w, h, 0).setUv(1, 0);
-        buffer.addVertex(pose, w, 0, 0).setUv(1, 1);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.enableDepthTest();
-        RenderSystem.defaultBlendFunc();
-    }
-
-    private void reloadUncachedLayers() {
-        List<? extends String> source = RetainUIConfig.UNCACHED_LAYERS.get();
-        if (source != uncachedSource) {
-            uncachedSource = source;
-            uncached.clear();
-            for (String id : source) {
-                ResourceLocation layer = ResourceLocation.tryParse(id);
-                if (layer != null) {
-                    uncached.add(layer);
+    private Group groupOf(ResourceLocation layer) {
+        Group group = groupOfLayer.get(layer);
+        if (group == null) {
+            group = ruled.get(layer);
+            if (group == null) {
+                if (layer.equals(VanillaGuiLayers.DEBUG_OVERLAY)) {
+                    group = debug;
+                } else if (layer.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) || layer.equals(OWN_ROWS)) {
+                    group = vanilla;
+                } else {
+                    group = mods;
                 }
             }
+            groupOfLayer.put(layer, group);
         }
+        return group;
     }
 
-    private void release() {
-        if (target != null) {
-            target.destroyBuffers();
-            target = null;
+    private void reloadConfigIfChanged() {
+        List<Object> snapshot = List.of(
+                RetainUIConfig.VANILLA.mode().get(), RetainUIConfig.VANILLA.maxFps().get(),
+                RetainUIConfig.DEBUG.mode().get(), RetainUIConfig.DEBUG.maxFps().get(),
+                RetainUIConfig.MODS.mode().get(), RetainUIConfig.MODS.maxFps().get(),
+                RetainUIConfig.LAYER_RULES.get());
+        if (snapshot.equals(configSnapshot)) {
+            return;
         }
-        valid = false;
-        refreshing = false;
+        configSnapshot = snapshot;
+        releaseAll();
+        groups.clear();
+        ruled.clear();
+        groupOfLayer.clear();
+        heightDeltas.clear();
+        vanilla = add(new Group(RetainUIConfig.VANILLA));
+        debug = add(new Group(RetainUIConfig.DEBUG));
+        mods = add(new Group(RetainUIConfig.MODS));
+        for (String entry : RetainUIConfig.LAYER_RULES.get()) {
+            LayerRule rule = LayerRule.parse(entry);
+            if (rule != null) {
+                ruled.put(rule.layer(), add(new Group(rule.mode(), rule.maxFps())));
+            }
+        }
+        ChangeTracker.invalidateAll();
+    }
+
+    private Group add(Group group) {
+        groups.add(group);
+        return group;
+    }
+
+    private void releaseAll() {
+        for (Group group : groups) {
+            group.target.release();
+        }
     }
 }
