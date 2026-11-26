@@ -1,6 +1,7 @@
 package net.bichal.mods.retainui.event;
 
 import net.bichal.mods.retainui.RetainUI;
+import net.bichal.mods.retainui.cache.HudCache;
 import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
 import net.minecraft.client.Minecraft;
@@ -9,26 +10,32 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Client hooks: tick, resource reload, and the HUD layer swap.
+ * Client hooks: tick, resource reload, the HUD layer swap and the HUD cache.
  *
  * <p>Only the vanilla layers RetainUI redraws are cancelled, and only while
  * {@link HudGates} says RetainUI draws them; every other layer (hotbar, chat,
- * boss bar, air, effects...) renders untouched. A cancelled row still claims its
+ * boss bar, air, effects...) is still drawn by its owner. A cancelled row still claims its
  * height ({@code Gui.leftHeight}/{@code rightHeight}), as the vanilla row would,
  * so the rows stacked above it (air bubbles, other mods' bars) stay in place.
  * RetainUI's own rows are drawn once, by its own layer registered right above
  * the food row, so everything vanilla stacks later (air bubbles, the XP level
  * number, effects, chat...) still renders on top of them, as it would over the
  * vanilla rows.
+ *
+ * <p>The handlers run last on the way in and first on the way out, so the
+ * {@link HudCache} only sees layers no other mod cancelled, and its image is
+ * on screen before other mods draw on {@code RenderGuiEvent.Post}.
  */
 @EventBusSubscriber(modid = RetainUI.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
@@ -40,24 +47,48 @@ public final class ClientEvents {
     private ClientEvents() {
     }
 
-    @SubscribeEvent
-    public static void onReplaceVanillaLayer(RenderGuiLayerEvent.Pre event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onGuiStart(RenderGuiEvent.Pre event) {
+        HudCache.get().beginFrame();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onGuiEnd(RenderGuiEvent.Post event) {
+        HudCache.get().endFrame(event.getGuiGraphics());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onLayerStart(RenderGuiLayerEvent.Pre event) {
         ResourceLocation layer = event.getName();
         Gui gui = Minecraft.getInstance().gui;
+        if (replaceVanillaLayer(layer, gui)
+                || HudCache.get().beforeLayer(layer, event.getGuiGraphics(), gui)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onLayerEnd(RenderGuiLayerEvent.Post event) {
+        HudCache.get().afterLayer(event.getName(), Minecraft.getInstance().gui);
+    }
+
+    /** Cancels a vanilla row RetainUI draws itself; it still claims its row height. */
+    private static boolean replaceVanillaLayer(ResourceLocation layer, Gui gui) {
         if (layer.equals(VanillaGuiLayers.PLAYER_HEALTH) && HudGates.health()) {
             gui.leftHeight += ROW_HEIGHT;
-            event.setCanceled(true);
-        } else if (layer.equals(VanillaGuiLayers.ARMOR_LEVEL) && HudGates.armor()) {
+            return true;
+        }
+        if (layer.equals(VanillaGuiLayers.ARMOR_LEVEL) && HudGates.armor()) {
             if (Minecraft.getInstance().player.getArmorValue() > 0) {
                 gui.leftHeight += ROW_HEIGHT;
             }
-            event.setCanceled(true);
-        } else if (layer.equals(VanillaGuiLayers.FOOD_LEVEL) && HudGates.food()) {
-            gui.rightHeight += ROW_HEIGHT;
-            event.setCanceled(true);
-        } else if (layer.equals(VanillaGuiLayers.EXPERIENCE_BAR) && HudGates.experience()) {
-            event.setCanceled(true);
+            return true;
         }
+        if (layer.equals(VanillaGuiLayers.FOOD_LEVEL) && HudGates.food()) {
+            gui.rightHeight += ROW_HEIGHT;
+            return true;
+        }
+        return layer.equals(VanillaGuiLayers.EXPERIENCE_BAR) && HudGates.experience();
     }
 
     /** Registered on the mod bus (see {@link RetainUI}'s constructor). */

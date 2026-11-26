@@ -1,0 +1,14 @@
+{
+  "retainui.configuration.title": "RetainUI",
+  "retainui.configuration.section.retainui.client.toml": "Client",
+  "retainui.configuration.section.retainui.client.toml.title": "RetainUI client settings",
+  "retainui.configuration.hudCache": "HUD cache",
+  "retainui.configuration.hudCache.button": "Edit",
+  "retainui.configuration.hudCache.tooltip": "Reuse a cached image of the HUD between redraws.",
+  "retainui.configuration.enabled": "Enabled",
+  "retainui.configuration.enabled.tooltip": "Draw the HUD into an offscreen buffer and reuse it between refreshes, instead of redrawing every layer on every frame.",
+  "retainui.configuration.maxFps": "Refresh rate",
+  "retainui.configuration.maxFps.tooltip": "How many times per second the cached HUD is redrawn.",
+  "retainui.configuration.uncachedLayers": "Uncached layers",
+  "retainui.configuration.uncachedLayers.tooltip": "GUI layers drawn live every frame instead of cached. They draw beneath the cached HUD."
+}

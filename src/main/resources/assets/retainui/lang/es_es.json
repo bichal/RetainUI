@@ -1,0 +1,14 @@
+{
+  "retainui.configuration.title": "RetainUI",
+  "retainui.configuration.section.retainui.client.toml": "Cliente",
+  "retainui.configuration.section.retainui.client.toml.title": "Ajustes de cliente de RetainUI",
+  "retainui.configuration.hudCache": "Caché del HUD",
+  "retainui.configuration.hudCache.button": "Editar",
+  "retainui.configuration.hudCache.tooltip": "Reutiliza una imagen del HUD entre redibujados.",
+  "retainui.configuration.enabled": "Activada",
+  "retainui.configuration.enabled.tooltip": "Dibuja el HUD en un búfer aparte y lo reutiliza entre refrescos, en vez de redibujar todas las capas en cada fotograma.",
+  "retainui.configuration.maxFps": "Frecuencia de refresco",
+  "retainui.configuration.maxFps.tooltip": "Cuántas veces por segundo se redibuja el HUD en caché.",
+  "retainui.configuration.uncachedLayers": "Capas sin caché",
+  "retainui.configuration.uncachedLayers.tooltip": "Capas del HUD que se dibujan en vivo cada fotograma. Quedan por debajo del HUD en caché."
+}

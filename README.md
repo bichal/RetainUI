@@ -10,7 +10,9 @@ Redraws the health, armor, food and XP rows of the HUD with persistent [Stasis A
 |---|---|
 | **Retained HUD rows** | Health, armor, food and the XP bar are Stasis widgets bound to per-tick triggers; together they draw in one call |
 | **Vanilla look, vanilla fallback** | RetainUI only takes over a row in the plain case it reproduces exactly. Creative mode, absorption or extra hearts, poison/wither/frozen/hardcore hearts, the damage blink, regeneration, hunger, mounts and the jump bar are all left to vanilla |
-| **Nothing else touched** | Only those four layers are replaced, through NeoForge's `RenderGuiLayerEvent.Pre`; the hotbar, chat, boss bar, air, effects and every other layer render as usual, and rows stacked above (air bubbles, other mods' bars) keep their place |
+| **Cached HUD** | The rest of the HUD (hotbar, chat, effects, boss bar, F3 screen, other mods' layers) is drawn into an offscreen buffer a limited number of times per second (60 by default) and reused on the frames in between. Translucency, item glints and row stacking stay as in vanilla |
+| **Nothing else replaced** | Only the four rows are redrawn by RetainUI, through NeoForge's `RenderGuiLayerEvent.Pre`; every other layer is still drawn by its owner, and rows stacked above (air bubbles, other mods' bars) keep their place |
+| **Configurable** | From the mod list or `config/retainui-client.toml`: turn the cache off, change its refresh rate, or list layers to keep drawing live every frame. Changes apply without restarting |
 | **Opt-in container backgrounds** | `ContainerScreenBridge` lets a mod replace a container screen's background panel with its own baked one; unregistered screens are untouched |
 | **Third-party HUD widgets** | `RetainUIHooks` lets other mods (minimaps, status bars) add their own Stasis widget to the HUD tree |
 
@@ -23,6 +25,8 @@ Redraws the health, armor, food and XP rows of the HUD with persistent [Stasis A
 | **Java** | 21+ |
 | **Requires** | [Stasis API](https://github.com/bichal/StasisAPI) 0.1.0 or newer |
 | **Side** | Client only: joins any server, with or without it |
+
+Inspired by the HUD caching of [Gnetum](https://modrinth.com/mod/gnetum) and HUDCaching; RetainUI shares no code with them.
 
 <!-- publish:off -->
 
