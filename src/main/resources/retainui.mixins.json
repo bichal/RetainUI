@@ -5,7 +5,10 @@
   "compatibilityLevel": "${java}",
   "client": [
     "AbstractContainerScreenMixin",
+    "BossHealthOverlayAccessor",
+    "ChatComponentAccessor",
     "GlStateManagerMixin",
+    "GuiAccessor",
     "JeiGuiEventHandlerMixin"
   ],
   "injectors": {

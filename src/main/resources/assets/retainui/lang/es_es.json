@@ -17,7 +17,7 @@
   "retainui.configuration.mods.button": "Editar",
   "retainui.configuration.mods.tooltip": "Las capas de HUD de otros mods que no tengan una regla propia.",
   "retainui.configuration.mode": "Modo de refresco",
-  "retainui.configuration.mode.tooltip": "LIVE: sin caché. STATIC: solo al cambiar el estado o con una entrada. TICK: además cada tick. VIEW: además al mover la cámara (minimapas). FRAME: cada fotograma.",
+  "retainui.configuration.mode.tooltip": "LIVE: sin caché. STATIC: solo con cambios de estado o de entrada. CHANGES: también cuando cambia lo que muestra el HUD, y mientras corre una animación. TICK: también cada tick. VIEW: también al mover la cámara (minimapas). FRAME: cada frame.",
   "retainui.configuration.maxFps": "Límite de refresco",
   "retainui.configuration.maxFps.tooltip": "Máximo de redibujados por segundo.",
   "retainui.configuration.layerRules": "Reglas por capa",
@@ -34,5 +34,9 @@
   "retainui.configuration.inventories": "Inventario abierto",
   "retainui.configuration.menus": "Menú abierto",
   "retainui.configuration.resolution": "Resolución",
-  "retainui.configuration.resolution.tooltip": "FULL, HALF o GUI (un texel por píxel de GUI): mucha menos memoria de vídeo, mismo aspecto en sprites y texto, menos detalle en objetos 3D y mapas."
+  "retainui.configuration.resolution.tooltip": "FULL, HALF o GUI (un texel por píxel de GUI): mucha menos memoria de vídeo, mismo aspecto en sprites y texto, menos detalle en objetos 3D y mapas.",
+  "retainui.configuration.animationFps": "Límite de animación",
+  "retainui.configuration.animationFps.tooltip": "Modo CHANGES: máximo de redibujados por segundo mientras corre una animación del HUD (títulos, líneas de chat que se desvanecen, corazones parpadeando, cooldowns, barras de jefe...).",
+  "retainui.configuration.idleRefresh": "Refresco en reposo (s)",
+  "retainui.configuration.idleRefresh.tooltip": "Modo CHANGES: redibuja al menos cada tantos segundos, por cambios que la comprobación no ve; 0 nunca."
 }

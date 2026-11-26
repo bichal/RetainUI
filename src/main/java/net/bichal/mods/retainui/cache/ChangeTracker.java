@@ -16,6 +16,7 @@ public final class ChangeTracker {
     private static long ticks;
     private static long camera;
     private static long frames;
+    private static long content;
 
     private static int lastStateHash;
     private static double camX, camY, camZ;
@@ -38,6 +39,10 @@ public final class ChangeTracker {
 
     static long frames() {
         return frames;
+    }
+
+    static long content() {
+        return content;
     }
 
     /** Once per frame, before anything is drawn. */
@@ -67,6 +72,9 @@ public final class ChangeTracker {
 
     public static void onTick() {
         ticks++;
+        if (HudState.update()) {
+            content++;
+        }
     }
 
     /** A key, mouse button or scroll input: anything on screen may react to it. */

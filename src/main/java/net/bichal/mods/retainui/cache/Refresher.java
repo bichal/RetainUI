@@ -9,6 +9,9 @@ import net.minecraft.client.Minecraft;
  * limit. A change that arrives too early is kept pending until the limit
  * allows it.
  *
+ * <p>In {@link RefreshMode#CHANGES}, a running HUD animation is capped
+ * separately, by the animation limit.
+ *
  * <p>The limit is measured in real time or in whole frames (see {@link Pacing}),
  * and can be stretched by a slowdown factor; a factor of 0 freezes the image
  * except for state changes.
@@ -22,6 +25,7 @@ final class Refresher {
     private long seenState = -1;
     private long seenTicks = -1;
     private long seenCamera = -1;
+    private long seenContent = -1;
     private boolean forced = true;
 
     void configure(RefreshMode mode, int maxFps) {
@@ -41,21 +45,33 @@ final class Refresher {
 
     boolean due(long now, int slowdown) {
         boolean frozen = slowdown <= 0;
+        boolean animation = false;
         boolean stale = forced
                 || ChangeTracker.state() != seenState
                 || !frozen && (mode == RefreshMode.FRAME
                 || mode.followsTicks() && ChangeTracker.ticks() != seenTicks
-                || mode.followsCamera() && ChangeTracker.camera() != seenCamera);
+                || mode.followsCamera() && ChangeTracker.camera() != seenCamera
+                || mode == RefreshMode.CHANGES && (ChangeTracker.content() != seenContent || idleExpired(now)));
+        if (!stale && !frozen && mode == RefreshMode.CHANGES && HudState.animating()) {
+            stale = true;
+            animation = true;
+        }
         if (!stale) {
             return false;
         }
+        int fps = animation ? Math.min(maxFps, RetainUIConfig.ANIMATION_FPS.get()) : maxFps;
         int factor = Math.max(1, slowdown);
         if (framePaced()) {
             int displayHz = Math.max(1, Minecraft.getInstance().getWindow().getRefreshRate());
-            long frames = Math.max(1, Math.round((double) displayHz / maxFps)) * factor;
+            long frames = Math.max(1, Math.round((double) displayHz / fps)) * factor;
             return ChangeTracker.frames() - lastFrame >= frames;
         }
-        return now - lastNanos >= 1_000_000_000L / maxFps * factor;
+        return now - lastNanos >= 1_000_000_000L / fps * factor;
+    }
+
+    private boolean idleExpired(long now) {
+        int seconds = RetainUIConfig.IDLE_REFRESH_SECONDS.get();
+        return seconds > 0 && now - lastNanos >= seconds * 1_000_000_000L;
     }
 
     void refreshed(long now) {
@@ -64,6 +80,7 @@ final class Refresher {
         seenState = ChangeTracker.state();
         seenTicks = ChangeTracker.ticks();
         seenCamera = ChangeTracker.camera();
+        seenContent = ChangeTracker.content();
         forced = false;
     }
 

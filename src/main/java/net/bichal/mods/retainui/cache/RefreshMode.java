@@ -9,6 +9,12 @@ public enum RefreshMode {
     LIVE,
     /** Only on a state change: window, GUI scale, F1/F3, screen, hotbar slot, key or mouse input. */
     STATIC,
+    /**
+     * {@link #STATIC}, plus when anything the HUD shows changes (stats, inventory, effects,
+     * chat, scoreboard), checked every tick; while a HUD animation runs, at the animation
+     * limit; and at least once per idle interval, for whatever the check does not see.
+     */
+    CHANGES,
     /** {@link #STATIC}, plus every client tick (20 per second): game-state HUDs. */
     TICK,
     /** {@link #TICK}, plus whenever the camera moves or turns: minimaps, compasses. */

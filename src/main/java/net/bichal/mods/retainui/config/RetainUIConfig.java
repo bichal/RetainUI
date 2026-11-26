@@ -6,6 +6,8 @@ import net.bichal.mods.retainui.cache.Resolution;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -19,6 +21,8 @@ public final class RetainUIConfig {
     public static final ModConfigSpec.IntValue CHAT_SLOWDOWN;
     public static final ModConfigSpec.IntValue CONTAINER_SLOWDOWN;
     public static final ModConfigSpec.IntValue MENU_SLOWDOWN;
+    public static final ModConfigSpec.IntValue ANIMATION_FPS;
+    public static final ModConfigSpec.IntValue IDLE_REFRESH_SECONDS;
     public static final Limit VANILLA;
     public static final Limit DEBUG;
     public static final Limit MODS;
@@ -34,8 +38,10 @@ public final class RetainUIConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.comment("The HUD is split into groups, each drawn into its own cached image and redrawn",
                         "only when its refresh mode says it changed, at most maxFps times per second.",
-                        "Modes: LIVE (not cached), STATIC (state/input changes only), TICK (also every",
-                        "game tick), VIEW (also when the camera moves: minimaps), FRAME (every frame).")
+                        "Modes: LIVE (not cached), STATIC (state/input changes only), CHANGES (also when",
+                        "what the HUD shows changes, checked every tick, and while an animation runs),",
+                        "TICK (also every game tick), VIEW (also when the camera moves: minimaps),",
+                        "FRAME (every frame).")
                 .push("hudCache");
         HUD_CACHE = builder.comment("Cache the HUD at all.").define("enabled", true);
         PACING = builder
@@ -50,15 +56,25 @@ public final class RetainUIConfig {
         CONTAINER_SLOWDOWN = builder.defineInRange("inventories", 4, 0, 100);
         MENU_SLOWDOWN = builder.defineInRange("menus", 0, 0, 100);
         builder.pop();
-        VANILLA = limit(builder, "vanilla", "Vanilla HUD layers (hotbar, chat, effects, boss bars...).", RefreshMode.TICK, 60);
+        ANIMATION_FPS = builder
+                .comment("CHANGES mode: most redraws per second while a HUD animation runs (a title, a fading",
+                        "chat line or item name, blinking hearts, a cooldown, a boss bar...).")
+                .defineInRange("animationFps", 20, 1, 1000);
+        IDLE_REFRESH_SECONDS = builder
+                .comment("CHANGES mode: redraw at least this often (seconds) for changes the check can't see,",
+                        "e.g. a mod's HUD reading data of its own; 0 never.")
+                .defineInRange("idleRefresh", 1, 0, 60);
+        VANILLA = limit(builder, "vanilla", "Vanilla HUD layers (hotbar, chat, effects, boss bars...).", RefreshMode.CHANGES, 60);
         DEBUG = limit(builder, "debug", "The F3 debug screen.", RefreshMode.FRAME, 20);
         MODS = limit(builder, "mods", "Every other mod's HUD layer without a rule of its own.", RefreshMode.VIEW, 30);
         LAYER_RULES = builder
                 .comment("Per-layer rules, \"<layer id> <mode> [maxFps] [resolution]\": the layer gets an image",
-                        "and a limit of its own (or is drawn live). Layers drawn live end up beneath the cached HUD.",
-                        "e.g. \"xaerominimap:minimap VIEW 30 HALF\"")
+                        "and a limit of its own (or is drawn live). \"<mod id>:*\" puts all of a mod's layers in one",
+                        "image. Layers drawn live end up beneath the cached HUD.",
+                        "e.g. \"xaerohud:hud VIEW 30 HALF\", \"inventoryhud:* CHANGES\"")
                 .defineListAllowEmpty("layerRules",
-                        List.of("minecraft:camera_overlays LIVE", "minecraft:crosshair LIVE"),
+                        List.of("minecraft:camera_overlays LIVE", "minecraft:crosshair LIVE", "inventoryhud:* CHANGES 60",
+                                "appleskin:* CHANGES 60"),
                         () -> "modid:layer TICK 20",
                         value -> value instanceof String s && LayerRule.parse(s) != null);
         builder.pop();
@@ -87,17 +103,31 @@ public final class RetainUIConfig {
                         .defineEnum("resolution", resolution));
     }
 
-    /** A parsed {@link #LAYER_RULES} entry. */
-    public record LayerRule(ResourceLocation layer, RefreshMode mode, int maxFps, Resolution resolution) {
+    /**
+     * A parsed {@link #LAYER_RULES} entry: for one layer, or ({@code layer} null)
+     * for every layer of the mod {@code namespace}, which then share one image.
+     */
+    public record LayerRule(String namespace, @Nullable ResourceLocation layer, RefreshMode mode, int maxFps,
+                            Resolution resolution) {
 
         public static LayerRule parse(String rule) {
             String[] parts = rule.trim().split("\\s+");
             if (parts.length < 2 || parts.length > 4) {
                 return null;
             }
-            ResourceLocation layer = ResourceLocation.tryParse(parts[0]);
-            if (layer == null) {
-                return null;
+            ResourceLocation layer = null;
+            String namespace;
+            if (parts[0].endsWith(":*")) {
+                namespace = parts[0].substring(0, parts[0].length() - 2);
+                if (!ResourceLocation.isValidNamespace(namespace) || namespace.isEmpty()) {
+                    return null;
+                }
+            } else {
+                layer = ResourceLocation.tryParse(parts[0]);
+                if (layer == null) {
+                    return null;
+                }
+                namespace = layer.getNamespace();
             }
             try {
                 RefreshMode mode = RefreshMode.valueOf(parts[1].toUpperCase(Locale.ROOT));
@@ -105,7 +135,7 @@ public final class RetainUIConfig {
                 Resolution resolution = parts.length == 4
                         ? Resolution.valueOf(parts[3].toUpperCase(Locale.ROOT))
                         : Resolution.FULL;
-                return fps < 1 ? null : new LayerRule(layer, mode, fps, resolution);
+                return fps < 1 ? null : new LayerRule(namespace, layer, mode, fps, resolution);
             } catch (IllegalArgumentException e) {
                 return null;
             }

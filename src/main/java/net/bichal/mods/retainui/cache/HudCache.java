@@ -24,8 +24,9 @@ import java.util.Map;
  * changes.
  *
  * <p>Groups: vanilla layers, the F3 screen, every other mod's layer, and one
- * per layer rule (see {@link RetainUIConfig}). On a frame where a group is due,
- * its layers draw into its image; on the frames in between they are skipped.
+ * per layer rule (see {@link RetainUIConfig}), for a layer or a whole mod. On
+ * a frame where a group is due, its layers draw into its image; on the frames
+ * in between they are skipped.
  * Every image is composited at the end of the GUI pass, in the order its first
  * layer comes in, so the screen looks the same on both kinds of frame. Live
  * layers draw straight to the screen, beneath the cached images.
@@ -72,6 +73,7 @@ public final class HudCache {
     private Group debug;
     private Group mods;
     private final Map<ResourceLocation, Group> ruled = new HashMap<>();
+    private final Map<String, Group> ruledMods = new HashMap<>();
     private final Map<ResourceLocation, Group> groupOfLayer = new HashMap<>();
 
     private final List<Group> drawOrder = new ArrayList<>();
@@ -175,6 +177,9 @@ public final class HudCache {
         if (group == null) {
             group = ruled.get(layer);
             if (group == null) {
+                group = ruledMods.get(layer.getNamespace());
+            }
+            if (group == null) {
                 if (layer.equals(VanillaGuiLayers.DEBUG_OVERLAY)) {
                     group = debug;
                 } else if (layer.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) || layer.equals(OWN_ROWS)) {
@@ -199,6 +204,7 @@ public final class HudCache {
         releaseAll();
         groups.clear();
         ruled.clear();
+        ruledMods.clear();
         groupOfLayer.clear();
         heightDeltas.clear();
         vanilla = add(new Group(RetainUIConfig.VANILLA));
@@ -207,7 +213,12 @@ public final class HudCache {
         for (String entry : RetainUIConfig.LAYER_RULES.get()) {
             LayerRule rule = LayerRule.parse(entry);
             if (rule != null) {
-                ruled.put(rule.layer(), add(new Group(rule.mode(), rule.maxFps(), rule.resolution())));
+                Group group = add(new Group(rule.mode(), rule.maxFps(), rule.resolution()));
+                if (rule.layer() != null) {
+                    ruled.put(rule.layer(), group);
+                } else {
+                    ruledMods.put(rule.namespace(), group);
+                }
             }
         }
         ChangeTracker.invalidateAll();

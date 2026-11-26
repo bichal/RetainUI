@@ -17,7 +17,7 @@
   "retainui.configuration.mods.button": "Edit",
   "retainui.configuration.mods.tooltip": "Every other mod's HUD layer without a rule of its own.",
   "retainui.configuration.mode": "Refresh mode",
-  "retainui.configuration.mode.tooltip": "LIVE: not cached. STATIC: only on state or input changes. TICK: also every game tick. VIEW: also when the camera moves (minimaps). FRAME: every frame.",
+  "retainui.configuration.mode.tooltip": "LIVE: not cached. STATIC: only on state or input changes. CHANGES: also when what the HUD shows changes, and while an animation runs. TICK: also every game tick. VIEW: also when the camera moves (minimaps). FRAME: every frame.",
   "retainui.configuration.maxFps": "Refresh limit",
   "retainui.configuration.maxFps.tooltip": "Most redraws per second.",
   "retainui.configuration.layerRules": "Layer rules",
@@ -34,5 +34,9 @@
   "retainui.configuration.inventories": "Inventory open",
   "retainui.configuration.menus": "Menu open",
   "retainui.configuration.resolution": "Resolution",
-  "retainui.configuration.resolution.tooltip": "FULL, HALF, or GUI (one texel per GUI pixel): far less video memory, same look for sprites and text, less detail on 3D items and maps."
+  "retainui.configuration.resolution.tooltip": "FULL, HALF, or GUI (one texel per GUI pixel): far less video memory, same look for sprites and text, less detail on 3D items and maps.",
+  "retainui.configuration.animationFps": "Animation limit",
+  "retainui.configuration.animationFps.tooltip": "CHANGES mode: most redraws per second while a HUD animation runs (titles, fading chat lines, blinking hearts, cooldowns, boss bars...).",
+  "retainui.configuration.idleRefresh": "Idle refresh (s)",
+  "retainui.configuration.idleRefresh.tooltip": "CHANGES mode: redraw at least this often, for changes the check can't see; 0 never."
 }
