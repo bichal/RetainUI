@@ -30,6 +30,10 @@ import java.util.Map;
  * layer comes in, so the screen looks the same on both kinds of frame. Live
  * layers draw straight to the screen, beneath the cached images.
  *
+ * <p>Each group's limit is stretched while something covers the HUD (see
+ * {@link ScreenScope}), and each image can be smaller than the window (see
+ * {@link Resolution}).
+ *
  * <p>A skipped layer still claims the row height it claimed when last drawn
  * ({@code Gui.leftHeight}/{@code rightHeight}), so a layer stacked above it
  * lands where it would without the cache.
@@ -42,15 +46,17 @@ public final class HudCache {
     private static final class Group {
         final Refresher refresher = new Refresher();
         final CaptureTarget target = new CaptureTarget();
+        final Resolution resolution;
         boolean seen;
         boolean refreshing;
 
         Group(Limit limit) {
-            this(limit.mode().get(), limit.maxFps().get());
+            this(limit.mode().get(), limit.maxFps().get(), limit.resolution().get());
         }
 
-        Group(RefreshMode mode, int maxFps) {
+        Group(RefreshMode mode, int maxFps, Resolution resolution) {
             refresher.configure(mode, maxFps);
+            this.resolution = resolution;
         }
 
         boolean live() {
@@ -70,6 +76,7 @@ public final class HudCache {
 
     private final List<Group> drawOrder = new ArrayList<>();
     private final Map<ResourceLocation, int[]> heightDeltas = new HashMap<>();
+    private int slowdown = 1;
     private int leftBefore;
     private int rightBefore;
 
@@ -89,6 +96,7 @@ public final class HudCache {
             return;
         }
         reloadConfigIfChanged();
+        slowdown = ScreenScope.slowdown();
         drawOrder.clear();
         for (Group group : groups) {
             group.seen = false;
@@ -119,9 +127,9 @@ public final class HudCache {
             group.seen = true;
             drawOrder.add(group);
             long now = Util.getNanos();
-            group.refreshing = group.refresher.due(now) || !group.target.isValid();
+            group.refreshing = group.refresher.due(now, slowdown) || !group.target.isValid(group.resolution);
             if (group.refreshing) {
-                group.target.clear(graphics);
+                group.target.clear(graphics, group.resolution);
                 group.refresher.refreshed(now);
             }
         }
@@ -182,9 +190,7 @@ public final class HudCache {
 
     private void reloadConfigIfChanged() {
         List<Object> snapshot = List.of(
-                RetainUIConfig.VANILLA.mode().get(), RetainUIConfig.VANILLA.maxFps().get(),
-                RetainUIConfig.DEBUG.mode().get(), RetainUIConfig.DEBUG.maxFps().get(),
-                RetainUIConfig.MODS.mode().get(), RetainUIConfig.MODS.maxFps().get(),
+                limitValues(RetainUIConfig.VANILLA), limitValues(RetainUIConfig.DEBUG), limitValues(RetainUIConfig.MODS),
                 RetainUIConfig.LAYER_RULES.get());
         if (snapshot.equals(configSnapshot)) {
             return;
@@ -201,10 +207,14 @@ public final class HudCache {
         for (String entry : RetainUIConfig.LAYER_RULES.get()) {
             LayerRule rule = LayerRule.parse(entry);
             if (rule != null) {
-                ruled.put(rule.layer(), add(new Group(rule.mode(), rule.maxFps())));
+                ruled.put(rule.layer(), add(new Group(rule.mode(), rule.maxFps(), rule.resolution())));
             }
         }
         ChangeTracker.invalidateAll();
+    }
+
+    private static List<Object> limitValues(Limit limit) {
+        return List.of(limit.mode().get(), limit.maxFps().get(), limit.resolution().get());
     }
 
     private Group add(Group group) {

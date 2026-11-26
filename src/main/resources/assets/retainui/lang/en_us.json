@@ -21,8 +21,18 @@
   "retainui.configuration.maxFps": "Refresh limit",
   "retainui.configuration.maxFps.tooltip": "Most redraws per second.",
   "retainui.configuration.layerRules": "Layer rules",
-  "retainui.configuration.layerRules.tooltip": "\"<layer id> <mode> [maxFps]\": gives a layer its own image and limit, or draws it live (LIVE). Live layers end up beneath the cached HUD.",
+  "retainui.configuration.layerRules.tooltip": "\"<layer id> <mode> [maxFps] [resolution]\": gives a layer its own image and limit, or draws it live (LIVE). Live layers end up beneath the cached HUD.",
   "retainui.configuration.jeiCache": "JEI cache",
   "retainui.configuration.jeiCache.button": "Edit",
-  "retainui.configuration.jeiCache.tooltip": "JEI's ingredient list and bookmarks inside inventory screens. Mouse movement also counts as a change."
+  "retainui.configuration.jeiCache.tooltip": "JEI's ingredient list and bookmarks inside inventory screens. Mouse movement also counts as a change.",
+  "retainui.configuration.pacing": "Pacing",
+  "retainui.configuration.pacing.tooltip": "TIME: redraws per second. FRAMES: a redraw every display-refresh/limit frames, evenly spaced under vsync and slower when the game is. AUTO: FRAMES with vsync on, TIME otherwise.",
+  "retainui.configuration.slowdown": "Slowdown under screens",
+  "retainui.configuration.slowdown.button": "Edit",
+  "retainui.configuration.slowdown.tooltip": "How many times slower the HUD refreshes while something covers it; 0 freezes it. F1 always freezes it.",
+  "retainui.configuration.chat": "Chat open",
+  "retainui.configuration.inventories": "Inventory open",
+  "retainui.configuration.menus": "Menu open",
+  "retainui.configuration.resolution": "Resolution",
+  "retainui.configuration.resolution.tooltip": "FULL, HALF, or GUI (one texel per GUI pixel): far less video memory, same look for sprites and text, less detail on 3D items and maps."
 }

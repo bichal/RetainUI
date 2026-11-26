@@ -15,6 +15,7 @@ public final class ChangeTracker {
     private static long state;
     private static long ticks;
     private static long camera;
+    private static long frames;
 
     private static int lastStateHash;
     private static double camX, camY, camZ;
@@ -35,8 +36,13 @@ public final class ChangeTracker {
         return camera;
     }
 
+    static long frames() {
+        return frames;
+    }
+
     /** Once per frame, before anything is drawn. */
     public static void onFrame() {
+        frames++;
         Minecraft mc = Minecraft.getInstance();
         int hash = Objects.hash(
                 mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.getWindow().getGuiScale(),

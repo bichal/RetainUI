@@ -45,8 +45,8 @@ public final class OverlayCache {
             refresher.force();
         }
         long now = Util.getNanos();
-        if (refresher.due(now) || !target.isValid()) {
-            target.clear(graphics);
+        if (refresher.due(now, 1) || !target.isValid(Resolution.FULL)) {
+            target.clear(graphics, Resolution.FULL);
             target.bind(graphics);
             refresher.refreshed(now);
             return false;

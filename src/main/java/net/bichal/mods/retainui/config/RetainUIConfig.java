@@ -1,10 +1,13 @@
 package net.bichal.mods.retainui.config;
 
+import net.bichal.mods.retainui.cache.Pacing;
 import net.bichal.mods.retainui.cache.RefreshMode;
+import net.bichal.mods.retainui.cache.Resolution;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
+import java.util.Locale;
 
 /** Client config ({@code config/retainui-client.toml}), editable from the mod list; changes apply live. */
 public final class RetainUIConfig {
@@ -12,14 +15,19 @@ public final class RetainUIConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.BooleanValue HUD_CACHE;
+    public static final ModConfigSpec.EnumValue<Pacing> PACING;
+    public static final ModConfigSpec.IntValue CHAT_SLOWDOWN;
+    public static final ModConfigSpec.IntValue CONTAINER_SLOWDOWN;
+    public static final ModConfigSpec.IntValue MENU_SLOWDOWN;
     public static final Limit VANILLA;
     public static final Limit DEBUG;
     public static final Limit MODS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LAYER_RULES;
     public static final Limit JEI;
 
-    /** One cached image's refresh policy. */
-    public record Limit(ModConfigSpec.EnumValue<RefreshMode> mode, ModConfigSpec.IntValue maxFps) {
+    /** One cached image's refresh policy, and its size ({@code null}: always full size). */
+    public record Limit(ModConfigSpec.EnumValue<RefreshMode> mode, ModConfigSpec.IntValue maxFps,
+                        ModConfigSpec.EnumValue<Resolution> resolution) {
     }
 
     static {
@@ -30,13 +38,25 @@ public final class RetainUIConfig {
                         "game tick), VIEW (also when the camera moves: minimaps), FRAME (every frame).")
                 .push("hudCache");
         HUD_CACHE = builder.comment("Cache the HUD at all.").define("enabled", true);
+        PACING = builder
+                .comment("How refresh limits are measured: TIME (redraws per second), FRAMES (a redraw every",
+                        "display-refresh/maxFps frames: evenly spaced under vsync, slower when the game is),",
+                        "AUTO (FRAMES with vsync on, TIME otherwise).")
+                .defineEnum("pacing", Pacing.AUTO);
+        builder.comment("How many times slower the HUD refreshes while something covers it; 0 freezes it",
+                        "(redrawn only when the screen opens or closes). F1 always freezes it.")
+                .push("slowdown");
+        CHAT_SLOWDOWN = builder.defineInRange("chat", 1, 0, 100);
+        CONTAINER_SLOWDOWN = builder.defineInRange("inventories", 4, 0, 100);
+        MENU_SLOWDOWN = builder.defineInRange("menus", 0, 0, 100);
+        builder.pop();
         VANILLA = limit(builder, "vanilla", "Vanilla HUD layers (hotbar, chat, effects, boss bars...).", RefreshMode.TICK, 60);
         DEBUG = limit(builder, "debug", "The F3 debug screen.", RefreshMode.FRAME, 20);
         MODS = limit(builder, "mods", "Every other mod's HUD layer without a rule of its own.", RefreshMode.VIEW, 30);
         LAYER_RULES = builder
-                .comment("Per-layer rules, \"<layer id> <mode> [maxFps]\": the layer gets an image and a",
-                        "limit of its own (or is drawn live). Layers drawn live end up beneath the cached HUD.",
-                        "e.g. \"xaerominimap:minimap VIEW 30\"")
+                .comment("Per-layer rules, \"<layer id> <mode> [maxFps] [resolution]\": the layer gets an image",
+                        "and a limit of its own (or is drawn live). Layers drawn live end up beneath the cached HUD.",
+                        "e.g. \"xaerominimap:minimap VIEW 30 HALF\"")
                 .defineListAllowEmpty("layerRules",
                         List.of("minecraft:camera_overlays LIVE", "minecraft:crosshair LIVE"),
                         () -> "modid:layer TICK 20",
@@ -45,30 +65,34 @@ public final class RetainUIConfig {
         builder.comment("JEI's ingredient list and bookmarks, cached the same way inside inventory screens.",
                         "Mouse movement over the screen also counts as a change (hover highlight).")
                 .push("jeiCache");
-        JEI = limitValues(builder, RefreshMode.STATIC, 60);
+        JEI = limitValues(builder, RefreshMode.STATIC, 60, null);
         builder.pop();
         SPEC = builder.build();
     }
 
     private static Limit limit(ModConfigSpec.Builder builder, String name, String what, RefreshMode mode, int fps) {
         builder.comment(what).push(name);
-        Limit limit = limitValues(builder, mode, fps);
+        Limit limit = limitValues(builder, mode, fps, Resolution.FULL);
         builder.pop();
         return limit;
     }
 
-    private static Limit limitValues(ModConfigSpec.Builder builder, RefreshMode mode, int fps) {
+    private static Limit limitValues(ModConfigSpec.Builder builder, RefreshMode mode, int fps, Resolution resolution) {
         return new Limit(
                 builder.comment("What makes the image stale.").defineEnum("mode", mode),
-                builder.comment("Most redraws per second.").defineInRange("maxFps", fps, 1, 1000));
+                builder.comment("Most redraws per second.").defineInRange("maxFps", fps, 1, 1000),
+                resolution == null ? null : builder
+                        .comment("Image size: FULL, HALF, or GUI (one texel per GUI pixel: far less video",
+                                "memory, same look for sprites and text, less detail on 3D items and maps).")
+                        .defineEnum("resolution", resolution));
     }
 
     /** A parsed {@link #LAYER_RULES} entry. */
-    public record LayerRule(ResourceLocation layer, RefreshMode mode, int maxFps) {
+    public record LayerRule(ResourceLocation layer, RefreshMode mode, int maxFps, Resolution resolution) {
 
         public static LayerRule parse(String rule) {
             String[] parts = rule.trim().split("\\s+");
-            if (parts.length < 2 || parts.length > 3) {
+            if (parts.length < 2 || parts.length > 4) {
                 return null;
             }
             ResourceLocation layer = ResourceLocation.tryParse(parts[0]);
@@ -76,9 +100,12 @@ public final class RetainUIConfig {
                 return null;
             }
             try {
-                RefreshMode mode = RefreshMode.valueOf(parts[1].toUpperCase(java.util.Locale.ROOT));
-                int fps = parts.length == 3 ? Integer.parseInt(parts[2]) : 30;
-                return fps < 1 ? null : new LayerRule(layer, mode, fps);
+                RefreshMode mode = RefreshMode.valueOf(parts[1].toUpperCase(Locale.ROOT));
+                int fps = parts.length >= 3 ? Integer.parseInt(parts[2]) : 30;
+                Resolution resolution = parts.length == 4
+                        ? Resolution.valueOf(parts[3].toUpperCase(Locale.ROOT))
+                        : Resolution.FULL;
+                return fps < 1 ? null : new LayerRule(layer, mode, fps, resolution);
             } catch (IllegalArgumentException e) {
                 return null;
             }

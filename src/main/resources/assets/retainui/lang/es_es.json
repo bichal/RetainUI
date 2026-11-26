@@ -21,8 +21,18 @@
   "retainui.configuration.maxFps": "Límite de refresco",
   "retainui.configuration.maxFps.tooltip": "Máximo de redibujados por segundo.",
   "retainui.configuration.layerRules": "Reglas por capa",
-  "retainui.configuration.layerRules.tooltip": "\"<id de capa> <modo> [maxFps]\": da a una capa su propia imagen y límite, o la dibuja en vivo (LIVE). Las capas en vivo quedan por debajo del HUD en caché.",
+  "retainui.configuration.layerRules.tooltip": "\"<id de capa> <modo> [maxFps] [resolución]\": da a una capa su propia imagen y límite, o la dibuja en vivo (LIVE). Las capas en vivo quedan por debajo del HUD en caché.",
   "retainui.configuration.jeiCache": "Caché de JEI",
   "retainui.configuration.jeiCache.button": "Editar",
-  "retainui.configuration.jeiCache.tooltip": "La lista de ingredientes y los marcadores de JEI en los inventarios. Mover el ratón también cuenta como cambio."
+  "retainui.configuration.jeiCache.tooltip": "La lista de ingredientes y los marcadores de JEI en los inventarios. Mover el ratón también cuenta como cambio.",
+  "retainui.configuration.pacing": "Ritmo",
+  "retainui.configuration.pacing.tooltip": "TIME: redibujados por segundo. FRAMES: un redibujado cada refresco-de-pantalla/límite fotogramas, repartidos por igual con vsync y más lentos cuando el juego va más lento. AUTO: FRAMES con vsync, TIME sin él.",
+  "retainui.configuration.slowdown": "Ralentizar bajo pantallas",
+  "retainui.configuration.slowdown.button": "Editar",
+  "retainui.configuration.slowdown.tooltip": "Cuántas veces más lento se refresca el HUD mientras algo lo tapa; 0 lo congela. F1 siempre lo congela.",
+  "retainui.configuration.chat": "Chat abierto",
+  "retainui.configuration.inventories": "Inventario abierto",
+  "retainui.configuration.menus": "Menú abierto",
+  "retainui.configuration.resolution": "Resolución",
+  "retainui.configuration.resolution.tooltip": "FULL, HALF o GUI (un texel por píxel de GUI): mucha menos memoria de vídeo, mismo aspecto en sprites y texto, menos detalle en objetos 3D y mapas."
 }

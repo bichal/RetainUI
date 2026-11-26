@@ -15,26 +15,40 @@ import net.minecraft.client.renderer.GameRenderer;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
+import static org.lwjgl.opengl.GL11.GL_LINEAR;
+import static org.lwjgl.opengl.GL11.GL_NEAREST;
 import static org.lwjgl.opengl.GL11.GL_ONE;
 import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
 
 /**
- * A window-sized offscreen image of some GUI elements: drawn into while
- * {@link #bind bound}, then composited over the screen.
+ * An offscreen image of some GUI elements, the window's size or a fraction of
+ * it (see {@link Resolution}): drawn into while {@link #bind bound}, then
+ * composited over the screen.
  *
- * <p>While any target is bound, the alpha half of the blend function is
- * switched to "over" ({@code ONE, ONE_MINUS_SRC_ALPHA}, see
- * {@code GlStateManagerMixin}), so the image holds premultiplied color with
- * correct coverage, and {@link #composite} uses the matching blend.
+ * <p>While a target is bound, {@code GlStateManagerMixin} keeps the elements
+ * drawing into it:
+ * <ul>
+ *   <li>the alpha half of the blend function becomes "over" ({@code ONE, ONE_MINUS_SRC_ALPHA}),
+ *       so the image holds premultiplied color with correct coverage, matching {@link #composite};</li>
+ *   <li>binding the main framebuffer (as a mod does after drawing into a framebuffer of
+ *       its own, e.g. a minimap) binds this image instead;</li>
+ *   <li>while this image is the framebuffer being drawn to, viewports and scissor boxes,
+ *       given in window pixels, are scaled down to a smaller image.</li>
+ * </ul>
  */
 public final class CaptureTarget {
 
     @Nullable
     private static CaptureTarget bound;
+    /** True while this class itself binds or sizes a framebuffer: the redirects stand aside. */
+    private static boolean internal;
+    /** The framebuffer drawing currently goes to, as bound through {@code GlStateManager}. */
+    private static int drawFramebuffer;
 
     @Nullable
     private RenderTarget target;
     private boolean hasImage;
+    private int divisor = 1;
 
     CaptureTarget() {
     }
@@ -43,31 +57,69 @@ public final class CaptureTarget {
         return bound != null;
     }
 
-    /** True if this target holds an image at the current window size. */
-    boolean isValid() {
+    /** True while drawing goes into a smaller image, so window-pixel boxes must be scaled. */
+    public static boolean isScaling() {
+        return bound != null && !internal && bound.divisor > 1 && drawFramebuffer == bound.target.frameBufferId;
+    }
+
+    /** A window-pixel x coordinate (or width) in the bound image's pixels. */
+    public static int scaleX(int windowPixels) {
+        return (int) Math.round((double) windowPixels * bound.target.width / Minecraft.getInstance().getWindow().getWidth());
+    }
+
+    /** A window-pixel y coordinate (or height) in the bound image's pixels. */
+    public static int scaleY(int windowPixels) {
+        return (int) Math.round((double) windowPixels * bound.target.height / Minecraft.getInstance().getWindow().getHeight());
+    }
+
+    /**
+     * A framebuffer is about to be bound for drawing: returns the one to bind
+     * instead, which is the capturing image when the main framebuffer was asked for.
+     */
+    public static int redirectFramebuffer(int framebuffer) {
+        if (bound != null && !internal && framebuffer == Minecraft.getInstance().getMainRenderTarget().frameBufferId) {
+            framebuffer = bound.target.frameBufferId;
+        }
+        drawFramebuffer = framebuffer;
+        return framebuffer;
+    }
+
+    /** True if this target holds an image at the size the window and {@code resolution} call for. */
+    boolean isValid(Resolution resolution) {
         if (!hasImage || target == null) {
             return false;
         }
+        int d = resolution.divisor();
         Window window = Minecraft.getInstance().getWindow();
-        return target.width == window.getWidth() && target.height == window.getHeight();
+        return d == divisor && target.width == scaled(window.getWidth(), d) && target.height == scaled(window.getHeight(), d);
     }
 
     boolean isBound() {
         return bound == this;
     }
 
-    /** Empties the image (resizing it to the window first); the screen stays bound. */
-    void clear(GuiGraphics graphics) {
+    /** Empties the image (resizing it first if needed); the screen stays bound. */
+    void clear(GuiGraphics graphics, Resolution resolution) {
         unbind(graphics);
+        divisor = resolution.divisor();
         Window window = Minecraft.getInstance().getWindow();
-        if (target == null) {
-            target = new TextureTarget(window.getWidth(), window.getHeight(), true, Minecraft.ON_OSX);
-            target.setClearColor(0f, 0f, 0f, 0f);
-        } else if (target.width != window.getWidth() || target.height != window.getHeight()) {
-            target.resize(window.getWidth(), window.getHeight(), Minecraft.ON_OSX);
+        int width = scaled(window.getWidth(), divisor);
+        int height = scaled(window.getHeight(), divisor);
+        internal = true;
+        try {
+            if (target == null) {
+                target = new TextureTarget(width, height, true, Minecraft.ON_OSX);
+                target.setClearColor(0f, 0f, 0f, 0f);
+            } else if (target.width != width || target.height != height) {
+                target.resize(width, height, Minecraft.ON_OSX);
+            }
+            // pixel art stays sharp at whole-GUI-pixel sizes; a half-size image is smoothed
+            target.setFilterMode(resolution == Resolution.HALF ? GL_LINEAR : GL_NEAREST);
+            target.clear(Minecraft.ON_OSX); // leaves framebuffer 0 bound
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        } finally {
+            internal = false;
         }
-        target.clear(Minecraft.ON_OSX); // leaves framebuffer 0 bound
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
         hasImage = true;
     }
 
@@ -75,8 +127,13 @@ public final class CaptureTarget {
     void bind(GuiGraphics graphics) {
         if (bound != this) {
             graphics.flush();
+            internal = true;
+            try {
+                target.bindWrite(true);
+            } finally {
+                internal = false;
+            }
             bound = this;
-            target.bindWrite(true);
         }
     }
 
@@ -90,7 +147,7 @@ public final class CaptureTarget {
     }
 
     void composite(GuiGraphics graphics) {
-        if (!isValid()) {
+        if (!hasImage || target == null) {
             return;
         }
         float w = graphics.guiWidth();
@@ -122,5 +179,9 @@ public final class CaptureTarget {
             target = null;
         }
         hasImage = false;
+    }
+
+    private static int scaled(int size, int divisor) {
+        return Math.max(1, (size + divisor - 1) / divisor);
     }
 }
