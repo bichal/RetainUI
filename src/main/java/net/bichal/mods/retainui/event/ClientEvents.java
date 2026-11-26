@@ -1,6 +1,13 @@
 package net.bichal.mods.retainui.event;
 
+import net.bichal.mods.retainui.RetainUI;
+import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -10,81 +17,59 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-import java.util.Set;
-
 /**
- * Runtime (game-bus) hooks: tick, resource-reload, and the HUD layer swap.
+ * Client hooks: tick, resource reload, and the HUD layer swap.
  *
- * <p>RetainUI used to cancel vanilla's whole {@code Gui.render} at Mixin
- * HEAD, which also silently deleted every vanilla layer it does not
- * reimplement (boss bar, scoreboard, action bar, title/subtitle, sleep
- * overlay, vignette, spectator HUD, ...) -- a real regression, not a
- * "replace what we can" strategy. {@link #onReplaceVanillaLayer} instead
- * cancels only the specific named layers RetainUI actually reimplements
- * (see {@link #REPLACED_LAYERS}, via NeoForge's own per-layer
- * {@code RenderGuiLayerEvent.Pre} -- every other vanilla layer renders
- * completely untouched. {@link #onDrawReplacementLayers} then draws
- * RetainUI's own Stasis-baked versions once, after every vanilla layer
- * (replaced or not) has had its turn, via {@code RenderGuiEvent.Post}.
+ * <p>Only the vanilla layers RetainUI redraws are cancelled, and only while
+ * {@link HudGates} says RetainUI draws them; every other layer (hotbar, chat,
+ * boss bar, air, effects...) renders untouched. A cancelled row still claims its
+ * height ({@code Gui.leftHeight}/{@code rightHeight}), as the vanilla row would,
+ * so the rows stacked above it (air bubbles, other mods' bars) stay in place.
+ * RetainUI's own rows are drawn once, after every layer, on {@code RenderGuiEvent.Post}.
  */
-@EventBusSubscriber(modid = "retainui", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = RetainUI.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
 
-    private static final Set<net.minecraft.resources.ResourceLocation> REPLACED_LAYERS = Set.of(
-            VanillaGuiLayers.PLAYER_HEALTH,
-            VanillaGuiLayers.ARMOR_LEVEL,
-            VanillaGuiLayers.FOOD_LEVEL,
-            VanillaGuiLayers.EXPERIENCE_BAR,
-            VanillaGuiLayers.HOTBAR,
-            VanillaGuiLayers.CHAT
-    );
-
-    private static int lastWidth = -1;
-    private static int lastHeight = -1;
+    private static final int ROW_HEIGHT = 10;
 
     private ClientEvents() {
     }
 
     @SubscribeEvent
     public static void onReplaceVanillaLayer(RenderGuiLayerEvent.Pre event) {
-        if (REPLACED_LAYERS.contains(event.getName())) {
+        ResourceLocation layer = event.getName();
+        Gui gui = Minecraft.getInstance().gui;
+        if (layer.equals(VanillaGuiLayers.PLAYER_HEALTH) && HudGates.health()) {
+            gui.leftHeight += ROW_HEIGHT;
+            event.setCanceled(true);
+        } else if (layer.equals(VanillaGuiLayers.ARMOR_LEVEL) && HudGates.armor()) {
+            if (Minecraft.getInstance().player.getArmorValue() > 0) {
+                gui.leftHeight += ROW_HEIGHT;
+            }
+            event.setCanceled(true);
+        } else if (layer.equals(VanillaGuiLayers.FOOD_LEVEL) && HudGates.food()) {
+            gui.rightHeight += ROW_HEIGHT;
+            event.setCanceled(true);
+        } else if (layer.equals(VanillaGuiLayers.EXPERIENCE_BAR) && HudGates.experience()) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onDrawReplacementLayers(RenderGuiEvent.Post event) {
-        RetainUIRenderer.get().renderHud();
+        if (HudGates.any() && !Minecraft.getInstance().options.hideGui) {
+            RetainUIRenderer.get().renderHud();
+        }
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        var window = net.minecraft.client.Minecraft.getInstance().getWindow();
-        int width = window.getGuiScaledWidth();
-        int height = window.getGuiScaledHeight();
-        RetainUIRenderer renderer = RetainUIRenderer.get();
-        if (width != lastWidth || height != lastHeight) {
-            lastWidth = width;
-            lastHeight = height;
-            renderer.reload();
-        }
-        renderer.tick();
+        RetainUIRenderer.get().tick();
     }
 
-    /** Registered on the mod bus (see {@code RetainUI}'s constructor) — resource pack reload / F3+T. */
+    /** Registered on the mod bus (see {@link RetainUI}'s constructor): resource pack reload, F3+T. */
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new net.minecraft.server.packs.resources.SimplePreparableReloadListener<Void>() {
-            @Override
-            protected Void prepare(net.minecraft.server.packs.resources.ResourceManager resourceManager,
-                                    net.minecraft.util.profiling.ProfilerFiller profiler) {
-                return null;
-            }
-
-            @Override
-            protected void apply(Void object, net.minecraft.server.packs.resources.ResourceManager resourceManager,
-                                  net.minecraft.util.profiling.ProfilerFiller profiler) {
-                RetainUIRenderer.get().reload();
-            }
-        });
+        event.registerReloadListener((ResourceManagerReloadListener) (ResourceManager manager) ->
+                RetainUIRenderer.get().onResourcesReloaded());
     }
 }

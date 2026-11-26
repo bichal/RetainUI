@@ -1,6 +1,6 @@
 # RetainUI
 
-Replaces vanilla's immediate-mode HUD and container-screen rendering with persistent [Stasis API](https://github.com/bichal/StasisAPI) widgets — health, armor, food, XP, hotbar and chat redraw only when their underlying state actually changes.
+Redraws the health, armor, food and XP rows of the HUD with persistent [Stasis API](https://github.com/bichal/StasisAPI) widgets: each row is baked once into a GPU buffer and re-baked only when its value changes, instead of being rebuilt every frame.
 
 ---
 
@@ -8,11 +8,11 @@ Replaces vanilla's immediate-mode HUD and container-screen rendering with persis
 
 | Feature | What it does |
 |---|---|
-| **Per-layer HUD replacement** | Only the 6 vanilla layers RetainUI reimplements (health, armor, food, xp, hotbar, chat) are cancelled via NeoForge's `RenderGuiLayerEvent.Pre`; every other vanilla layer (boss bar, scoreboard, action bar, title, sleep overlay, ...) renders untouched |
-| **Vanilla HUD widgets** | Health, armor, food, XP bar and hotbar re-implemented as persistent `Stasis` widgets, each bound to its own cheap per-tick trigger |
-| **Chat overlay** | Recent chat lines as baked text rows, re-baked only when the visible line count changes |
-| **Opt-in container backgrounds** | `AbstractContainerScreenMixin` only replaces a screen's background once it is registered via `ContainerScreenBridge` — every other screen keeps vanilla rendering, by design |
-| **Third-party hook** | `RetainUIHooks` lets other mods (minimaps, status bars) register their own Stasis widget into the HUD tree |
+| **Retained HUD rows** | Health, armor, food and the XP bar are Stasis widgets bound to per-tick triggers; together they draw in one call |
+| **Vanilla look, vanilla fallback** | RetainUI only takes over a row in the plain case it reproduces exactly. Creative mode, absorption or extra hearts, poison/wither/frozen/hardcore hearts, the damage blink, regeneration, hunger, mounts and the jump bar are all left to vanilla |
+| **Nothing else touched** | Only those four layers are replaced, through NeoForge's `RenderGuiLayerEvent.Pre`; the hotbar, chat, boss bar, air, effects and every other layer render as usual, and rows stacked above (air bubbles, other mods' bars) keep their place |
+| **Opt-in container backgrounds** | `ContainerScreenBridge` lets a mod replace a container screen's background panel with its own baked one; unregistered screens are untouched |
+| **Third-party HUD widgets** | `RetainUIHooks` lets other mods (minimaps, status bars) add their own Stasis widget to the HUD tree |
 
 ## 📋 Requirements
 
@@ -21,12 +21,14 @@ Replaces vanilla's immediate-mode HUD and container-screen rendering with persis
 | **Minecraft** | 1.21.1 |
 | **Loader** | NeoForge 21.1.x |
 | **Java** | 21+ |
+| **Requires** | [Stasis API](https://github.com/bichal/StasisAPI) 0.1.0 or newer |
+| **Side** | Client only: joins any server, with or without it |
 
 <!-- publish:off -->
 
 ## Building
 
-Clone [BichalBuildLogic](https://github.com/bichal/BichalBuildLogic) next to Retainui as `bichal-build-logic`:
+Clone [BichalBuildLogic](https://github.com/bichal/BichalBuildLogic) next to RetainUI as `bichal-build-logic`:
 
 ```bash
 git clone https://github.com/bichal/BichalBuildLogic.git bichal-build-logic

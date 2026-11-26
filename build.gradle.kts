@@ -2,7 +2,7 @@ import net.bichal.gradle.BichalModExtension
 
 // Shared build logic: bichal-build-logic's bichal.neoforge-mod (dependencies,
 // resources, legal files, natives, buildAndCollect). Only what is specific to
-// Retainui belongs here.
+// RetainUI belongs here.
 plugins {
     id("bichal.neoforge-mod")
     idea

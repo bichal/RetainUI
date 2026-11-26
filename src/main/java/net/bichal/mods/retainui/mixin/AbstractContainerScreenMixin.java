@@ -9,24 +9,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Cancels vanilla's {@code renderBg} only for screen classes that have
- * registered a Stasis background via {@link ContainerScreenBridge} — every
- * other container screen (nothing registered yet; see that class's Javadoc)
- * falls through to vanilla's own {@code renderBg} unchanged. Conditional,
- * opt-in cancellation rather than a blanket one: a blanket cancel would leave
- * every container screen RetainUI has not reimplemented with no background
- * panel at all, which the spec's "graceful fallback" resilience requirement
- * rules out.
+ * Replaces a container screen's background panel ({@code renderBg}) only for
+ * screen classes registered with {@link ContainerScreenBridge}; every other
+ * screen keeps vanilla's. {@code renderBg} is abstract, so the hook sits on its
+ * one call site, at the end of {@code renderBackground}, after the dimmed
+ * world backdrop has been drawn.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    @Inject(method = "renderBg", at = @At("HEAD"), cancellable = true)
-    private void retainui$maybeReplaceBackground(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY, CallbackInfo ci) {
-        AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
-        if (ContainerScreenBridge.hasStasisBackground(self)) {
-            ContainerScreenBridge.renderStasisBackground(self);
+    @Inject(method = "renderBackground",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V"),
+            cancellable = true)
+    private void retainui$replaceBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (ContainerScreenBridge.renderStasisBackground((AbstractContainerScreen<?>) (Object) this)) {
             ci.cancel();
         }
     }

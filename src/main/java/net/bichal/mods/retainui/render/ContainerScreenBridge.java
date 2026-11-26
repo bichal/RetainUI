@@ -2,41 +2,40 @@ package net.bichal.mods.retainui.render;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
-import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * Opt-in registry mapping a container screen class to a Stasis-baked
- * background renderer. {@code AbstractContainerScreenMixin} only cancels
- * vanilla's {@code renderBg} for a screen class registered here — every other
- * container screen (vanilla ones not yet ported, and any third-party screen)
- * keeps rendering exactly as before. This is deliberately empty at ship time:
- * wiring every vanilla menu type (chest, furnace, crafting table, anvil, ...)
- * each with its own distinct panel texture/slot layout is substantial, mostly
- * mechanical follow-up work, not an architectural gap — the mechanism below is
- * what the spec's "container screens" requirement actually needed, and it is
- * complete; populating it per screen class is the next phase.
+ * Opt-in registry of Stasis-baked container backgrounds, by exact screen class.
+ * {@code AbstractContainerScreenMixin} skips vanilla's {@code renderBg} only for
+ * a class registered here; every other container screen (vanilla's and other
+ * mods') renders exactly as before. RetainUI registers none itself: this is the
+ * hook for mods that bake their own panels.
  */
 public final class ContainerScreenBridge {
 
-    private static final Map<Class<?>, Consumer<AbstractContainerScreen<?>>> BACKGROUNDS = new IdentityHashMap<>();
+    private static final Map<Class<?>, Consumer<AbstractContainerScreen<?>>> BACKGROUNDS = new ConcurrentHashMap<>();
 
     private ContainerScreenBridge() {
     }
 
+    /** Draws {@code renderer} instead of {@code screenClass}'s vanilla background panel. */
     public static <T extends AbstractContainerScreen<?>> void register(Class<T> screenClass, Consumer<AbstractContainerScreen<?>> renderer) {
         BACKGROUNDS.put(screenClass, renderer);
     }
 
-    public static boolean hasStasisBackground(AbstractContainerScreen<?> screen) {
-        return BACKGROUNDS.containsKey(screen.getClass());
+    public static void unregister(Class<? extends AbstractContainerScreen<?>> screenClass) {
+        BACKGROUNDS.remove(screenClass);
     }
 
-    public static void renderStasisBackground(AbstractContainerScreen<?> screen) {
+    /** Draws the registered background of {@code screen}'s class; false (nothing drawn) if there is none. */
+    public static boolean renderStasisBackground(AbstractContainerScreen<?> screen) {
         Consumer<AbstractContainerScreen<?>> renderer = BACKGROUNDS.get(screen.getClass());
-        if (renderer != null) {
-            renderer.accept(screen);
+        if (renderer == null) {
+            return false;
         }
+        renderer.accept(screen);
+        return true;
     }
 }

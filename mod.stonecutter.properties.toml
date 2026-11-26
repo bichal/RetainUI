@@ -1,4 +1,4 @@
-# Retainui build configuration. Merged at configuration time with
+# RetainUI build configuration. Merged at configuration time with
 # ../bichal-build-logic/common.stonecutter.properties.toml (bichal.settings):
 # any table declared here replaces the common table of the same name.
 # Licenses come from [legal] in the common TOML.
@@ -10,23 +10,28 @@ group = "net.bichal.mods"
 package = "net.bichal.mods.retainui"
 version = "0.1.0"
 authors = "Bichal"
-description = "Replaces vanilla immediate-mode HUD/Screen rendering with persistent Stasis API retained-mode widgets."
-side = "BOTH"
+description = "Redraws the health, armor, food and XP rows of the HUD as persistent Stasis API widgets that re-bake only when their value changes."
+side = "CLIENT"
 issues = "https://github.com/bichal/RetainUI/issues"
 banner = ""
 
 # Releases and descriptions (bichal-build-logic/publishing). README.md is the
 # description on GitHub, Modrinth and CurseForge. Add modrinth_id /
 # curseforge_id once the projects exist; until then releases go to GitHub only.
+# Client-only: nothing to install on a server.
+[publish]
+client_side = "required"
+server_side = "unsupported"
+
+# Stasis API, from its Maven on GitHub Pages; until a Stasis release is
+# published there, CI builds StasisAPI's main branch into mavenLocal first.
 [depends_on.stasis]
 version = "0.1.0"
 version_range = "[0.1.0,)"
 artifact = "net.bichal.mods:stasis-{mc}"
 maven = "https://bichal.github.io/StasisAPI/maven"
-
-[publish]
-client_side = "required"
-server_side = "required"
+repo = "bichal/StasisAPI"
+ci_build_from_source = true
 
 [stonecutter]
 versions = ["1.21.1"]

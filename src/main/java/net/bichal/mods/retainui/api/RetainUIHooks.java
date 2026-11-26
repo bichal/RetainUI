@@ -16,7 +16,7 @@ public final class RetainUIHooks {
     private RetainUIHooks() {
     }
 
-    /** Registers a HUD extension; {@code point} is built once and rebuilt on every HUD reload (resize, resource reload). */
+    /** Registers a HUD extension; {@code point} is called each time the HUD tree is built (first tick, every resource reload). */
     public static void registerHudExtension(ResourceLocation id, StasisExtensionPoint point) {
         StasisApi.register(id, point);
     }

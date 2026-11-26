@@ -27,8 +27,6 @@ public final class IconAtlas {
     public static final ResourceLocation FOOD_EMPTY = id("hud/food_empty");
     public static final ResourceLocation XP_BAR_BACKGROUND = id("hud/experience_bar_background");
     public static final ResourceLocation XP_BAR_PROGRESS = id("hud/experience_bar_progress");
-    public static final ResourceLocation HOTBAR = id("hud/hotbar");
-    public static final ResourceLocation HOTBAR_SELECTION = id("hud/hotbar_selection");
 
     /** The texture every one of the sprites above actually lives on -- bind this once per mesh, not per icon. */
     public static ResourceLocation atlasTexture() {
@@ -47,7 +45,7 @@ public final class IconAtlas {
     private IconAtlas() {
     }
 
-    /** One real sprite lookup, reused for all four of its UV coordinates -- see {@link IconQuadWriter}. */
+    /** One real sprite lookup, reused for all four of its UV coordinates. */
     public static TextureAtlasSprite sprite(ResourceLocation id) {
         return Minecraft.getInstance().getGuiSprites().getSprite(id);
     }

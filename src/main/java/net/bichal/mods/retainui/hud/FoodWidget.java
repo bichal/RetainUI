@@ -5,17 +5,20 @@ import net.bichal.mods.stasis.gpu.QuadMesh;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 
-/** Ten-drumstick row, right-anchored (vanilla convention). See {@link TenPointIconRow}. */
+/** Ten-drumstick row, right-anchored (vanilla convention), over empty drumsticks. See {@link TenPointIconRow}. */
 public final class FoodWidget extends TenPointIconRow {
 
+    public static final int QUADS = quadCount(true);
+
     public FoodWidget(QuadMesh mesh, int firstVertex) {
-        super(mesh, firstVertex, FoodWidget::currentFoodUnits,
+        super(mesh, firstVertex, FoodWidget::currentFood,
                 IconAtlas.FOOD_FULL, IconAtlas.FOOD_HALF, IconAtlas.FOOD_EMPTY,
-                -1f, false);
+                -1f, true, false);
     }
 
-    private static int currentFoodUnits() {
+    /** Food level, 0-20, two points per drumstick. */
+    private static int currentFood() {
         Player player = Minecraft.getInstance().player;
-        return player == null ? 0 : player.getFoodData().getFoodLevel() * 2;
+        return player == null || !HudGates.food() ? HIDDEN : player.getFoodData().getFoodLevel();
     }
 }
