@@ -18,5 +18,6 @@ public final class RetainUI {
 
     public RetainUI(IEventBus modBus) {
         modBus.addListener(ClientEvents::onRegisterReloadListeners);
+        modBus.addListener(ClientEvents::onRegisterGuiLayers);
     }
 }

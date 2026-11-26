@@ -92,7 +92,7 @@ public final class RetainUIRenderer {
         renderer.tick();
     }
 
-    /** Draws the HUD tree; called after every vanilla layer has rendered. */
+    /** Draws the HUD tree; called from RetainUI's GUI layer, right above the food row. */
     public void renderHud() {
         var window = Minecraft.getInstance().getWindow();
         renderer.renderFrame(window.getGuiScaledWidth(), window.getGuiScaledHeight());

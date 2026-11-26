@@ -13,7 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
@@ -25,12 +25,17 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * boss bar, air, effects...) renders untouched. A cancelled row still claims its
  * height ({@code Gui.leftHeight}/{@code rightHeight}), as the vanilla row would,
  * so the rows stacked above it (air bubbles, other mods' bars) stay in place.
- * RetainUI's own rows are drawn once, after every layer, on {@code RenderGuiEvent.Post}.
+ * RetainUI's own rows are drawn once, by its own layer registered right above
+ * the food row, so everything vanilla stacks later (air bubbles, the XP level
+ * number, effects, chat...) still renders on top of them, as it would over the
+ * vanilla rows.
  */
 @EventBusSubscriber(modid = RetainUI.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
 
     private static final int ROW_HEIGHT = 10;
+    private static final ResourceLocation HUD_LAYER =
+            ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "hud_rows");
 
     private ClientEvents() {
     }
@@ -55,11 +60,15 @@ public final class ClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onDrawReplacementLayers(RenderGuiEvent.Post event) {
-        if (HudGates.any() && !Minecraft.getInstance().options.hideGui) {
-            RetainUIRenderer.get().renderHud();
-        }
+    /** Registered on the mod bus (see {@link RetainUI}'s constructor). */
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, HUD_LAYER, (graphics, partialTick) -> {
+            // mod layers don't inherit vanilla's F1 condition
+            if (HudGates.any() && !Minecraft.getInstance().options.hideGui) {
+                graphics.flush(); // anything vanilla batched so far goes below the rows
+                RetainUIRenderer.get().renderHud();
+            }
+        });
     }
 
     @SubscribeEvent
