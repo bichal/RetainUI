@@ -15,12 +15,15 @@ import java.util.List;
  */
 public final class OverlayCache {
 
+    private static final int SETTLE_FRAMES = 3;
+
     private final Limit limit;
     private final Refresher refresher = new Refresher();
     private final CaptureTarget target = new CaptureTarget();
     private List<Object> configSnapshot = List.of();
     private int lastMouseX = Integer.MIN_VALUE;
     private int lastMouseY = Integer.MIN_VALUE;
+    private int settleFrames;
 
     public OverlayCache(Limit limit) {
         this.limit = limit;
@@ -42,6 +45,11 @@ public final class OverlayCache {
         if (mouseX != lastMouseX || mouseY != lastMouseY) {
             lastMouseX = mouseX;
             lastMouseY = mouseY;
+            settleFrames = SETTLE_FRAMES;
+        }
+        if (settleFrames > 0) {
+            // overlays may update what is hovered a frame late: keep redrawing until it settles
+            settleFrames--;
             refresher.force();
         }
         long now = Util.getNanos();

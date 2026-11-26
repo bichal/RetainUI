@@ -3,6 +3,7 @@ package net.bichal.mods.retainui.event;
 import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.cache.ChangeTracker;
 import net.bichal.mods.retainui.cache.HudCache;
+import net.bichal.mods.retainui.cache.SlotGridCache;
 import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
 import net.minecraft.client.Minecraft;
@@ -82,6 +83,11 @@ public final class ClientEvents {
         ChangeTracker.onInput();
     }
 
+    @SubscribeEvent
+    public static void onScreenClosing(ScreenEvent.Closing event) {
+        SlotGridCache.release();
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onGuiStart(RenderGuiEvent.Pre event) {
         HudCache.get().beginFrame();
@@ -148,6 +154,7 @@ public final class ClientEvents {
         event.registerReloadListener((ResourceManagerReloadListener) (ResourceManager manager) -> {
             RetainUIRenderer.get().onResourcesReloaded();
             ChangeTracker.invalidateAll();
+            SlotGridCache.onReload();
         });
     }
 }

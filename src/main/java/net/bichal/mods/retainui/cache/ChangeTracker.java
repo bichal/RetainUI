@@ -37,7 +37,7 @@ public final class ChangeTracker {
         return camera;
     }
 
-    static long frames() {
+    public static long frames() {
         return frames;
     }
 

@@ -147,12 +147,16 @@ public final class CaptureTarget {
     }
 
     void composite(GuiGraphics graphics) {
+        composite(graphics, graphics.pose().last().pose());
+    }
+
+    /** Composites with {@code pose} in place of the current one (e.g. to undo a translation). */
+    void composite(GuiGraphics graphics, Matrix4f pose) {
         if (!hasImage || target == null) {
             return;
         }
         float w = graphics.guiWidth();
         float h = graphics.guiHeight();
-        Matrix4f pose = graphics.pose().last().pose();
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         RenderSystem.disableDepthTest();

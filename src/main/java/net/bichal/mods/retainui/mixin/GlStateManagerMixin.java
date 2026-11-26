@@ -21,6 +21,8 @@ import static org.lwjgl.opengl.GL30.GL_FRAMEBUFFER;
  *   <li>alpha is blended "over" ({@code ONE, ONE_MINUS_SRC_ALPHA}) instead of
  *       being overwritten, so a translucent element drawn on top of an opaque one
  *       keeps the pixel opaque; color blending is left exactly as asked;</li>
+ *   <li>a draw that masks out alpha writes (meant to leave the screen's alpha alone) writes
+ *       alpha anyway, since in the image alpha is what makes the pixels show up at all;</li>
  *   <li>binding the main framebuffer binds the image instead: an element that drew
  *       into a framebuffer of its own (a minimap) and switches back stays captured;</li>
  *   <li>viewports and scissor boxes, which GUI code gives in window pixels, are
@@ -45,6 +47,14 @@ public abstract class GlStateManagerMixin {
     private static void retainui$blendAlphaOverSeparate(int srcFactor, int dstFactor, int srcFactorAlpha, int dstFactorAlpha, CallbackInfo ci) {
         if (CaptureTarget.isCapturing() && srcFactorAlpha == GL_ONE && dstFactorAlpha == GL_ZERO) {
             GlStateManager._blendFuncSeparate(srcFactor, dstFactor, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "_colorMask", at = @At("HEAD"), cancellable = true)
+    private static void retainui$keepAlphaWrites(boolean red, boolean green, boolean blue, boolean alpha, CallbackInfo ci) {
+        if (CaptureTarget.isCapturing() && !alpha && (red || green || blue)) {
+            GlStateManager._colorMask(red, green, blue, true);
             ci.cancel();
         }
     }

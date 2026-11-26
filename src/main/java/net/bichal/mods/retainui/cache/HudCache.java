@@ -35,6 +35,11 @@ import java.util.Map;
  * {@link ScreenScope}), and each image can be smaller than the window (see
  * {@link Resolution}).
  *
+ * <p>Refreshes are spread over frames: once enough groups refreshed in a frame,
+ * another group that is merely due (not invalidated by a state change) waits
+ * for the next frame, so the minimap, the vanilla HUD and the rest don't all
+ * redraw in the same frame and make it a slow one.
+ *
  * <p>A skipped layer still claims the row height it claimed when last drawn
  * ({@code Gui.leftHeight}/{@code rightHeight}), so a layer stacked above it
  * lands where it would without the cache.
@@ -42,6 +47,7 @@ import java.util.Map;
 public final class HudCache {
 
     private static final HudCache INSTANCE = new HudCache();
+    private static final int MAX_DEFERRED_FRAMES = 3;
     private static final ResourceLocation OWN_ROWS = ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "hud_rows");
 
     private static final class Group {
@@ -50,6 +56,7 @@ public final class HudCache {
         final Resolution resolution;
         boolean seen;
         boolean refreshing;
+        int deferred;
 
         Group(Limit limit) {
             this(limit.mode().get(), limit.maxFps().get(), limit.resolution().get());
@@ -79,6 +86,7 @@ public final class HudCache {
     private final List<Group> drawOrder = new ArrayList<>();
     private final Map<ResourceLocation, int[]> heightDeltas = new HashMap<>();
     private int slowdown = 1;
+    private int refreshesThisFrame;
     private int leftBefore;
     private int rightBefore;
 
@@ -100,6 +108,7 @@ public final class HudCache {
         reloadConfigIfChanged();
         slowdown = ScreenScope.slowdown();
         drawOrder.clear();
+        refreshesThisFrame = 0;
         for (Group group : groups) {
             group.seen = false;
         }
@@ -129,8 +138,14 @@ public final class HudCache {
             group.seen = true;
             drawOrder.add(group);
             long now = Util.getNanos();
-            group.refreshing = group.refresher.due(now, slowdown) || !group.target.isValid(group.resolution);
+            boolean valid = group.target.isValid(group.resolution);
+            group.refreshing = group.refresher.due(now, slowdown) || !valid;
+            if (group.refreshing && valid && !group.refresher.urgent() && overBudget(group)) {
+                group.refreshing = false; // another group took this frame: next frame
+            }
             if (group.refreshing) {
+                group.deferred = 0;
+                refreshesThisFrame++;
                 group.target.clear(graphics, group.resolution);
                 group.refresher.refreshed(now);
             }
@@ -148,6 +163,20 @@ public final class HudCache {
         leftBefore = gui.leftHeight;
         rightBefore = gui.rightHeight;
         return false;
+    }
+
+    /**
+     * True if {@code group} should wait for a later frame because enough groups
+     * refreshed this one. A group waits at most {@link #MAX_DEFERRED_FRAMES}
+     * frames, so a busy frame never starves it.
+     */
+    private boolean overBudget(Group group) {
+        int budget = RetainUIConfig.REFRESHES_PER_FRAME.get();
+        if (budget <= 0 || refreshesThisFrame < budget || group.deferred >= MAX_DEFERRED_FRAMES) {
+            return false;
+        }
+        group.deferred++;
+        return true;
     }
 
     /** After a layer drew: if it drew into an image, records the row height it claimed. */

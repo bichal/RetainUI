@@ -38,5 +38,13 @@
   "retainui.configuration.animationFps": "Límite de animación",
   "retainui.configuration.animationFps.tooltip": "Modo CHANGES: máximo de redibujados por segundo mientras corre una animación del HUD (títulos, líneas de chat que se desvanecen, corazones parpadeando, cooldowns, barras de jefe...).",
   "retainui.configuration.idleRefresh": "Refresco en reposo (s)",
-  "retainui.configuration.idleRefresh.tooltip": "Modo CHANGES: redibuja al menos cada tantos segundos, por cambios que la comprobación no ve; 0 nunca."
+  "retainui.configuration.idleRefresh.tooltip": "Modo CHANGES: redibuja al menos cada tantos segundos, por cambios que la comprobación no ve; 0 nunca.",
+  "retainui.configuration.refreshesPerFrame": "Redibujados por frame",
+  "retainui.configuration.refreshesPerFrame.tooltip": "Máximo de grupos del HUD redibujados en un frame; el resto espera a los siguientes (como mucho 3), para no caer todos en el mismo frame. 0: sin límite.",
+  "retainui.configuration.containerCache": "Caché de slots",
+  "retainui.configuration.containerCache.button": "Editar",
+  "retainui.configuration.containerCache.tooltip": "Los objetos de los slots de las pantallas de contenedor, redibujados solo cuando cambia un slot o con entrada del usuario. Los objetos animados (brillo, cooldown, brújula, texturas animadas) y el resaltado bajo el ratón siguen en vivo.",
+  "retainui.configuration.emiCache": "Caché de EMI",
+  "retainui.configuration.emiCache.button": "Editar",
+  "retainui.configuration.emiCache.tooltip": "Las barras laterales de EMI (índice, favoritos, fabricables). Mover el ratón también cuenta como cambio."
 }

@@ -21,6 +21,7 @@ public final class RetainUIConfig {
     public static final ModConfigSpec.IntValue CHAT_SLOWDOWN;
     public static final ModConfigSpec.IntValue CONTAINER_SLOWDOWN;
     public static final ModConfigSpec.IntValue MENU_SLOWDOWN;
+    public static final ModConfigSpec.IntValue REFRESHES_PER_FRAME;
     public static final ModConfigSpec.IntValue ANIMATION_FPS;
     public static final ModConfigSpec.IntValue IDLE_REFRESH_SECONDS;
     public static final Limit VANILLA;
@@ -28,6 +29,8 @@ public final class RetainUIConfig {
     public static final Limit MODS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LAYER_RULES;
     public static final Limit JEI;
+    public static final Limit EMI;
+    public static final Limit CONTAINER;
 
     /** One cached image's refresh policy, and its size ({@code null}: always full size). */
     public record Limit(ModConfigSpec.EnumValue<RefreshMode> mode, ModConfigSpec.IntValue maxFps,
@@ -56,6 +59,10 @@ public final class RetainUIConfig {
         CONTAINER_SLOWDOWN = builder.defineInRange("inventories", 4, 0, 100);
         MENU_SLOWDOWN = builder.defineInRange("menus", 0, 0, 100);
         builder.pop();
+        REFRESHES_PER_FRAME = builder
+                .comment("Most groups redrawn in one frame; the rest wait for the next frames (at most 3), so",
+                        "their redraws don't pile up in the same frame. State changes never wait. 0: no limit.")
+                .defineInRange("refreshesPerFrame", 1, 0, 64);
         ANIMATION_FPS = builder
                 .comment("CHANGES mode: most redraws per second while a HUD animation runs (a title, a fading",
                         "chat line or item name, blinking hearts, a cooldown, a boss bar...).")
@@ -82,6 +89,18 @@ public final class RetainUIConfig {
                         "Mouse movement over the screen also counts as a change (hover highlight).")
                 .push("jeiCache");
         JEI = limitValues(builder, RefreshMode.STATIC, 60, null);
+        builder.pop();
+        builder.comment("EMI's sidebars (index, favorites, craftables...), cached the same way. Mouse movement",
+                        "over the screen also counts as a change.")
+                .push("emiCache");
+        EMI = limitValues(builder, RefreshMode.STATIC, 60, null);
+        builder.pop();
+        builder.comment("The items in a container screen's slots (inventories, chests, machines, storage terminals),",
+                        "drawn one by one every frame without the cache. CHANGES redraws them when a slot's",
+                        "contents change, on input, and once per idle interval. Animated items (glint, cooldown,",
+                        "compass, animated textures) and the hovered slot's highlight stay live.")
+                .push("containerCache");
+        CONTAINER = limitValues(builder, RefreshMode.CHANGES, 60, null);
         builder.pop();
         SPEC = builder.build();
     }

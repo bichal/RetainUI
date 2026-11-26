@@ -38,5 +38,13 @@
   "retainui.configuration.animationFps": "Animation limit",
   "retainui.configuration.animationFps.tooltip": "CHANGES mode: most redraws per second while a HUD animation runs (titles, fading chat lines, blinking hearts, cooldowns, boss bars...).",
   "retainui.configuration.idleRefresh": "Idle refresh (s)",
-  "retainui.configuration.idleRefresh.tooltip": "CHANGES mode: redraw at least this often, for changes the check can't see; 0 never."
+  "retainui.configuration.idleRefresh.tooltip": "CHANGES mode: redraw at least this often, for changes the check can't see; 0 never.",
+  "retainui.configuration.refreshesPerFrame": "Redraws per frame",
+  "retainui.configuration.refreshesPerFrame.tooltip": "Most HUD groups redrawn in one frame; the rest wait for the next frames (at most 3), so they don't all land on the same frame. 0: no limit.",
+  "retainui.configuration.containerCache": "Container slots cache",
+  "retainui.configuration.containerCache.button": "Edit",
+  "retainui.configuration.containerCache.tooltip": "The items in container screens' slots, redrawn only when a slot changes or on input. Animated items (glint, cooldown, compass, animated textures) and the hovered highlight stay live.",
+  "retainui.configuration.emiCache": "EMI cache",
+  "retainui.configuration.emiCache.button": "Edit",
+  "retainui.configuration.emiCache.tooltip": "EMI's sidebars (index, favorites, craftables). Mouse movement also counts as a change."
 }

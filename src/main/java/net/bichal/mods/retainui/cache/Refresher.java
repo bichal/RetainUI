@@ -43,6 +43,11 @@ final class Refresher {
         forced = true;
     }
 
+    /** True if the image is stale for a reason that must not wait a frame: a state change or a forced refresh. */
+    boolean urgent() {
+        return forced || ChangeTracker.state() != seenState;
+    }
+
     boolean due(long now, int slowdown) {
         boolean frozen = slowdown <= 0;
         boolean animation = false;
