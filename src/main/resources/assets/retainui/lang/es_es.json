@@ -53,5 +53,8 @@
   "retainui.configuration.exclude": "Objetos excluidos",
   "retainui.configuration.exclude.tooltip": "Objetos que siempre se dibujan como siempre: \"modid:objeto\", o \"modid:*\" para un mod entero.",
   "retainui.configuration.pausedWorld": "Congelar el mundo en pausa",
-  "retainui.configuration.pausedWorld.tooltip": "Mientras el juego está en pausa tras un menú, el mundo se renderiza una vez y se reutiliza ese frame; solo se vuelve a renderizar con entrada del usuario o con el refresco en reposo."
+  "retainui.configuration.pausedWorld.tooltip": "Mientras el juego está en pausa tras un menú, el mundo se renderiza una vez y se reutiliza ese frame; solo se vuelve a renderizar con entrada del usuario o con el refresco en reposo.",
+  "retainui.configuration.entityPreviewCache": "Caché del muñeco",
+  "retainui.configuration.entityPreviewCache.button": "Editar",
+  "retainui.configuration.entityPreviewCache.tooltip": "El muñeco 3D del jugador en los inventarios, separado de los slots: se redibuja cuando sigue al ratón y, en modo TICK, una vez por tick."
 }

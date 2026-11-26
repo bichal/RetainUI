@@ -31,6 +31,7 @@ public final class RetainUIConfig {
     public static final Limit JEI;
     public static final Limit EMI;
     public static final Limit CONTAINER;
+    public static final Limit ENTITY_PREVIEW;
     public static final ModConfigSpec.BooleanValue ITEM_ATLAS;
     public static final ModConfigSpec.BooleanValue PAUSED_WORLD;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_ATLAS_EXCLUDE;
@@ -104,6 +105,12 @@ public final class RetainUIConfig {
                         "compass, animated textures) and the hovered slot's highlight stay live.")
                 .push("containerCache");
         CONTAINER = limitValues(builder, RefreshMode.CHANGES, 60, null);
+        builder.pop();
+        builder.comment("The 3D player (or entity) preview of inventory screens, kept apart from the slots. It is",
+                        "redrawn when it turns to follow the mouse, plus whatever the mode adds: TICK (default)",
+                        "keeps its idle animation and armor up to date at the game's tick rate.")
+                .push("entityPreviewCache");
+        ENTITY_PREVIEW = limitValues(builder, RefreshMode.TICK, 60, null);
         builder.pop();
         PAUSED_WORLD = builder
                 .comment("While the game is paused behind a menu, render the world once and reuse that frame,",

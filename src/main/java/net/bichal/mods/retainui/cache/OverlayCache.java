@@ -70,4 +70,9 @@ public final class OverlayCache {
             target.composite(graphics);
         }
     }
+
+    /** Frees the image. */
+    public void release() {
+        target.release();
+    }
 }

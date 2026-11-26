@@ -3,6 +3,7 @@ package net.bichal.mods.retainui.event;
 import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.atlas.ItemIconAtlas;
 import net.bichal.mods.retainui.cache.ChangeTracker;
+import net.bichal.mods.retainui.cache.EntityPreviewCache;
 import net.bichal.mods.retainui.cache.HudCache;
 import net.bichal.mods.retainui.cache.PausedWorld;
 import net.bichal.mods.retainui.cache.SlotGridCache;
@@ -88,6 +89,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onScreenClosing(ScreenEvent.Closing event) {
         SlotGridCache.release();
+        EntityPreviewCache.release();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

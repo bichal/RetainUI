@@ -14,6 +14,7 @@
     "GuiAccessor",
     "GuiGraphicsInvoker",
     "GuiGraphicsMixin",
+    "InventoryScreenMixin",
     "JeiGuiEventHandlerMixin"
   ],
   "injectors": {

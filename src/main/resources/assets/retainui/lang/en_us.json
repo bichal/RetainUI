@@ -53,5 +53,8 @@
   "retainui.configuration.exclude": "Excluded items",
   "retainui.configuration.exclude.tooltip": "Items always drawn as usual: \"modid:item\", or \"modid:*\" for a whole mod.",
   "retainui.configuration.pausedWorld": "Freeze paused world",
-  "retainui.configuration.pausedWorld.tooltip": "While the game is paused behind a menu, the world is rendered once and that frame is reused, rendered again only on input or the idle refresh."
+  "retainui.configuration.pausedWorld.tooltip": "While the game is paused behind a menu, the world is rendered once and that frame is reused, rendered again only on input or the idle refresh.",
+  "retainui.configuration.entityPreviewCache": "Player preview cache",
+  "retainui.configuration.entityPreviewCache.button": "Edit",
+  "retainui.configuration.entityPreviewCache.tooltip": "The 3D player preview of inventory screens, kept apart from the slots: redrawn when it follows the mouse and, in TICK mode, once per game tick."
 }
