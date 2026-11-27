@@ -90,7 +90,7 @@ final class Refresher {
         int fps = animation ? Math.min(maxFps, RetainUIConfig.ANIMATION_FPS.get()) : maxFps;
         int factor = Math.max(1, slowdown);
         if (framePaced()) {
-            int displayHz = Math.max(1, Minecraft.getInstance().getWindow().getRefreshRate());
+            int displayHz = ChangeTracker.displayHz();
             long frames = Math.max(1, Math.round((double) displayHz / fps)) * factor;
             return ChangeTracker.frames() - lastFrame >= frames;
         }

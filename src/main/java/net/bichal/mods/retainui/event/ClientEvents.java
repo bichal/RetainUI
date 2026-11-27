@@ -2,6 +2,7 @@ package net.bichal.mods.retainui.event;
 
 import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.atlas.ItemIconAtlas;
+import net.bichal.mods.retainui.cache.CaptureTarget;
 import net.bichal.mods.retainui.cache.ChangeTracker;
 import net.bichal.mods.retainui.cache.DebugOverlay;
 import net.bichal.mods.retainui.cache.FrameProbe;
@@ -195,7 +196,11 @@ public final class ClientEvents {
             // mod layers don't inherit vanilla's F1 condition
             if (HudGates.any() && !Minecraft.getInstance().options.hideGui) {
                 graphics.flush(); // anything vanilla batched so far goes below the rows
-                RetainUIRenderer.get().renderHud();
+                // drawn from a persistent mesh, past the batches: the rows stay in the hotbar's
+                // columns (hearts stack upward), which is where a cached image has them
+                float center = graphics.guiWidth() / 2f;
+                CaptureTarget.drawWithin(center - 92, 0, center + 92, graphics.guiHeight(),
+                        RetainUIRenderer.get()::renderHud);
             }
         });
     }

@@ -4,8 +4,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Objects;
-
 /**
  * Counters that move when something a cached image may depend on changes; a
  * {@link Refresher} compares them with the values it last refreshed at.
@@ -17,6 +15,8 @@ public final class ChangeTracker {
     private static long camera;
     private static long frames;
     private static long content;
+    private static int displayHz = 60;
+    private static long displayHzRead = Long.MIN_VALUE / 2;
 
     private static int lastStateHash;
     private static double camX, camY, camZ;
@@ -45,15 +45,32 @@ public final class ChangeTracker {
         return content;
     }
 
+    /**
+     * The display's refresh rate, read once a second: GLFW asks the window system for it
+     * (a round trip to the X server on Linux), far too slow to ask on every refresh check.
+     */
+    static int displayHz() {
+        return displayHz;
+    }
+
     /** Once per frame, before anything is drawn. */
     public static void onFrame() {
         frames++;
         Minecraft mc = Minecraft.getInstance();
-        int hash = Objects.hash(
-                mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.getWindow().getGuiScale(),
-                mc.options.hideGui, mc.getDebugOverlay().showDebugScreen(),
-                System.identityHashCode(mc.screen), System.identityHashCode(mc.level),
-                mc.player == null ? -1 : mc.player.getInventory().selected);
+        long now = System.nanoTime();
+        if (now - displayHzRead >= 1_000_000_000L) {
+            displayHzRead = now;
+            displayHz = Math.max(1, mc.getWindow().getRefreshRate());
+        }
+        // a plain hash over the values (Objects.hash would box each of them every frame)
+        int hash = mc.getWindow().getWidth();
+        hash = 31 * hash + mc.getWindow().getHeight();
+        hash = 31 * hash + Double.hashCode(mc.getWindow().getGuiScale());
+        hash = 31 * hash + (mc.options.hideGui ? 1 : 0);
+        hash = 31 * hash + (mc.getDebugOverlay().showDebugScreen() ? 1 : 0);
+        hash = 31 * hash + System.identityHashCode(mc.screen);
+        hash = 31 * hash + System.identityHashCode(mc.level);
+        hash = 31 * hash + (mc.player == null ? -1 : mc.player.getInventory().selected);
         if (hash != lastStateHash) {
             lastStateHash = hash;
             state++;

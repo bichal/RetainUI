@@ -16,6 +16,9 @@ import net.minecraft.client.renderer.GameRenderer;
 import org.jetbrains.annotations.Nullable;
 import net.bichal.mods.retainui.compat.ModCompat;
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
@@ -56,6 +59,18 @@ public final class CaptureTarget {
 
     /** What the image holds, for {@link DebugOverlay}. */
     private final String name;
+
+    /**
+     * Where the image has content, in GUI pixels (x1, y1, x2, y2), widened by every batch
+     * drawn into it: only that part is composited, not a quad over the whole screen.
+     */
+    private final float[] content = new float[4];
+    /** Something drew into the image where its vertices can't be seen: composite all of it. */
+    private boolean contentUnknown;
+    /** True while a batch whose vertices were measured is drawn (its own VAO bind is expected). */
+    private static boolean measuredDraw;
+    private static final Vector4f corner = new Vector4f();
+    private static final Matrix4f transform = new Matrix4f();
 
     CaptureTarget(String name) {
         this.name = name;
@@ -223,7 +238,125 @@ public final class CaptureTarget {
             internal = false;
         }
         hasImage = true;
+        content[0] = content[1] = Float.MAX_VALUE;
+        content[2] = content[3] = -Float.MAX_VALUE;
+        contentUnknown = false;
         DebugOverlay.redrawn(name);
+    }
+
+    // ---- where the image has content ----
+
+    /** True while drawing lands in the bound image (not in a framebuffer of some mod's own). */
+    private static boolean drawingIntoImage() {
+        return bound != null && !internal && bound.target != null && drawFramebuffer == bound.target.frameBufferId;
+    }
+
+    /**
+     * A batch is about to be drawn: widens the bound image's content by where it lands. The
+     * box of its vertices is taken through the projection, view and viewport it is drawn
+     * with; the box of the transformed corners holds every transformed vertex, so the result
+     * is never smaller than what is drawn.
+     */
+    public static void onBatch(MeshData mesh) {
+        if (!drawingIntoImage()) {
+            return;
+        }
+        measuredDraw = true;
+        CaptureTarget image = bound;
+        if (image.contentUnknown) {
+            return;
+        }
+        MeshData.DrawState state = mesh.drawState();
+        com.mojang.blaze3d.vertex.VertexFormat format = state.format();
+        if (state.vertexCount() == 0) {
+            return;
+        }
+        if (!format.contains(VertexFormatElement.POSITION)) {
+            image.contentUnknown = true;
+            return;
+        }
+        java.nio.ByteBuffer data = mesh.vertexBuffer().duplicate().order(java.nio.ByteOrder.nativeOrder());
+        int base = data.position();
+        int stride = format.getVertexSize();
+        int offset = format.getOffset(VertexFormatElement.POSITION);
+        float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, minZ = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
+        for (int v = 0, at = base + offset; v < state.vertexCount(); v++, at += stride) {
+            float x = data.getFloat(at);
+            float y = data.getFloat(at + 4);
+            float z = data.getFloat(at + 8);
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y);
+            maxY = Math.max(maxY, y);
+            minZ = Math.min(minZ, z);
+            maxZ = Math.max(maxZ, z);
+        }
+        RenderSystem.getProjectionMatrix().mul(RenderSystem.getModelViewMatrix(), transform);
+        int imageWidth = image.target.width;
+        int imageHeight = image.target.height;
+        Window window = Minecraft.getInstance().getWindow();
+        float toGuiX = (float) window.getGuiScaledWidth() / imageWidth;
+        float toGuiY = (float) window.getGuiScaledHeight() / imageHeight;
+        int vx = GlStateManager.Viewport.x();
+        int vy = GlStateManager.Viewport.y();
+        int vw = GlStateManager.Viewport.width();
+        int vh = GlStateManager.Viewport.height();
+        float[] box = image.content;
+        for (int i = 0; i < 8; i++) {
+            transform.transform(corner.set((i & 1) == 0 ? minX : maxX, (i & 2) == 0 ? minY : maxY,
+                    (i & 4) == 0 ? minZ : maxZ, 1f));
+            if (corner.w <= 0f || !Float.isFinite(corner.x) || !Float.isFinite(corner.y)) {
+                image.contentUnknown = true; // behind a perspective camera: can't be bounded this way
+                return;
+            }
+            // clip space -> the image's pixels (the viewport's y runs up) -> GUI pixels
+            float px = vx + (corner.x / corner.w + 1f) * 0.5f * vw;
+            float py = imageHeight - (vy + (corner.y / corner.w + 1f) * 0.5f * vh);
+            float gx = px * toGuiX;
+            float gy = py * toGuiY;
+            box[0] = Math.min(box[0], gx);
+            box[1] = Math.min(box[1], gy);
+            box[2] = Math.max(box[2], gx);
+            box[3] = Math.max(box[3], gy);
+        }
+    }
+
+    /** After a batch measured by {@link #onBatch}. */
+    public static void afterBatch() {
+        measuredDraw = false;
+    }
+
+    /**
+     * Something is about to draw that {@link #onBatch} does not see (a vertex buffer kept
+     * from earlier, a vertex array bound for drawing straight through OpenGL): the image
+     * bound is composited whole from now on, until it is cleared.
+     */
+    public static void unmeasuredDraw() {
+        if (!measuredDraw && drawingIntoImage()) {
+            bound.contentUnknown = true;
+        }
+    }
+
+    /**
+     * Runs drawing that bypasses the batches but is known to stay inside {@code x1, y1, x2,
+     * y2} (GUI pixels), such as RetainUI's own rows drawn from a persistent mesh.
+     */
+    public static void drawWithin(float x1, float y1, float x2, float y2, Runnable drawing) {
+        if (drawingIntoImage()) {
+            float[] box = bound.content;
+            box[0] = Math.min(box[0], x1);
+            box[1] = Math.min(box[1], y1);
+            box[2] = Math.max(box[2], x2);
+            box[3] = Math.max(box[3], y2);
+        }
+        boolean was = measuredDraw;
+        measuredDraw = true;
+        try {
+            drawing.run();
+        } finally {
+            measuredDraw = was;
+        }
     }
 
     /** Redirects drawing into this image (after {@link #clear}). */
@@ -260,6 +393,24 @@ public final class CaptureTarget {
         }
         float w = graphics.guiWidth();
         float h = graphics.guiHeight();
+        // the part with content, a GUI pixel wider on each side (filtering, rounding), or all of it
+        float x1 = 0, y1 = 0, x2 = w, y2 = h;
+        if (!contentUnknown) {
+            if (content[0] > content[2] || content[1] > content[3]) {
+                return; // nothing was drawn into it
+            }
+            x1 = Math.max(0, (float) Math.floor(content[0]) - 1);
+            y1 = Math.max(0, (float) Math.floor(content[1]) - 1);
+            x2 = Math.min(w, (float) Math.ceil(content[2]) + 1);
+            y2 = Math.min(h, (float) Math.ceil(content[3]) + 1);
+            if (x1 >= x2 || y1 >= y2) {
+                return; // all of it off screen
+            }
+        }
+        float u1 = x1 / w, u2 = x2 / w;
+        // the image's rows run bottom-up, so the screen's top samples v = 1
+        float v1 = 1f - y1 / h, v2 = 1f - y2 / h;
+        float qx1 = x1, qy1 = y1, qx2 = x2, qy2 = y2;
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         RenderSystem.disableDepthTest();
@@ -267,11 +418,10 @@ public final class CaptureTarget {
         RenderSystem.setShaderTexture(0, target.getColorTextureId());
         Runnable quad = () -> {
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            // the image's rows run bottom-up, so the screen's top samples v = 1
-            buffer.addVertex(pose, 0, 0, 0).setUv(0, 1);
-            buffer.addVertex(pose, 0, h, 0).setUv(0, 0);
-            buffer.addVertex(pose, w, h, 0).setUv(1, 0);
-            buffer.addVertex(pose, w, 0, 0).setUv(1, 1);
+            buffer.addVertex(pose, qx1, qy1, 0).setUv(u1, v1);
+            buffer.addVertex(pose, qx1, qy2, 0).setUv(u1, v2);
+            buffer.addVertex(pose, qx2, qy2, 0).setUv(u2, v2);
+            buffer.addVertex(pose, qx2, qy1, 0).setUv(u2, v1);
             BufferUploader.drawWithShader(buffer.buildOrThrow());
         };
         quad.run();

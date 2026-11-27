@@ -33,7 +33,8 @@ import static org.lwjgl.opengl.GL30.GL_FRAMEBUFFER;
  *   <li>viewports and scissor boxes, which GUI code gives in window pixels, are
  *       scaled to a smaller-than-window image while it is the one drawn to.</li>
  * </ul>
- * It also tells {@link FrameProbe} which texture each upload goes into.
+ * It also tells {@link FrameProbe} which texture each upload goes into, and the image
+ * bound when a vertex array is bound outside a measured batch (see {@link CaptureTarget#onBatch}).
  */
 @Mixin(GlStateManager.class)
 public abstract class GlStateManagerMixin {
@@ -163,5 +164,13 @@ public abstract class GlStateManagerMixin {
                                                com.mojang.blaze3d.platform.NativeImage.Format format, IntBuffer pixels,
                                                java.util.function.Consumer<IntBuffer> output, CallbackInfo ci) {
         FrameProbe.textureUploaded(level, xOffset, yOffset, width, height);
+    }
+
+    /** A vertex array bound for drawing outside the batches: the bound image can't tell where it lands. */
+    @Inject(method = "_glBindVertexArray", at = @At("HEAD"))
+    private static void retainui$vertexArrayBound(int array, CallbackInfo ci) {
+        if (array != 0) {
+            CaptureTarget.unmeasuredDraw();
+        }
     }
 }
