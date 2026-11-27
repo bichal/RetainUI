@@ -151,8 +151,9 @@ public final class RetainUIConfig {
                 .define("pausedWorld", true);
         DEBUG_OVERLAY = builder
                 .comment("Show what the caches redraw: each cached image flashes in its own shape when it is",
-                        "redrawn (white; yellow or red when it is redrawn often), and a list in the top-left",
-                        "corner gives each one's redraws per second.")
+                        "redrawn (white; yellow or red when it is redrawn often), and a list in the",
+                        "bottom-right corner gives each one's redraws per second (scrolled with the arrow keys",
+                        "or, with the chat or a menu open, the mouse wheel, Shift for sideways).")
                 .define("debugOverlay", false);
         builder.comment("Item icons in the GUI (inventories, JEI, EMI, the hotbar) drawn from an atlas: each item is",
                         "drawn once at the GUI's pixel size, then reused as a single quad. Glinting, animated and",

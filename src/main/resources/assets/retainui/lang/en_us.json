@@ -76,7 +76,7 @@
   "retainui.configuration.checkChanges": "Check for changes",
   "retainui.configuration.checkChanges.tooltip": "Before redrawing a HUD group or a screen's panel, widgets, labels, entity preview or JEI/EMI overlay, run its drawing without drawing it and compare it with the image held: the image is redrawn only if something in it changed.",
   "retainui.configuration.debugOverlay": "Debug overlay",
-  "retainui.configuration.debugOverlay.tooltip": "Show what the caches redraw: each cached image flashes in its own shape when it is redrawn (white; yellow or red when it is redrawn often), and a list in the top-left corner gives each one's redraws per second, grouped under HUD, Screen and Paused.",
+  "retainui.configuration.debugOverlay.tooltip": "Show what the caches redraw: each cached image flashes in its own shape when it is redrawn (white; yellow or red when it is redrawn often), and a list in the bottom-right corner (scrolled with the arrow keys or, with the chat or a menu open, the mouse wheel, Shift for sideways) gives each one's redraws per second, grouped under HUD, Screen and Paused.",
   "retainui.tuning.pick": "Pick a HUD element",
   "retainui.tuning.pick.hint": "Click a HUD element to set its refresh limits · Esc to go back",
   "retainui.tuning.pick.button": "Pick HUD element",

@@ -33,6 +33,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Client hooks: tick, resource reload, the HUD layer swap, and the change
@@ -65,6 +66,20 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onLegendScroll(ScreenEvent.MouseScrolled.Pre event) {
+        if (DebugOverlay.scroll(event.getMouseX(), event.getMouseY(), event.getScrollDeltaX(), event.getScrollDeltaY())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLegendArrow(ScreenEvent.KeyPressed.Pre event) {
+        if (DebugOverlay.arrow(event.getKeyCode(), true)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         ConfigScreens.onInit(event);
     }
@@ -85,6 +100,9 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
         ChangeTracker.onInput();
+        if (event.getAction() != GLFW.GLFW_RELEASE && Minecraft.getInstance().screen == null) {
+            DebugOverlay.arrow(event.getKey(), false);
+        }
     }
 
     @SubscribeEvent

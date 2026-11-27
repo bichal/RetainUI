@@ -7,7 +7,9 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import org.joml.Matrix4fStack;
+import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL33;
 
@@ -23,7 +25,9 @@ import java.util.Map;
  *       out: an area that keeps glowing is redrawn all the time. The flash is white while
  *       the image is redrawn a few times per second, yellow from {@value #BUSY} and red
  *       from {@value #HOT} redraws per second;</li>
- *   <li>a list in the top-left corner gives each cache's redraws over the last second, in
+ *   <li>a list in the bottom-right corner (once it outgrows half the screen, scrolled with
+ *       the arrow keys, or with the mouse wheel, Shift for sideways, under a screen such as
+ *       the chat) gives each cache's redraws over the last second, in
  *       the same colors, under the part of the GUI it belongs to (a name {@code "HUD/F3"} is
  *       listed as {@code F3} under {@code HUD}), plus how often the paused world and the menu blur are
  *       rendered and how many icons the item atlas adds.</li>
@@ -38,6 +42,15 @@ public final class DebugOverlay {
     private static final long FORGET = 3 * SECOND;
     private static final float FLASH_ALPHA = 0.45f;
     private static final int INDENT = 10;
+    private static final int BAR = 3;
+    private static final int SCROLL_STEP = 20;
+
+    /** Where the list was last drawn (x1, y1, x2, y2, GUI pixels), and how far it is scrolled. */
+    private static final int[] box = new int[4];
+    private static int scrollX;
+    private static int scrollY;
+    private static int maxScrollX;
+    private static int maxScrollY;
 
     private static final class Stat {
         final long[] times = new long[256];
@@ -140,7 +153,57 @@ public final class DebugOverlay {
         return new float[]{1f, 1f, 1f};
     }
 
-    /** End of the frame: the list of caches, over everything. */
+    /** True if the cursor is over the list (GUI pixels). */
+    private static boolean over(double mouseX, double mouseY) {
+        return mouseX >= box[0] && mouseX < box[2] && mouseY >= box[1] && mouseY < box[3];
+    }
+
+    private static boolean scrollBy(int dx, int dy) {
+        if (!enabled() || maxScrollX <= 0 && maxScrollY <= 0) {
+            return false;
+        }
+        scrollX = Math.max(0, Math.min(scrollX + dx, maxScrollX));
+        scrollY = Math.max(0, Math.min(scrollY + dy, maxScrollY));
+        return true;
+    }
+
+    /**
+     * The mouse wheel over the list (with a screen open, the cursor being free): scrolls it
+     * down and up, or sideways with Shift held, as in a browser. True if it scrolled.
+     */
+    public static boolean scroll(double mouseX, double mouseY, double deltaX, double deltaY) {
+        if (!over(mouseX, mouseY)) {
+            return false;
+        }
+        if (Screen.hasShiftDown()) {
+            return scrollBy((int) -Math.round((deltaY + deltaX) * SCROLL_STEP), 0);
+        }
+        return scrollBy((int) -Math.round(deltaX * SCROLL_STEP), (int) -Math.round(deltaY * SCROLL_STEP));
+    }
+
+    /**
+     * An arrow key: scrolls the list that way. In game it always does; with a screen open
+     * (the chat, a menu) only while the cursor is over the list, so the screen keeps its
+     * arrows otherwise. True if it scrolled.
+     */
+    public static boolean arrow(int key, boolean screenOpen) {
+        if (screenOpen) {
+            Minecraft mc = Minecraft.getInstance();
+            double scale = (double) mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth();
+            if (!over(mc.mouseHandler.xpos() * scale, mc.mouseHandler.ypos() * scale)) {
+                return false;
+            }
+        }
+        return switch (key) {
+            case GLFW.GLFW_KEY_UP -> scrollBy(0, -SCROLL_STEP);
+            case GLFW.GLFW_KEY_DOWN -> scrollBy(0, SCROLL_STEP);
+            case GLFW.GLFW_KEY_LEFT -> scrollBy(-SCROLL_STEP, 0);
+            case GLFW.GLFW_KEY_RIGHT -> scrollBy(SCROLL_STEP, 0);
+            default -> false;
+        };
+    }
+
+    /** End of the frame: the list of caches, bottom-right, over everything. */
     public static void drawLegend() {
         if (!enabled() || CaptureTarget.isCapturing()) {
             if (!enabled()) {
@@ -172,6 +235,29 @@ public final class DebugOverlay {
                 rows++;
             }
         }
+        // bottom-right, at most half the screen each way; beyond that it scrolls
+        int contentW = width + 6;
+        int contentH = 10 * rows + 2;
+        int maxW = graphics.guiWidth() / 2 - 4;
+        int maxH = graphics.guiHeight() / 2 - 4;
+        boolean barY = contentH > maxH;
+        boolean barX = contentW > maxW - (barY ? BAR + 1 : 0);
+        barY = contentH > maxH - (barX ? BAR + 1 : 0);
+        int viewW = Math.min(contentW, maxW - (barY ? BAR + 1 : 0));
+        int viewH = Math.min(contentH, maxH - (barX ? BAR + 1 : 0));
+        maxScrollX = contentW - viewW;
+        maxScrollY = contentH - viewH;
+        scrollX = Math.max(0, Math.min(scrollX, maxScrollX));
+        scrollY = Math.max(0, Math.min(scrollY, maxScrollY));
+        int x2 = graphics.guiWidth() - 2;
+        int y2 = graphics.guiHeight() - 2;
+        int x1 = x2 - viewW - (barY ? BAR + 1 : 0);
+        int y1 = y2 - viewH - (barX ? BAR + 1 : 0);
+        box[0] = x1;
+        box[1] = y1;
+        box[2] = x2;
+        box[3] = y2;
+
         RenderSystem.disableDepthTest();
         // the GUI pass is over: put back the view it draws with (GameRenderer#render)
         Matrix4fStack view = RenderSystem.getModelViewStack();
@@ -180,10 +266,13 @@ public final class DebugOverlay {
         RenderSystem.applyModelViewMatrix();
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 2000);
-        graphics.fill(2, 2, 8 + width, 4 + 10 * rows, 0xD0000000);
-        int y = 4;
+        graphics.fill(x1, y1, x2, y2, 0xD0000000);
+        graphics.enableScissor(x1, y1, x1 + viewW, y1 + viewH);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x1 + 3 - scrollX, y1 + 2 - scrollY, 0);
+        int y = 0;
         for (Map.Entry<String, List<Map.Entry<String, Stat>>> part : parts.entrySet()) {
-            int x = 5;
+            int x = 0;
             if (!isSingle(part)) {
                 graphics.drawString(font, part.getKey(), x, y, 0xFF88CCFF, false);
                 y += 10;
@@ -195,9 +284,25 @@ public final class DebugOverlay {
                 int rgb = 0xFF000000 | (int) (c[0] * 255) << 16 | (int) (c[1] * 255) << 8 | (int) (c[2] * 255);
                 graphics.drawString(font, label(entry.getKey()), x, y, rgb, false);
                 String rate = perSecond + "/s";
-                graphics.drawString(font, rate, 6 + width - font.width(rate), y, rgb, false);
+                graphics.drawString(font, rate, width - font.width(rate), y, rgb, false);
                 y += 10;
             }
+        }
+        graphics.pose().popPose();
+        graphics.disableScissor();
+        if (barY) {
+            int bx = x1 + viewW + 1;
+            int thumb = Math.max(6, viewH * viewH / contentH);
+            int at = y1 + (viewH - thumb) * scrollY / maxScrollY;
+            graphics.fill(bx, y1, bx + BAR, y1 + viewH, 0x40FFFFFF);
+            graphics.fill(bx, at, bx + BAR, at + thumb, 0xC0FFFFFF);
+        }
+        if (barX) {
+            int by = y1 + viewH + 1;
+            int thumb = Math.max(6, viewW * viewW / contentW);
+            int at = x1 + (viewW - thumb) * scrollX / maxScrollX;
+            graphics.fill(x1, by, x1 + viewW, by + BAR, 0x40FFFFFF);
+            graphics.fill(at, by, at + thumb, by + BAR, 0xC0FFFFFF);
         }
         graphics.pose().popPose();
         graphics.flush();
