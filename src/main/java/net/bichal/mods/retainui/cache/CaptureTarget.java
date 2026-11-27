@@ -22,6 +22,8 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
+import java.util.function.Predicate;
+
 import static org.lwjgl.opengl.GL11.GL_LINEAR;
 import static org.lwjgl.opengl.GL11.GL_NEAREST;
 import static org.lwjgl.opengl.GL11.GL_ONE;
@@ -70,6 +72,7 @@ public final class CaptureTarget {
     /** True while a batch whose vertices were measured is drawn (its own VAO bind is expected). */
     private static boolean measuredDraw;
     private static final Vector4f corner = new Vector4f();
+    private static final float[] drawn = new float[4];
     private static final Matrix4f transform = new Matrix4f();
 
     CaptureTarget(String name) {
@@ -339,23 +342,25 @@ public final class CaptureTarget {
     }
 
     /**
-     * Runs drawing that bypasses the batches but is known to stay inside {@code x1, y1, x2,
-     * y2} (GUI pixels), such as RetainUI's own rows drawn from a persistent mesh.
+     * Runs drawing that bypasses the batches (RetainUI's own rows, drawn from Stasis's
+     * persistent meshes), then widens the bound image's content by what {@code bounds}
+     * puts in its array (x1, y1, x2, y2, GUI pixels) once it is done, unless it returns
+     * false (nothing drawn).
      */
-    public static void drawWithin(float x1, float y1, float x2, float y2, Runnable drawing) {
-        if (drawingIntoImage()) {
-            float[] box = bound.content;
-            box[0] = Math.min(box[0], x1);
-            box[1] = Math.min(box[1], y1);
-            box[2] = Math.max(box[2], x2);
-            box[3] = Math.max(box[3], y2);
-        }
+    public static void drawWithin(Runnable drawing, Predicate<float[]> bounds) {
         boolean was = measuredDraw;
         measuredDraw = true;
         try {
             drawing.run();
         } finally {
             measuredDraw = was;
+        }
+        if (drawingIntoImage() && !bound.contentUnknown && bounds.test(drawn)) {
+            float[] box = bound.content;
+            box[0] = Math.min(box[0], drawn[0]);
+            box[1] = Math.min(box[1], drawn[1]);
+            box[2] = Math.max(box[2], drawn[2]);
+            box[3] = Math.max(box[3], drawn[3]);
         }
     }
 

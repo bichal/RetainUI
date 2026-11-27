@@ -196,11 +196,9 @@ public final class ClientEvents {
             // mod layers don't inherit vanilla's F1 condition
             if (HudGates.any() && !Minecraft.getInstance().options.hideGui) {
                 graphics.flush(); // anything vanilla batched so far goes below the rows
-                // drawn from a persistent mesh, past the batches: the rows stay in the hotbar's
-                // columns (hearts stack upward), which is where a cached image has them
-                float center = graphics.guiWidth() / 2f;
-                CaptureTarget.drawWithin(center - 92, 0, center + 92, graphics.guiHeight(),
-                        RetainUIRenderer.get()::renderHud);
+                // drawn from persistent meshes, past the batches: Stasis tells where they have content
+                RetainUIRenderer renderer = RetainUIRenderer.get();
+                CaptureTarget.drawWithin(renderer::renderHud, renderer::drawnBounds);
             }
         });
     }

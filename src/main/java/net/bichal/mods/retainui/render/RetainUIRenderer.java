@@ -98,6 +98,14 @@ public final class RetainUIRenderer {
         renderer.renderFrame(window.getGuiScaledWidth(), window.getGuiScaledHeight());
     }
 
+    /**
+     * Where the HUD tree has content, in GUI pixels (x1, y1, x2, y2 into {@code out}), as
+     * of the last {@link #renderHud}; false if it draws nothing.
+     */
+    public boolean drawnBounds(float[] out) {
+        return renderer.drawnBounds(out);
+    }
+
     /** Resource reload: sprites may have moved on the atlas, so the tree is rebuilt and re-baked. */
     public void onResourcesReloaded() {
         if (hudRoot != null) {
