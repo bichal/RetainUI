@@ -37,6 +37,7 @@ public final class RetainUIConfig {
     public static final Limit LABELS;
     public static final ModConfigSpec.BooleanValue ITEM_ATLAS;
     public static final ModConfigSpec.BooleanValue PAUSED_WORLD;
+    public static final ModConfigSpec.BooleanValue DEBUG_OVERLAY;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_MODS;
     public static final ModConfigSpec.BooleanValue AUTO_DISABLE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_ATLAS_EXCLUDE;
@@ -138,6 +139,11 @@ public final class RetainUIConfig {
                         "rendering it again only on input, a state change or the idle refresh. The menu's",
                         "blurred backdrop is kept too, so the blur is not computed again either.")
                 .define("pausedWorld", true);
+        DEBUG_OVERLAY = builder
+                .comment("Show what the caches redraw: each cached image flashes in its own shape when it is",
+                        "redrawn (white; yellow or red when it is redrawn often), and a list in the top-left",
+                        "corner gives each one's redraws per second.")
+                .define("debugOverlay", false);
         builder.comment("Item icons in the GUI (inventories, JEI, EMI, the hotbar) drawn from an atlas: each item is",
                         "drawn once at the GUI's pixel size, then reused as a single quad. Glinting, animated and",
                         "code-drawn items are drawn as usual.")

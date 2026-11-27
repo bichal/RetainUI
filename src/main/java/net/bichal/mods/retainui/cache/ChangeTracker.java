@@ -71,7 +71,11 @@ public final class ChangeTracker {
     }
 
     public static void onTick() {
-        ticks++;
+        // while the game is paused nothing a TICK-paced image shows moves: menus, the paused
+        // world and the screens over it then follow input and state changes only
+        if (!Minecraft.getInstance().isPaused()) {
+            ticks++;
+        }
         if (HudState.update()) {
             content++;
         }

@@ -53,17 +53,18 @@ public final class HudCache {
 
     private static final class Group {
         final Refresher refresher = new Refresher();
-        final CaptureTarget target = new CaptureTarget();
+        final CaptureTarget target;
         final Resolution resolution;
         boolean seen;
         boolean refreshing;
         int deferred;
 
-        Group(Limit limit) {
-            this(limit.mode().get(), limit.maxFps().get(), limit.resolution().get());
+        Group(String name, Limit limit) {
+            this(name, limit.mode().get(), limit.maxFps().get(), limit.resolution().get());
         }
 
-        Group(RefreshMode mode, int maxFps, Resolution resolution) {
+        Group(String name, RefreshMode mode, int maxFps, Resolution resolution) {
+            target = new CaptureTarget(name);
             refresher.configure(mode, maxFps);
             this.resolution = resolution;
         }
@@ -252,14 +253,15 @@ public final class HudCache {
         ruledMods.clear();
         groupOfLayer.clear();
         heightDeltas.clear();
-        vanilla = add(new Group(RetainUIConfig.VANILLA));
-        debug = add(new Group(RetainUIConfig.DEBUG));
-        mods = add(new Group(RetainUIConfig.MODS));
-        live = add(new Group(RefreshMode.LIVE, 1, Resolution.FULL));
+        vanilla = add(new Group("HUD: vanilla", RetainUIConfig.VANILLA));
+        debug = add(new Group("HUD: F3", RetainUIConfig.DEBUG));
+        mods = add(new Group("HUD: mods", RetainUIConfig.MODS));
+        live = add(new Group("HUD: live", RefreshMode.LIVE, 1, Resolution.FULL));
         for (String entry : RetainUIConfig.LAYER_RULES.get()) {
             LayerRule rule = LayerRule.parse(entry);
             if (rule != null) {
-                Group group = add(new Group(rule.mode(), rule.maxFps(), rule.resolution()));
+                Group group = add(new Group("HUD: " + (rule.layer() != null ? rule.layer() : rule.namespace() + ":*"),
+                        rule.mode(), rule.maxFps(), rule.resolution()));
                 if (rule.layer() != null) {
                     ruled.put(rule.layer(), group);
                 } else {

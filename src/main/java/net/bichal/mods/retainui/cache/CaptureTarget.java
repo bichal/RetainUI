@@ -54,7 +54,11 @@ public final class CaptureTarget {
     private boolean hasImage;
     private int divisor = 1;
 
-    CaptureTarget() {
+    /** What the image holds, for {@link DebugOverlay}. */
+    private final String name;
+
+    CaptureTarget(String name) {
+        this.name = name;
     }
 
     public static boolean isCapturing() {
@@ -208,6 +212,7 @@ public final class CaptureTarget {
             internal = false;
         }
         hasImage = true;
+        DebugOverlay.redrawn(name);
     }
 
     /** Redirects drawing into this image (after {@link #clear}). */
@@ -249,13 +254,19 @@ public final class CaptureTarget {
         RenderSystem.disableDepthTest();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, target.getColorTextureId());
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        // the image's rows run bottom-up, so the screen's top samples v = 1
-        buffer.addVertex(pose, 0, 0, 0).setUv(0, 1);
-        buffer.addVertex(pose, 0, h, 0).setUv(0, 0);
-        buffer.addVertex(pose, w, h, 0).setUv(1, 0);
-        buffer.addVertex(pose, w, 0, 0).setUv(1, 1);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        Runnable quad = () -> {
+            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            // the image's rows run bottom-up, so the screen's top samples v = 1
+            buffer.addVertex(pose, 0, 0, 0).setUv(0, 1);
+            buffer.addVertex(pose, 0, h, 0).setUv(0, 0);
+            buffer.addVertex(pose, w, h, 0).setUv(1, 0);
+            buffer.addVertex(pose, w, 0, 0).setUv(1, 1);
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
+        };
+        quad.run();
+        if (DebugOverlay.enabled()) {
+            DebugOverlay.flash(name, target.getColorTextureId(), quad);
+        }
         RenderSystem.enableDepthTest();
         RenderSystem.defaultBlendFunc();
     }

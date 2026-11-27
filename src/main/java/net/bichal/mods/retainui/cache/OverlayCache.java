@@ -28,27 +28,29 @@ public final class OverlayCache {
     @Nullable
     private final String owner;
     private final Refresher refresher = new Refresher();
-    private final CaptureTarget target = new CaptureTarget();
+    private final CaptureTarget target;
     private List<Object> configSnapshot = List.of();
     private int lastMouseX = Integer.MIN_VALUE;
     private int lastMouseY = Integer.MIN_VALUE;
     private int settleFrames;
 
-    public OverlayCache(Limit limit) {
-        this(limit, false, null);
+    public OverlayCache(String name, Limit limit) {
+        this(name, limit, false, null);
     }
 
-    public OverlayCache(Limit limit, boolean screenSpace) {
-        this(limit, screenSpace, null);
+    public OverlayCache(String name, Limit limit, boolean screenSpace) {
+        this(name, limit, screenSpace, null);
     }
 
     /**
+     * @param name        what it holds, for the debug overlay
      * @param screenSpace composite the image without the current pose: for drawing that
      *                    happens under a translation (e.g. a container's labels), which the
      *                    captured image already holds
      * @param owner       the mod that draws what is cached, or null for the screen on display's mod
      */
-    public OverlayCache(Limit limit, boolean screenSpace, @Nullable String owner) {
+    public OverlayCache(String name, Limit limit, boolean screenSpace, @Nullable String owner) {
+        this.target = new CaptureTarget(name);
         this.limit = limit;
         this.screenSpace = screenSpace;
         this.owner = owner;

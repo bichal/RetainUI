@@ -72,5 +72,7 @@
   "retainui.configuration.disabledMods": "Mods excluidos",
   "retainui.configuration.disabledMods.tooltip": "Ids de mods cuyas capas del HUD, pantallas, overlays e ítems se dibujan como siempre, sin caché.",
   "retainui.configuration.autoDisable": "Excluir mods conflictivos",
-  "retainui.configuration.autoDisable.tooltip": "Si se detecta que un mod dibuja saltándose una caché (enlazando un framebuffer directamente), se le deja en paz el resto de la sesión. Se avisa en el log."
+  "retainui.configuration.autoDisable.tooltip": "Si se detecta que un mod dibuja saltándose una caché (enlazando un framebuffer directamente), se le deja en paz el resto de la sesión. Se avisa en el log.",
+  "retainui.configuration.debugOverlay": "Modo debug",
+  "retainui.configuration.debugOverlay.tooltip": "Muestra lo que redibujan las cachés: cada imagen destella con su propia forma al redibujarse (en blanco; en amarillo o rojo si se redibuja a menudo), y una lista arriba a la izquierda da los redibujados por segundo de cada una."
 }

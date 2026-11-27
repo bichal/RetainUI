@@ -3,6 +3,7 @@ package net.bichal.mods.retainui.event;
 import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.atlas.ItemIconAtlas;
 import net.bichal.mods.retainui.cache.ChangeTracker;
+import net.bichal.mods.retainui.cache.DebugOverlay;
 import net.bichal.mods.retainui.cache.EntityPreviewCache;
 import net.bichal.mods.retainui.cache.HudCache;
 import net.bichal.mods.retainui.cache.MenuBackdrop;
@@ -61,6 +62,11 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onFrameStart(RenderFrameEvent.Pre event) {
         ChangeTracker.onFrame();
+    }
+
+    @SubscribeEvent
+    public static void onFrameEnd(RenderFrameEvent.Post event) {
+        DebugOverlay.drawLegend();
     }
 
     @SubscribeEvent

@@ -41,7 +41,7 @@ import java.util.Map;
 public final class SlotGridCache {
 
     private static final Refresher REFRESHER = new Refresher();
-    private static final CaptureTarget TARGET = new CaptureTarget();
+    private static final CaptureTarget TARGET = new CaptureTarget("Container slots");
     private static final Matrix4f SCREEN = new Matrix4f();
     private static final Map<BakedModel, Boolean> ANIMATED_MODELS = new IdentityHashMap<>();
 
