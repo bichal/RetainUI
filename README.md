@@ -1,6 +1,8 @@
 # RetainUI
 
-Redraws the health, armor, food and XP rows of the HUD with persistent [Stasis API](https://github.com/bichal/StasisAPI) widgets: each row is baked once into a GPU buffer and re-baked only when its value changes, instead of being rebuilt every frame.
+Draws less of the GUI every frame. The HUD, inventory screens (panel, slots, labels, widgets and the player preview), JEI and EMI, and the menus over a paused game are kept in offscreen images and redrawn only when what they show changes; GUI item icons come from an atlas; and the health, armor, food and XP rows are persistent [Stasis API](https://github.com/bichal/StasisAPI) widgets, baked once into a GPU buffer and re-baked only when their value changes.
+
+> **Beta.** Every cache can be turned off or tuned on its own from the config, and RetainUI steps aside by itself for mods and renderers it can't work with. Please report anything that flickers, freezes or looks different from vanilla.
 
 ---
 

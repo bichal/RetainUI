@@ -8,9 +8,9 @@ id = "retainui"
 name = "RetainUI"
 group = "net.bichal.mods"
 package = "net.bichal.mods.retainui"
-version = "0.1.0"
+version = "0.1.0-beta"
 authors = "Bichal"
-description = "Redraws the health, armor, food and XP rows of the HUD as persistent Stasis API widgets that re-bake only when their value changes."
+description = "Keeps the HUD, inventory screens, JEI and EMI, and menus in cached images redrawn only when they change, and draws the health, armor, food and XP rows as retained Stasis API widgets."
 side = "CLIENT"
 issues = "https://github.com/bichal/RetainUI/issues"
 banner = ""
@@ -22,6 +22,12 @@ banner = ""
 [publish]
 client_side = "required"
 server_side = "unsupported"
+
+# Stasis API as a required dependency on each store; fill in its project ids
+# once Stasis is on Modrinth and CurseForge (until then only README links point to it).
+[publish.dependencies.stasis]
+type = "required"
+github = "bichal/StasisAPI"
 
 # Stasis API, from its Maven on GitHub Pages; until a Stasis release is
 # published there, CI builds StasisAPI's main branch into mavenLocal first.
