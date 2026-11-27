@@ -48,6 +48,11 @@ final class Refresher {
         return forced || ChangeTracker.state() != seenState;
     }
 
+    /** True if something changed that redraws every image (a resize, a resource reload, a forced redraw). */
+    boolean stateChanged() {
+        return ChangeTracker.state() != seenState;
+    }
+
     boolean due(long now, int slowdown) {
         boolean frozen = slowdown <= 0;
         boolean animation = false;

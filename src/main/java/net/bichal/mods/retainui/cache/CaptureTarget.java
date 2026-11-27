@@ -61,8 +61,9 @@ public final class CaptureTarget {
         this.name = name;
     }
 
+    /** True while drawing goes into an image of a cache, or is being probed for one (see {@link FrameProbe}). */
     public static boolean isCapturing() {
-        return bound != null;
+        return bound != null || FrameProbe.probing();
     }
 
     /** Set while GUI drawing goes into some image of this mod (a capture or the item atlas). */
@@ -160,8 +161,18 @@ public final class CaptureTarget {
      * instead, which is the capturing image when the main framebuffer was asked for.
      */
     public static int redirectFramebuffer(int framebuffer) {
-        if (bound != null && !internal && framebuffer == Minecraft.getInstance().getMainRenderTarget().frameBufferId) {
+        RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
+        if (mainTarget == null) { // still being created
+            drawFramebuffer = framebuffer;
+            return framebuffer;
+        }
+        int main = mainTarget.frameBufferId;
+        if (bound != null && !internal && framebuffer == main) {
             framebuffer = bound.target.frameBufferId;
+        }
+        if (!internal) {
+            FrameProbe.offscreen(framebuffer != 0 && framebuffer != main
+                    && (bound == null || framebuffer != bound.target.frameBufferId));
         }
         drawFramebuffer = framebuffer;
         return framebuffer;

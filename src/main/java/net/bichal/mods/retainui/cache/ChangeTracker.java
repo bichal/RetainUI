@@ -12,7 +12,7 @@ import java.util.Objects;
  */
 public final class ChangeTracker {
 
-    private static long state;
+    private static volatile long state;
     private static long ticks;
     private static long camera;
     private static long frames;

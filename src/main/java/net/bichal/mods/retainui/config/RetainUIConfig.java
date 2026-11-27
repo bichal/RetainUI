@@ -38,6 +38,7 @@ public final class RetainUIConfig {
     public static final ModConfigSpec.BooleanValue ITEM_ATLAS;
     public static final ModConfigSpec.BooleanValue PAUSED_WORLD;
     public static final ModConfigSpec.BooleanValue DEBUG_OVERLAY;
+    public static final ModConfigSpec.BooleanValue CHECK_CHANGES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_MODS;
     public static final ModConfigSpec.BooleanValue AUTO_DISABLE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_ATLAS_EXCLUDE;
@@ -120,7 +121,8 @@ public final class RetainUIConfig {
         builder.pop();
         builder.comment("A container screen's panel: its background texture, the dimmed world behind it, and what",
                         "it draws on top (furnace flames and arrows, machine gauges). TICK (default) keeps gauges",
-                        "up to date at the game's tick rate. The entity preview is drawn apart, on top of it.")
+                        "up to date at the game's tick rate (with checkChanges, only the ticks where one moved",
+                        "redraw it). The entity preview is drawn apart, on top of it.")
                 .push("panelCache");
         PANEL = limitValues(builder, RefreshMode.TICK, 60, null);
         builder.pop();
@@ -134,6 +136,12 @@ public final class RetainUIConfig {
                 .push("labelCache");
         LABELS = limitValues(builder, RefreshMode.TICK, 60, null);
         builder.pop();
+        CHECK_CHANGES = builder
+                .comment("Before redrawing a screen's panel, widgets, labels, entity preview or JEI/EMI overlay,",
+                        "run its drawing without drawing it and compare it with the image held: the image is",
+                        "redrawn only if something in it changed. Each refresh mode then says how often to check.",
+                        "Drawing that can't be compared (a framebuffer of a mod's own) is redrawn as without it.")
+                .define("checkChanges", true);
         PAUSED_WORLD = builder
                 .comment("While the game is paused behind a menu, render the world once and reuse that frame,",
                         "rendering it again only on input, a state change or the idle refresh. The menu's",

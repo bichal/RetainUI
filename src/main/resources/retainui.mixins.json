@@ -7,6 +7,7 @@
   "client": [
     "AbstractContainerScreenMixin",
     "BossHealthOverlayAccessor",
+    "BufferUploaderMixin",
     "ChatComponentAccessor",
     "EmiScreenManagerMixin",
     "EmiSidebarPanelMixin",
@@ -18,7 +19,8 @@
     "InventoryScreenMixin",
     "JeiGuiEventHandlerMixin",
     "ScreenAccessor",
-    "ScreenMixin"
+    "ScreenMixin",
+    "VertexBufferMixin"
   ],
   "injectors": {
     "defaultRequire": 1

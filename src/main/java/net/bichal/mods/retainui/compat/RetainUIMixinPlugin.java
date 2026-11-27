@@ -20,7 +20,8 @@ public final class RetainUIMixinPlugin implements IMixinConfigPlugin {
 
     private static final String PACKAGE = "net.bichal.mods.retainui.mixin.";
     private static final Set<String> RENDERING = Set.of(
-            "GlStateManagerMixin", "GameRendererMixin", "GuiGraphicsMixin", "ScreenMixin");
+            "GlStateManagerMixin", "GameRendererMixin", "GuiGraphicsMixin", "ScreenMixin",
+            "BufferUploaderMixin", "VertexBufferMixin");
 
     private boolean otherRenderer;
     private boolean jei;

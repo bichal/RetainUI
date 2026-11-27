@@ -2,6 +2,8 @@ package net.bichal.mods.retainui.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.bichal.mods.retainui.cache.CaptureTarget;
+import net.bichal.mods.retainui.cache.FrameProbe;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL30;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -9,7 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.nio.IntBuffer;
+
 import static org.lwjgl.opengl.GL11.GL_ONE;
+import static org.lwjgl.opengl.GL11.GL_TEXTURE_2D;
 import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
 import static org.lwjgl.opengl.GL11.GL_ZERO;
 import static org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER;
@@ -28,6 +33,7 @@ import static org.lwjgl.opengl.GL30.GL_FRAMEBUFFER;
  *   <li>viewports and scissor boxes, which GUI code gives in window pixels, are
  *       scaled to a smaller-than-window image while it is the one drawn to.</li>
  * </ul>
+ * It also tells {@link FrameProbe} which texture each upload goes into.
  */
 @Mixin(GlStateManager.class)
 public abstract class GlStateManagerMixin {
@@ -112,5 +118,50 @@ public abstract class GlStateManagerMixin {
     @Inject(method = "_disableScissorTest", at = @At("HEAD"))
     private static void retainui$scissorOff(CallbackInfo ci) {
         CaptureTarget.recordScissorTest(false);
+    }
+
+    @Inject(method = "_activeTexture", at = @At("HEAD"))
+    private static void retainui$textureUnit(int texture, CallbackInfo ci) {
+        FrameProbe.textureUnit(texture);
+    }
+
+    @Inject(method = "_bindTexture", at = @At("HEAD"))
+    private static void retainui$textureBound(int texture, CallbackInfo ci) {
+        FrameProbe.textureBound(texture);
+    }
+
+    @Inject(method = "_deleteTexture", at = @At("HEAD"))
+    private static void retainui$textureDeleted(int texture, CallbackInfo ci) {
+        FrameProbe.textureDeleted(texture);
+    }
+
+    @Inject(method = "_deleteTextures", at = @At("HEAD"))
+    private static void retainui$texturesDeleted(int[] textures, CallbackInfo ci) {
+        for (int texture : textures) {
+            FrameProbe.textureDeleted(texture);
+        }
+    }
+
+    @Inject(method = "_texImage2D", at = @At("HEAD"))
+    private static void retainui$textureDefined(int target, int level, int internalFormat, int width, int height, int border,
+                                                int format, int type, @Nullable IntBuffer pixels, CallbackInfo ci) {
+        if (target == GL_TEXTURE_2D) {
+            FrameProbe.textureDefined(level, width, height);
+        }
+    }
+
+    @Inject(method = "_texSubImage2D", at = @At("HEAD"))
+    private static void retainui$textureUploaded(int target, int level, int xOffset, int yOffset, int width, int height,
+                                                 int format, int type, long pixels, CallbackInfo ci) {
+        if (target == GL_TEXTURE_2D) {
+            FrameProbe.textureUploaded(level, xOffset, yOffset, width, height);
+        }
+    }
+
+    @Inject(method = "_upload", at = @At("HEAD"))
+    private static void retainui$imageUploaded(int level, int xOffset, int yOffset, int width, int height,
+                                               com.mojang.blaze3d.platform.NativeImage.Format format, IntBuffer pixels,
+                                               java.util.function.Consumer<IntBuffer> output, CallbackInfo ci) {
+        FrameProbe.textureUploaded(level, xOffset, yOffset, width, height);
     }
 }

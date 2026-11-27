@@ -22,7 +22,8 @@ import java.util.Map;
  *       the image is redrawn a few times per second, yellow from {@value #BUSY} and red
  *       from {@value #HOT} redraws per second;</li>
  *   <li>a list in the top-left corner gives each cache's redraws per second over the last
- *       second, in the same colors, plus how often the paused world and the menu blur are
+ *       second, in the same colors (and, in gray, how many times it was checked for changes
+ *       without being redrawn), plus how often the paused world and the menu blur are
  *       rendered and how many icons the item atlas adds.</li>
  * </ul>
  */
@@ -35,19 +36,16 @@ public final class DebugOverlay {
     private static final long FORGET = 3 * SECOND;
     private static final float FLASH_ALPHA = 0.45f;
 
-    private static final class Stat {
+    /** Times of the last events of one kind, to count them over the last second. */
+    private static final class Ring {
         final long[] times = new long[256];
         int count;
         int head;
-        long last = Long.MIN_VALUE / 2;
-        long seen;
 
         void add(long now) {
             times[head] = now;
             head = (head + 1) % times.length;
             count = Math.min(count + 1, times.length);
-            last = now;
-            seen = now;
         }
 
         int perSecond(long now) {
@@ -60,6 +58,23 @@ public final class DebugOverlay {
                 }
             }
             return n;
+        }
+    }
+
+    private static final class Stat {
+        final Ring redraws = new Ring();
+        final Ring checks = new Ring();
+        long last = Long.MIN_VALUE / 2;
+        long seen;
+
+        void add(long now) {
+            redraws.add(now);
+            last = now;
+            seen = now;
+        }
+
+        int perSecond(long now) {
+            return redraws.perSecond(now);
         }
     }
 
@@ -76,6 +91,15 @@ public final class DebugOverlay {
     public static void redrawn(String name) {
         if (enabled()) {
             STATS.computeIfAbsent(name, n -> new Stat()).add(Util.getNanos());
+        }
+    }
+
+    /** {@code name}'s image was checked for changes this frame (see {@link FrameProbe}). */
+    public static void checked(String name) {
+        if (enabled()) {
+            Stat stat = STATS.computeIfAbsent(name, n -> new Stat());
+            stat.checks.add(Util.getNanos());
+            stat.seen = Util.getNanos();
         }
     }
 
@@ -143,7 +167,7 @@ public final class DebugOverlay {
         int y = 4;
         int width = font.width("RetainUI debug");
         for (String name : STATS.keySet()) {
-            width = Math.max(width, font.width(name + "  000/s"));
+            width = Math.max(width, font.width("■ " + name + "  000/s  000 checks"));
         }
         RenderSystem.disableDepthTest();
         // the GUI pass is over: put back the view it draws with (GameRenderer#render)
@@ -163,7 +187,14 @@ public final class DebugOverlay {
             boolean flashing = now - entry.getValue().last < FLASH;
             graphics.drawString(font, (flashing ? "■ " : "  ") + entry.getKey(), 5, y, rgb, false);
             String rate = perSecond + "/s";
-            graphics.drawString(font, rate, 6 + width - font.width(rate), y, rgb, false);
+            int checks = entry.getValue().checks.perSecond(now);
+            int right = 6 + width;
+            if (checks > 0) {
+                String checked = "  " + checks + " checks";
+                right -= font.width(checked);
+                graphics.drawString(font, checked, right, y, 0xFF909090, false);
+            }
+            graphics.drawString(font, rate, right - font.width(rate), y, rgb, false);
         }
         graphics.pose().popPose();
         graphics.flush();
