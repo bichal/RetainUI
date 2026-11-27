@@ -38,9 +38,9 @@ public final class ScreenCache {
                            boolean followsMouse, float angleX, float angleY, LivingEntity entity) {
     }
 
-    private static final OverlayCache PANEL = new OverlayCache("Screen panel", RetainUIConfig.PANEL);
-    private static final OverlayCache WIDGETS = new OverlayCache("Screen widgets", RetainUIConfig.WIDGETS);
-    private static final OverlayCache LABELS = new OverlayCache("Screen labels", RetainUIConfig.LABELS, true);
+    private static final OverlayCache PANEL = new OverlayCache("Screen/panel", RetainUIConfig.PANEL);
+    private static final OverlayCache WIDGETS = new OverlayCache("Screen/widgets", RetainUIConfig.WIDGETS);
+    private static final OverlayCache LABELS = new OverlayCache("Screen/labels", RetainUIConfig.LABELS, true);
 
     private static final List<Preview> previews = new ArrayList<>();
     private static boolean recording;

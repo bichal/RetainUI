@@ -74,7 +74,7 @@
   "retainui.configuration.autoDisable": "Leave misbehaving mods alone",
   "retainui.configuration.autoDisable.tooltip": "When a mod is caught drawing around a cache (binding a framebuffer directly), leave it alone for the rest of the session. Logged as a warning.",
   "retainui.configuration.checkChanges": "Check for changes",
-  "retainui.configuration.checkChanges.tooltip": "Before redrawing a screen's panel, widgets, labels, entity preview or JEI/EMI overlay, run its drawing without drawing it and compare it with the image held: the image is redrawn only if something in it changed.",
+  "retainui.configuration.checkChanges.tooltip": "Before redrawing a HUD group or a screen's panel, widgets, labels, entity preview or JEI/EMI overlay, run its drawing without drawing it and compare it with the image held: the image is redrawn only if something in it changed.",
   "retainui.configuration.debugOverlay": "Debug overlay",
-  "retainui.configuration.debugOverlay.tooltip": "Show what the caches redraw: each cached image flashes in its own shape when it is redrawn (white; yellow or red when it is redrawn often), and a list in the top-left corner gives each one's redraws per second."
+  "retainui.configuration.debugOverlay.tooltip": "Show what the caches redraw: each cached image flashes in its own shape when it is redrawn (white; yellow or red when it is redrawn often), and a list in the top-left corner gives each one's redraws per second, grouped under HUD, Screen and Paused."
 }

@@ -137,8 +137,8 @@ public final class RetainUIConfig {
         LABELS = limitValues(builder, RefreshMode.TICK, 60, null);
         builder.pop();
         CHECK_CHANGES = builder
-                .comment("Before redrawing a screen's panel, widgets, labels, entity preview or JEI/EMI overlay,",
-                        "run its drawing without drawing it and compare it with the image held: the image is",
+                .comment("Before redrawing a HUD group or a screen's panel, widgets, labels, entity preview or",
+                        "JEI/EMI overlay, run its drawing without drawing it and compare it with the image held: the image is",
                         "redrawn only if something in it changed. Each refresh mode then says how often to check.",
                         "Drawing that can't be compared (a framebuffer of a mod's own) is redrawn as without it.")
                 .define("checkChanges", true);

@@ -125,7 +125,7 @@ public final class ClientEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLayerEnd(RenderGuiLayerEvent.Post event) {
-        HudCache.get().afterLayer(event.getName(), Minecraft.getInstance().gui);
+        HudCache.get().afterLayer(event.getName(), event.getGuiGraphics(), Minecraft.getInstance().gui);
     }
 
     /** Cancels a vanilla row RetainUI draws itself; it still claims its row height. */

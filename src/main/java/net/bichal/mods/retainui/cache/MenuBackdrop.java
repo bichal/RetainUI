@@ -38,7 +38,7 @@ public final class MenuBackdrop {
             return false;
         }
         PausedWorld.copy(frame, main);
-        DebugOverlay.shown("Menu blur");
+        DebugOverlay.shown("Paused/menu blur");
         return true;
     }
 
@@ -56,7 +56,7 @@ public final class MenuBackdrop {
             main.bindWrite(false);
         }
         PausedWorld.copy(main, frame);
-        DebugOverlay.redrawn("Menu blur");
+        DebugOverlay.redrawn("Paused/menu blur");
         valid = true;
     }
 

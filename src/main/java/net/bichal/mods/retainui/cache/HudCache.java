@@ -36,6 +36,10 @@ import java.util.Map;
  * {@link ScreenScope}), and each image can be smaller than the window (see
  * {@link Resolution}).
  *
+ * <p>A group that is due is first checked for changes ({@link FrameProbe}): its
+ * layers draw without being drawn, and the group is redrawn on the next frame
+ * only if what they drew differs from what its image holds (see {@link ChangeCheck}).
+ *
  * <p>Refreshes are spread over frames: once enough groups refreshed in a frame,
  * another group that is merely due (not invalidated by a state change) waits
  * for the next frame, so the minimap, the vanilla HUD and the rest don't all
@@ -53,10 +57,12 @@ public final class HudCache {
 
     private static final class Group {
         final Refresher refresher = new Refresher();
+        final ChangeCheck changes = new ChangeCheck();
         final CaptureTarget target;
         final Resolution resolution;
         boolean seen;
         boolean refreshing;
+        boolean checking;
         int deferred;
 
         Group(String name, Limit limit) {
@@ -71,6 +77,11 @@ public final class HudCache {
 
         boolean live() {
             return refresher.mode() == RefreshMode.LIVE;
+        }
+
+        void release() {
+            target.release();
+            changes.reset();
         }
     }
 
@@ -92,6 +103,8 @@ public final class HudCache {
     private int refreshesThisFrame;
     private int leftBefore;
     private int rightBefore;
+    /** The group whose layer is being fingerprinted (checked or drawn into its image). */
+    private Group watched;
 
     private HudCache() {
     }
@@ -138,7 +151,7 @@ public final class HudCache {
         if (group == debug && !Minecraft.getInstance().getDebugOverlay().showDebugScreen()) {
             CaptureTarget.unbind(graphics);
             if (!group.seen) {
-                group.target.release(); // nothing to draw: don't keep a window-sized image around
+                group.release(); // nothing to draw: don't keep a window-sized image around
             }
             return false;
         }
@@ -147,9 +160,17 @@ public final class HudCache {
             drawOrder.add(group);
             long now = Util.getNanos();
             boolean valid = group.target.isValid(group.resolution);
-            group.refreshing = group.refresher.due(now, slowdown) || !valid;
-            if (group.refreshing && valid && !group.refresher.urgent() && overBudget(group)) {
-                group.refreshing = false; // another group took this frame: next frame
+            group.refreshing = false;
+            group.checking = false;
+            if (group.refresher.due(now, slowdown) || !valid) {
+                if (group.changes.check(valid, group.refresher)) {
+                    group.checking = true;
+                    group.refresher.refreshed(now);
+                } else if (valid && !group.refresher.urgent() && overBudget(group)) {
+                    group.changes.redraw(); // another group took this frame: next frame
+                } else {
+                    group.refreshing = true;
+                }
             }
             if (group.refreshing) {
                 group.deferred = 0;
@@ -157,6 +178,16 @@ public final class HudCache {
                 group.target.clear(graphics, group.resolution);
                 group.refresher.refreshed(now);
             }
+        }
+        if (group.checking) {
+            CaptureTarget.unbind(graphics);
+            graphics.flush();
+            FrameProbe.start(true);
+            watched = group;
+            heightDeltas.remove(layer);
+            leftBefore = gui.leftHeight;
+            rightBefore = gui.rightHeight;
+            return false;
         }
         if (!group.refreshing) {
             int[] delta = heightDeltas.get(layer);
@@ -168,6 +199,8 @@ public final class HudCache {
         }
         heightDeltas.remove(layer);
         group.target.bind(graphics);
+        FrameProbe.start(false);
+        watched = group;
         leftBefore = gui.leftHeight;
         rightBefore = gui.rightHeight;
         return false;
@@ -188,13 +221,15 @@ public final class HudCache {
     }
 
     /** After a layer drew: if it drew into an image, records the row height it claimed. */
-    public void afterLayer(ResourceLocation layer, Gui gui) {
+    public void afterLayer(ResourceLocation layer, GuiGraphics graphics, Gui gui) {
+        boolean wasCapturing = CaptureTarget.isCapturing();
+        stopWatching(graphics);
         if (CaptureTarget.checkBypassed()) {
             // what it drew went to the screen behind the image: from now on it is drawn live
             ModCompat.caught(layer.getNamespace(), layer.toString(), "HUD");
             groupOfLayer.clear();
         }
-        if (CaptureTarget.isCapturing()) {
+        if (wasCapturing) {
             int left = gui.leftHeight - leftBefore;
             int right = gui.rightHeight - rightBefore;
             if (left != 0 || right != 0) {
@@ -208,9 +243,23 @@ public final class HudCache {
         if (!active) {
             return;
         }
+        stopWatching(graphics);
         CaptureTarget.unbind(graphics);
         for (Group group : drawOrder) {
+            if (group.checking && group.changes.changed()) {
+                group.refresher.force();
+            } else if (group.refreshing) {
+                group.changes.captured();
+            }
             group.target.composite(graphics);
+        }
+    }
+
+    private void stopWatching(GuiGraphics graphics) {
+        if (watched != null) {
+            graphics.flush();
+            watched.changes.add(FrameProbe.stop());
+            watched = null;
         }
     }
 
@@ -253,14 +302,14 @@ public final class HudCache {
         ruledMods.clear();
         groupOfLayer.clear();
         heightDeltas.clear();
-        vanilla = add(new Group("HUD: vanilla", RetainUIConfig.VANILLA));
-        debug = add(new Group("HUD: F3", RetainUIConfig.DEBUG));
-        mods = add(new Group("HUD: mods", RetainUIConfig.MODS));
-        live = add(new Group("HUD: live", RefreshMode.LIVE, 1, Resolution.FULL));
+        vanilla = add(new Group("HUD/vanilla", RetainUIConfig.VANILLA));
+        debug = add(new Group("HUD/F3", RetainUIConfig.DEBUG));
+        mods = add(new Group("HUD/mods", RetainUIConfig.MODS));
+        live = add(new Group("HUD/live", RefreshMode.LIVE, 1, Resolution.FULL));
         for (String entry : RetainUIConfig.LAYER_RULES.get()) {
             LayerRule rule = LayerRule.parse(entry);
             if (rule != null) {
-                Group group = add(new Group("HUD: " + (rule.layer() != null ? rule.layer() : rule.namespace() + ":*"),
+                Group group = add(new Group("HUD/" + (rule.layer() != null ? rule.layer() : rule.namespace() + ":*"),
                         rule.mode(), rule.maxFps(), rule.resolution()));
                 if (rule.layer() != null) {
                     ruled.put(rule.layer(), group);
@@ -283,7 +332,7 @@ public final class HudCache {
 
     private void releaseAll() {
         for (Group group : groups) {
-            group.target.release();
+            group.release();
         }
     }
 }

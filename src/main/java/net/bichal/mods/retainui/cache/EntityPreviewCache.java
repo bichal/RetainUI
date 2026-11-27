@@ -44,7 +44,7 @@ public final class EntityPreviewCache {
     public static boolean begin(GuiGraphics graphics, int x1, int y1, int x2, int y2, float angleX, float angleY,
                                 LivingEntity entity) {
         OverlayCache cache = CACHES.computeIfAbsent(new Key(x1, y1, x2, y2, entity.getId()),
-                key -> new OverlayCache("Player preview", RetainUIConfig.ENTITY_PREVIEW));
+                key -> new OverlayCache("Screen/player preview", RetainUIConfig.ENTITY_PREVIEW));
         // the angles stand in for the mouse position: they change exactly when the preview turns
         boolean cached = cache.begin(graphics, Float.floatToIntBits(angleX), Float.floatToIntBits(angleY));
         if (!cached) {

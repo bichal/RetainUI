@@ -146,9 +146,9 @@ public final class ItemIconAtlas {
                 return false;
             }
             CELLS.put(key, cell);
-            DebugOverlay.redrawn("Item atlas: new icons");
+            DebugOverlay.redrawn("Item atlas/new icons");
         } else {
-            DebugOverlay.shown("Item atlas: new icons");
+            DebugOverlay.shown("Item atlas/new icons");
         }
         float z = 150 + (model.isGui3d() ? guiOffset : 0);
         float u0 = cell[0] / (float) SIZE;

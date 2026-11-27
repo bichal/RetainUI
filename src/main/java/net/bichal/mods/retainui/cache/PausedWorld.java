@@ -54,7 +54,7 @@ public final class PausedWorld {
             return false;
         }
         copy(frame, main);
-        DebugOverlay.shown("World (paused)");
+        DebugOverlay.shown("Paused/world");
         reusedFrame = ChangeTracker.frames();
         return true;
     }
@@ -75,7 +75,7 @@ public final class PausedWorld {
             main.bindWrite(true);
         }
         copy(main, frame);
-        DebugOverlay.redrawn("World (paused)");
+        DebugOverlay.redrawn("Paused/world");
         valid = true;
         seenState = ChangeTracker.state();
         lastRender = Util.getNanos();
