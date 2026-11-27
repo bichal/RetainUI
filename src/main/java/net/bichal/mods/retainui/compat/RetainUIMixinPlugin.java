@@ -26,12 +26,14 @@ public final class RetainUIMixinPlugin implements IMixinConfigPlugin {
     private boolean otherRenderer;
     private boolean jei;
     private boolean emi;
+    private boolean journeymap;
 
     @Override
     public void onLoad(String mixinPackage) {
         otherRenderer = RENDERERS.stream().anyMatch(RetainUIMixinPlugin::loaded);
         jei = loaded("jei");
         emi = loaded("emi");
+        journeymap = loaded("journeymap");
     }
 
     static boolean loaded(String modId) {
@@ -50,6 +52,9 @@ public final class RetainUIMixinPlugin implements IMixinConfigPlugin {
         }
         if (name.startsWith("Emi")) {
             return emi;
+        }
+        if (name.startsWith("Journeymap")) {
+            return journeymap;
         }
         return true;
     }

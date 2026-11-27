@@ -86,13 +86,15 @@ public final class RetainUIConfig {
         DEBUG = limit(builder, "debug", "The F3 debug screen.", RefreshMode.FRAME, 20);
         MODS = limit(builder, "mods", "Every other mod's HUD layer without a rule of its own.", RefreshMode.VIEW, 30);
         LAYER_RULES = builder
-                .comment("Per-layer rules, \"<layer id> <mode> [maxFps] [resolution]\": the layer gets an image",
-                        "and a limit of its own (or is drawn live). \"<mod id>:*\" puts all of a mod's layers in one",
-                        "image. Layers drawn live end up beneath the cached HUD.",
-                        "e.g. \"xaerohud:hud VIEW 30 HALF\", \"inventoryhud:* CHANGES\"")
+                .comment("Per-layer rules, \"<layer id> <mode> [maxFps] [resolution] [min=<minFps>] [nocheck]\": the",
+                        "layer gets an image and limits of its own (or is drawn live). \"<mod id>:*\" puts all of a",
+                        "mod's layers in one image. min= redraws it at least that many times per second; nocheck",
+                        "redraws it without checking for changes first. Layers drawn live end up beneath the",
+                        "cached HUD. With debugOverlay on, the config screen can also pick a HUD element on",
+                        "screen and edit its rule live. e.g. \"xaerohud:hud VIEW 60\", \"inventoryhud:* CHANGES\"")
                 .defineListAllowEmpty("layerRules",
                         List.of("minecraft:camera_overlays LIVE", "minecraft:crosshair LIVE", "inventoryhud:* CHANGES 60",
-                                "appleskin:* CHANGES 60"),
+                                "appleskin:* CHANGES 60", "xaerohud:hud VIEW 60", "journeymap:minimap VIEW 60"),
                         () -> "modid:layer TICK 20",
                         value -> value instanceof String s && LayerRule.parse(s) != null);
         builder.pop();
@@ -198,39 +200,89 @@ public final class RetainUIConfig {
     /**
      * A parsed {@link #LAYER_RULES} entry: for one layer, or ({@code layer} null)
      * for every layer of the mod {@code namespace}, which then share one image.
+     *
+     * <p>Written {@code "<layer id> <mode> [maxFps] [resolution] [min=<minFps>] [nocheck]"}:
+     * after the mode, a number is the most redraws per second, a resolution the image's
+     * size, {@code min=} the fewest redraws per second (0: none), and {@code nocheck}
+     * redraws without checking for changes first.
      */
     public record LayerRule(String namespace, @Nullable ResourceLocation layer, RefreshMode mode, int maxFps,
-                            Resolution resolution) {
+                            Resolution resolution, int minFps, boolean checks) {
 
+        public static final int DEFAULT_FPS = 30;
+
+        @Nullable
         public static LayerRule parse(String rule) {
             String[] parts = rule.trim().split("\\s+");
-            if (parts.length < 2 || parts.length > 4) {
+            if (parts.length < 2) {
                 return null;
             }
+            String target = parts[0];
             ResourceLocation layer = null;
             String namespace;
-            if (parts[0].endsWith(":*")) {
-                namespace = parts[0].substring(0, parts[0].length() - 2);
+            if (target.endsWith(":*")) {
+                namespace = target.substring(0, target.length() - 2);
                 if (!ResourceLocation.isValidNamespace(namespace) || namespace.isEmpty()) {
                     return null;
                 }
             } else {
-                layer = ResourceLocation.tryParse(parts[0]);
+                layer = ResourceLocation.tryParse(target);
                 if (layer == null) {
                     return null;
                 }
                 namespace = layer.getNamespace();
             }
+            RefreshMode mode;
             try {
-                RefreshMode mode = RefreshMode.valueOf(parts[1].toUpperCase(Locale.ROOT));
-                int fps = parts.length >= 3 ? Integer.parseInt(parts[2]) : 30;
-                Resolution resolution = parts.length == 4
-                        ? Resolution.valueOf(parts[3].toUpperCase(Locale.ROOT))
-                        : Resolution.FULL;
-                return fps < 1 ? null : new LayerRule(namespace, layer, mode, fps, resolution);
+                mode = RefreshMode.valueOf(parts[1].toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
                 return null;
             }
+            int fps = DEFAULT_FPS;
+            int minFps = 0;
+            boolean checks = true;
+            Resolution resolution = Resolution.FULL;
+            for (int i = 2; i < parts.length; i++) {
+                String part = parts[i].toLowerCase(Locale.ROOT);
+                try {
+                    if (part.equals("nocheck")) {
+                        checks = false;
+                    } else if (part.startsWith("min=")) {
+                        minFps = Integer.parseInt(part.substring(4));
+                    } else if (Character.isDigit(part.charAt(0))) {
+                        fps = Integer.parseInt(part);
+                    } else {
+                        resolution = Resolution.valueOf(part.toUpperCase(Locale.ROOT));
+                    }
+                } catch (IllegalArgumentException e) {
+                    return null;
+                }
+            }
+            if (fps < 1 || fps > 1000 || minFps < 0 || minFps > fps) {
+                return null;
+            }
+            return new LayerRule(namespace, layer, mode, fps, resolution, minFps, checks);
+        }
+
+        /** What the rule applies to: a layer id, or {@code "<mod id>:*"}. */
+        public String target() {
+            return layer != null ? layer.toString() : namespace + ":*";
+        }
+
+        /** The rule as written in the config. */
+        @Override
+        public String toString() {
+            StringBuilder text = new StringBuilder(target()).append(' ').append(mode).append(' ').append(maxFps);
+            if (resolution != Resolution.FULL) {
+                text.append(' ').append(resolution);
+            }
+            if (minFps > 0) {
+                text.append(" min=").append(minFps);
+            }
+            if (!checks) {
+                text.append(" nocheck");
+            }
+            return text.toString();
         }
     }
 

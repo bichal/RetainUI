@@ -2,12 +2,12 @@ package net.bichal.mods.retainui;
 
 import net.bichal.mods.retainui.config.RetainUIConfig;
 import net.bichal.mods.retainui.event.ClientEvents;
+import net.bichal.mods.retainui.tuning.ConfigScreens;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 /**
@@ -23,7 +23,7 @@ public final class RetainUI {
 
     public RetainUI(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, RetainUIConfig.SPEC);
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigScreens::create);
         modBus.addListener(ClientEvents::onRegisterReloadListeners);
         modBus.addListener(ClientEvents::onRegisterGuiLayers);
     }

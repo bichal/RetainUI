@@ -110,6 +110,11 @@ public final class FrameProbe {
      * drawing into its own, the item atlas filling a cell. That drawing is let through
      * untouched, and what it shows later through its texture can't be fingerprinted.
      */
+    /** True while drawing goes to a framebuffer of its own rather than the screen or an image of a cache. */
+    static boolean isOffscreen() {
+        return offscreen;
+    }
+
     public static void offscreen(boolean elsewhere) {
         if (elsewhere && !offscreen && active) {
             isVolatile = true;

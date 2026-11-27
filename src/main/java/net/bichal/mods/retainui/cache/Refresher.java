@@ -20,6 +20,8 @@ final class Refresher {
 
     private RefreshMode mode = RefreshMode.TICK;
     private int maxFps = 60;
+    private int minFps;
+    private boolean floorReached;
     private long lastNanos;
     private long lastFrame;
     private long seenState = -1;
@@ -29,9 +31,20 @@ final class Refresher {
     private boolean forced = true;
 
     void configure(RefreshMode mode, int maxFps) {
+        configure(mode, maxFps, 0);
+    }
+
+    /** {@code minFps}: redraw at least this often whatever the mode says (0: no floor). */
+    void configure(RefreshMode mode, int maxFps, int minFps) {
         this.mode = mode;
         this.maxFps = Math.max(1, maxFps);
+        this.minFps = Math.max(0, Math.min(minFps, this.maxFps));
         forced = true;
+    }
+
+    /** True if the last {@link #due} was only because the image reached its fewest redraws per second. */
+    boolean floorReached() {
+        return floorReached;
     }
 
     RefreshMode mode() {
@@ -65,6 +78,11 @@ final class Refresher {
         if (!stale && !frozen && mode == RefreshMode.CHANGES && HudState.animating()) {
             stale = true;
             animation = true;
+        }
+        floorReached = false;
+        if (!stale && !frozen && minFps > 0 && now - lastNanos >= 1_000_000_000L / minFps) {
+            floorReached = true;
+            return true; // the floor is below the limit: no need to pace it
         }
         if (!stale) {
             return false;

@@ -11,6 +11,8 @@ import net.bichal.mods.retainui.cache.MenuBackdrop;
 import net.bichal.mods.retainui.cache.PausedWorld;
 import net.bichal.mods.retainui.cache.ScreenCache;
 import net.bichal.mods.retainui.cache.SlotGridCache;
+import net.bichal.mods.retainui.tuning.ConfigScreens;
+import net.bichal.mods.retainui.tuning.TuningScreen;
 import net.bichal.mods.retainui.hud.HudGates;
 import net.bichal.mods.retainui.render.RetainUIRenderer;
 import net.minecraft.client.Minecraft;
@@ -46,9 +48,11 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * number, effects, chat...) still renders on top of them, as it would over the
  * vanilla rows.
  *
- * <p>The handlers run last on the way in and first on the way out, so the
+ * <p>The layer handlers run last on the way in and first on the way out, so the
  * {@link HudCache} only sees layers no other mod cancelled, and its image is
- * on screen before other mods draw on {@code RenderGuiEvent.Post}.
+ * on screen before other mods draw on {@code RenderGuiEvent.Post}. The frame
+ * starts first, so drawing other mods wrap as a layer of their own from
+ * {@code RenderGuiEvent.Pre} (JourneyMap's minimap) is part of it.
  */
 @EventBusSubscriber(modid = RetainUI.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
@@ -61,12 +65,19 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
+        ConfigScreens.onInit(event);
+    }
+
+    @SubscribeEvent
     public static void onFrameStart(RenderFrameEvent.Pre event) {
+        TuningScreen.restore();
         ChangeTracker.onFrame();
     }
 
     @SubscribeEvent
     public static void onFrameEnd(RenderFrameEvent.Post event) {
+        TuningScreen.restore();
         FrameProbe.endFrame();
         DebugOverlay.drawLegend();
     }
@@ -103,9 +114,22 @@ public final class ClientEvents {
         ScreenCache.release();
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onGuiStart(RenderGuiEvent.Pre event) {
+        TuningScreen.hideForHud();
         HudCache.get().beginFrame();
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onGuiCancelled(RenderGuiEvent.Pre event) {
+        if (event.isCanceled()) {
+            TuningScreen.restore(); // no HUD this frame: the screen must still draw
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onGuiDone(RenderGuiEvent.Post event) {
+        TuningScreen.restore();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

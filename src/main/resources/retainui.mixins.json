@@ -18,6 +18,8 @@
     "GuiGraphicsMixin",
     "InventoryScreenMixin",
     "JeiGuiEventHandlerMixin",
+    "JourneymapHudOverlayMixin",
+    "OptionsSubScreenAccessor",
     "ScreenAccessor",
     "ScreenMixin",
     "VertexBufferMixin"

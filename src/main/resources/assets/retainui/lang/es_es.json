@@ -76,5 +76,22 @@
   "retainui.configuration.checkChanges": "Comprobar cambios",
   "retainui.configuration.checkChanges.tooltip": "Antes de redibujar un grupo del HUD o el panel, los widgets, las etiquetas, la vista previa de la entidad o la superposición de JEI/EMI de una pantalla, se ejecuta su dibujo sin dibujarlo y se compara con la imagen guardada: solo se redibuja si algo ha cambiado.",
   "retainui.configuration.debugOverlay": "Modo debug",
-  "retainui.configuration.debugOverlay.tooltip": "Muestra lo que redibujan las cachés: cada imagen destella con su propia forma al redibujarse (en blanco; en amarillo o rojo si se redibuja a menudo), y una lista arriba a la izquierda da los redibujados por segundo de cada una, agrupadas en HUD, Screen y Paused."
+  "retainui.configuration.debugOverlay.tooltip": "Muestra lo que redibujan las cachés: cada imagen destella con su propia forma al redibujarse (en blanco; en amarillo o rojo si se redibuja a menudo), y una lista arriba a la izquierda da los redibujados por segundo de cada una, agrupadas en HUD, Screen y Paused.",
+  "retainui.tuning.pick": "Elegir un elemento del HUD",
+  "retainui.tuning.pick.hint": "Haz clic en un elemento del HUD para ajustar su refresco · Esc para volver",
+  "retainui.tuning.pick.button": "Elegir elemento",
+  "retainui.tuning.pick.button.tooltip": "Cierra esta pantalla: luego haz clic en un elemento del HUD (un minimapa, una barra de estado...) para ajustar en vivo cuántas veces se redibuja.",
+  "retainui.tuning.pick.button.no_world": "Entra antes en un mundo: el elemento del HUD se elige en pantalla.",
+  "retainui.tuning.rule": "Refresco: %s",
+  "retainui.tuning.rule.element": "Este elemento",
+  "retainui.tuning.rule.mod": "Todo %s",
+  "retainui.tuning.rule.applies": "Se aplica a",
+  "retainui.tuning.rule.mode": "Modo",
+  "retainui.tuning.rule.max": "Máximo por segundo",
+  "retainui.tuning.rule.min": "Mínimo por segundo",
+  "retainui.tuning.rule.resolution": "Tamaño de imagen",
+  "retainui.tuning.rule.checks": "Comprobar cambios",
+  "retainui.tuning.rule.remove": "Quitar regla",
+  "retainui.tuning.rule.bad_max": "Máximo por segundo: de 1 a 1000",
+  "retainui.tuning.rule.bad_min": "El mínimo no puede superar al máximo"
 }

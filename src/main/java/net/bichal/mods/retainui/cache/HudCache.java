@@ -53,6 +53,8 @@ public final class HudCache {
 
     private static final HudCache INSTANCE = new HudCache();
     private static final int MAX_DEFERRED_FRAMES = 3;
+    /** JourneyMap's minimap, drawn from HUD events rather than a layer: cached as this layer. */
+    public static final ResourceLocation JOURNEYMAP_MINIMAP = ResourceLocation.fromNamespaceAndPath("journeymap", "minimap");
     private static final ResourceLocation OWN_ROWS = ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "hud_rows");
 
     private static final class Group {
@@ -66,12 +68,13 @@ public final class HudCache {
         int deferred;
 
         Group(String name, Limit limit) {
-            this(name, limit.mode().get(), limit.maxFps().get(), limit.resolution().get());
+            this(name, limit.mode().get(), limit.maxFps().get(), limit.resolution().get(), 0, true);
         }
 
-        Group(String name, RefreshMode mode, int maxFps, Resolution resolution) {
+        Group(String name, RefreshMode mode, int maxFps, Resolution resolution, int minFps, boolean checks) {
             target = new CaptureTarget(name);
-            refresher.configure(mode, maxFps);
+            refresher.configure(mode, maxFps, minFps);
+            changes.enable(checks);
             this.resolution = resolution;
         }
 
@@ -120,6 +123,7 @@ public final class HudCache {
 
     /** Start of the GUI pass. */
     public void beginFrame() {
+        HudPicker.beginFrame();
         active = RetainUIConfig.HUD_CACHE.get() && ModCompat.guiCachesEnabled();
         if (!active) {
             releaseAll();
@@ -140,6 +144,13 @@ public final class HudCache {
      * its group's image is reused this frame.
      */
     public boolean beforeLayer(ResourceLocation layer, GuiGraphics graphics, Gui gui) {
+        if (HudPicker.picking()) {
+            // picking a layer on screen: every layer is drawn as is, and measured
+            CaptureTarget.unbind(graphics);
+            graphics.flush();
+            HudPicker.beginLayer(layer);
+            return false;
+        }
         if (!active) {
             return false;
         }
@@ -222,6 +233,11 @@ public final class HudCache {
 
     /** After a layer drew: if it drew into an image, records the row height it claimed. */
     public void afterLayer(ResourceLocation layer, GuiGraphics graphics, Gui gui) {
+        if (HudPicker.picking()) {
+            graphics.flush();
+            HudPicker.endLayer();
+            return;
+        }
         boolean wasCapturing = CaptureTarget.isCapturing();
         stopWatching(graphics);
         if (CaptureTarget.checkBypassed()) {
@@ -236,6 +252,9 @@ public final class HudCache {
                 heightDeltas.put(layer, new int[]{left, right});
             }
         }
+        // back to the screen: what other mods draw between layers (JourneyMap's minimap,
+        // waypoint labels) must not land in this layer's image
+        CaptureTarget.unbind(graphics);
     }
 
     /** End of the GUI pass: back to the screen, then every image in layer order. */
@@ -305,12 +324,12 @@ public final class HudCache {
         vanilla = add(new Group("HUD/vanilla", RetainUIConfig.VANILLA));
         debug = add(new Group("HUD/F3", RetainUIConfig.DEBUG));
         mods = add(new Group("HUD/mods", RetainUIConfig.MODS));
-        live = add(new Group("HUD/live", RefreshMode.LIVE, 1, Resolution.FULL));
+        live = add(new Group("HUD/live", RefreshMode.LIVE, 1, Resolution.FULL, 0, true));
         for (String entry : RetainUIConfig.LAYER_RULES.get()) {
             LayerRule rule = LayerRule.parse(entry);
             if (rule != null) {
                 Group group = add(new Group("HUD/" + (rule.layer() != null ? rule.layer() : rule.namespace() + ":*"),
-                        rule.mode(), rule.maxFps(), rule.resolution()));
+                        rule.mode(), rule.maxFps(), rule.resolution(), rule.minFps(), rule.checks()));
                 if (rule.layer() != null) {
                     ruled.put(rule.layer(), group);
                 } else {
