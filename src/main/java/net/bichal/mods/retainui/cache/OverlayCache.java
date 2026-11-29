@@ -22,7 +22,10 @@ import java.util.List;
  * checked ({@link FrameProbe}): its drawing runs without being drawn and is
  * compared with what went into the image. Only if it differs is the image
  * redrawn, on the next frame (the image on hand is shown meanwhile); see
- * {@link ChangeCheck} for when it is redrawn without checking.
+ * {@link ChangeCheck} for when it is redrawn without checking. In the
+ * {@link RefreshMode#STATIC} mode, an animated texture's next frame is not a
+ * change: the image doesn't follow time, so the mouse moving must not redraw
+ * it only because a sprite in it (a magma block in JEI's bookmarks) moved on.
  */
 public final class OverlayCache {
 
@@ -99,13 +102,13 @@ public final class OverlayCache {
             refresher.refreshed(now);
             if (check) {
                 graphics.flush();
-                FrameProbe.start(true);
+                FrameProbe.start(true, mode != RefreshMode.STATIC);
                 phase = 2;
                 return false;
             }
             target.clear(graphics, Resolution.FULL);
             target.bind(graphics);
-            FrameProbe.start(false);
+            FrameProbe.start(false, mode != RefreshMode.STATIC);
             phase = 1;
             return false;
         }

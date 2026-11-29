@@ -26,11 +26,15 @@ import java.nio.ByteOrder;
  * fingerprint includes how many times the part of its texture it samples was
  * uploaded, so an animated sprite (lava, a magma block in an item list) or a
  * texture filled at runtime (a map, a skin) counts as a change where it is
- * used, and nowhere else on the same atlas.
+ * used, and nowhere else on the same atlas. An image that is only redrawn on
+ * input ({@link RefreshMode#STATIC}) can leave them out: it doesn't follow
+ * time, so a sprite's next frame is no reason to redraw it.
  *
- * <p>What a fingerprint can't see makes it <i>volatile</i>: drawing into a
- * framebuffer of its own (a minimap, then shown from its texture), or drawing
- * a vertex buffer kept from earlier frames (whose contents aren't submitted).
+ * <p>A vertex buffer kept from earlier frames is fingerprinted by which upload
+ * last filled it (each upload counts as new contents), and the matrices and shader it is
+ * drawn with. What a fingerprint can't see makes it <i>volatile</i>: drawing into a
+ * framebuffer of its own (a minimap, then shown from its texture), or a vertex
+ * buffer drawn some other way than {@code drawWithShader}.
  * A volatile image is redrawn whenever its refresh mode calls for it, as
  * without probes.
  *
@@ -64,6 +68,8 @@ public final class FrameProbe {
     private static boolean immediate;
     private static long hash;
     private static boolean isVolatile;
+    private static boolean followUploads;
+    private static long uploads;
 
     private static final Int2ObjectOpenHashMap<Uploads> TEXTURES = new Int2ObjectOpenHashMap<>();
     private static final int[] boundTextures = new int[MAX_UNITS];
@@ -74,7 +80,13 @@ public final class FrameProbe {
 
     /** Starts fingerprinting; {@code drop} also keeps the batches from being drawn (a probe). */
     static void start(boolean drop) {
+        start(drop, true);
+    }
+
+    /** As {@link #start(boolean)}; {@code uploads}: false to leave out what was uploaded into the textures sampled. */
+    static void start(boolean drop, boolean uploads) {
         active = true;
+        followUploads = uploads;
         dropping = drop;
         immediate = false;
         hash = 0x9E3779B97F4A7C15L;
@@ -143,7 +155,9 @@ public final class FrameProbe {
         for (int i = 0; i < 3; i++) {
             mix(RenderSystem.getShaderTexture(i));
         }
-        mixUploads(vertices, format, state);
+        if (followUploads) {
+            mixUploads(vertices, format, state);
+        }
         for (float f : RenderSystem.getShaderColor()) {
             mix(Float.floatToIntBits(f));
         }
@@ -165,6 +179,57 @@ public final class FrameProbe {
     /** After a batch that was drawn. */
     public static void afterBatch() {
         immediate = false;
+    }
+
+    /**
+     * A vertex buffer was given new contents ({@code VertexBuffer#upload}): returns a number
+     * that stands for them, kept with the buffer so drawing it later can be fingerprinted (see
+     * {@link #onBufferDraw(long, Matrix4f, Matrix4f, Object)}). Every upload gets a new one,
+     * so nothing is read from the vertices (world chunks are uploaded this way too).
+     */
+    public static long uploaded() {
+        return ++uploads;
+    }
+
+    /** True if a vertex buffer drawn now would be fingerprinted: not a batch already seen in {@link #onBatch}. */
+    public static boolean watchesBuffer() {
+        return watching() && !immediate;
+    }
+
+    /**
+     * A vertex buffer whose contents are known (their fingerprint at upload) is drawn with
+     * these matrices and shader: fingerprints it as a batch, so a mod that keeps its drawing
+     * in vertex buffers (EMI's sidebars) can still be checked. Returns true to drop it.
+     */
+    public static boolean onBufferDraw(long contents, Matrix4f modelView, Matrix4f projection, Object shader) {
+        if (!watchesBuffer()) {
+            return false;
+        }
+        mix(contents);
+        mix(System.identityHashCode(shader));
+        for (int i = 0; i < 3; i++) {
+            int texture = RenderSystem.getShaderTexture(i);
+            mix(texture);
+            Uploads uploads = followUploads ? TEXTURES.get(texture) : null;
+            if (uploads != null) {
+                mix(uploads.total); // the quads' UVs are out of reach: any upload counts
+            }
+        }
+        for (float f : RenderSystem.getShaderColor()) {
+            mix(Float.floatToIntBits(f));
+        }
+        mix(CaptureTarget.scissorTest() ? 1 : 0);
+        for (int v : CaptureTarget.scissorBox()) {
+            mix(v);
+        }
+        mixMatrix(modelView);
+        mixMatrix(projection);
+        mixMatrix(RenderSystem.getTextureMatrix());
+        if (dropping) {
+            return true;
+        }
+        immediate = true; // the draw() inside is this one
+        return false;
     }
 
     /** A vertex buffer is drawn: unless it is the batch above, its contents are unseen. Returns true to drop it. */
