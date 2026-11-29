@@ -9,9 +9,9 @@ import net.bichal.mods.retainui.config.RetainUIConfig;
  * <p>An image is redrawn without checking when it is missing, after a state
  * change or a requested redraw, when a check found a change, when it holds
  * drawing that can't be compared, or when it is due only because it reached
- * its fewest redraws per second (which stand for changes a check can't see). One whose checks keep finding changes (an
+ * its fewest redraws per second (which stand for changes a check can't see). One whose checks find changes twice in a row (an
  * animation) skips them for a while, longer each time, until a check finds it
- * unchanged.
+ * unchanged; a single change (a blinking cursor) only redraws it once.
  *
  * <p>The drawing of one image may come in parts (the HUD layers of a group):
  * each part's fingerprint is {@link #add added}, and the whole is compared once
@@ -64,7 +64,7 @@ final class ChangeCheck {
         }
         redraw = true;
         changedChecks++;
-        unchecked = Math.min(MAX_UNCHECKED, (1 << Math.min(changedChecks, 5)) - 1);
+        unchecked = Math.min(MAX_UNCHECKED, (1 << Math.min(changedChecks - 1, 5)) - 1);
         return true;
     }
 

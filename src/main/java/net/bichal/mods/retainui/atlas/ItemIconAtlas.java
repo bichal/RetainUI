@@ -73,6 +73,8 @@ public final class ItemIconAtlas {
     private static int perRow;
     private static int next;
     private static boolean drawingIntoAtlas;
+    /** Icons queued in the GUI's buffers and not drawn yet. */
+    private static boolean queued;
     private static List<? extends String> excludeSource = List.of();
     private static java.util.Set<String> exclude = java.util.Set.of();
 
@@ -160,13 +162,27 @@ public final class ItemIconAtlas {
         buffer.addVertex(pose, x, y + 16, z).setUv(u0, vBottom);
         buffer.addVertex(pose, x + 16, y + 16, z).setUv(u1, vBottom);
         buffer.addVertex(pose, x + 16, y, z).setUv(u1, vTop);
+        queued = true;
         return true;
+    }
+
+    /**
+     * Draws the icons queued so far. Vanilla draws each item at once, so a screen may change
+     * the scissor box right after drawing items (the advancement tree's window, a scrolled
+     * list) without flushing: the icons queued inside it must be drawn before that.
+     */
+    public static void flushQueued() {
+        if (queued) {
+            queued = false;
+            Minecraft.getInstance().renderBuffers().bufferSource().endBatch(ICONS);
+        }
     }
 
     /** Draws the item into its cell, exactly as the game would draw it at (0, 0). */
     private static boolean drawIntoAtlas(GuiGraphics graphics, @Nullable LivingEntity entity, @Nullable Level level,
                                          ItemStack stack, int seed, int[] cell) {
         graphics.flush();
+        queued = false;
         Minecraft mc = Minecraft.getInstance();
         int windowWidth = mc.getWindow().getWidth();
         int windowHeight = mc.getWindow().getHeight();

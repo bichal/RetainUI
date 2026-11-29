@@ -6,6 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.ItemModelShaper;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.inventory.Slot;
@@ -25,8 +26,9 @@ import java.util.Map;
  * input; on every other frame the image is drawn instead. Slots holding an
  * item that animates (enchantment glint, cooldown, compass, animated texture)
  * stay out of the image and are drawn over it every frame, so they don't keep
- * the whole grid redrawing. Once per idle interval the grid is redrawn anyway,
- * for items drawn by code of their own.
+ * the whole grid redrawing. While a slot holds an item drawn by code of its own
+ * (a chest, a shield, a banner), the grid is also redrawn once per idle interval,
+ * since such an item may change without its stack changing.
  *
  * <p>The hovered slot's highlight stays live: it is drawn after the image,
  * on top of the item, as vanilla does. While items are being dragged across
@@ -47,6 +49,8 @@ public final class SlotGridCache {
 
     private static AbstractContainerScreen<?> screen;
     private static int fingerprint;
+    /** True if a slot holds an item drawn by code of its own, which the fingerprint can't see change. */
+    private static boolean drawnByCode;
     private static long lastRefresh;
     private static boolean inFrame;
     /** True while this frame's slots are skipped because the image is reused. */
@@ -75,6 +79,7 @@ public final class SlotGridCache {
             configuredFps = maxFps;
             // CHANGES is this class's own fingerprint below; the refresher only paces it
             REFRESHER.configure(mode == RefreshMode.CHANGES ? RefreshMode.STATIC : mode, maxFps);
+            REFRESHER.followInput(mode != RefreshMode.CHANGES); // the fingerprint already sees what input changes
         }
         if (mode == RefreshMode.LIVE || live || CaptureTarget.isCapturing() || !ModCompat.allowed(current)) {
             TARGET.release();
@@ -89,7 +94,7 @@ public final class SlotGridCache {
         if (mode == RefreshMode.CHANGES) {
             scan(current);
             int idle = RetainUIConfig.IDLE_REFRESH_SECONDS.get();
-            if (idle > 0 && now - lastRefresh >= idle * 1_000_000_000L) {
+            if (idle > 0 && drawnByCode && now - lastRefresh >= idle * 1_000_000_000L) {
                 REFRESHER.force(); // items drawn by code of their own may change unseen
             }
         }
@@ -200,6 +205,8 @@ public final class SlotGridCache {
     /** Updates the fingerprint of the grid's contents. */
     private static void scan(AbstractContainerScreen<?> current) {
         int h = 31 * current.getGuiLeft() + current.getGuiTop();
+        boolean byCode = false;
+        ItemModelShaper models = Minecraft.getInstance().getItemRenderer().getItemModelShaper();
         List<Slot> slots = current.getMenu().slots;
         for (int i = 0; i < slots.size(); i++) {
             Slot slot = slots.get(i);
@@ -215,7 +222,9 @@ public final class SlotGridCache {
             }
             h = 31 * h + ItemStack.hashItemAndComponents(stack);
             h = 31 * h + stack.getCount();
+            byCode = byCode || models.getItemModel(stack).isCustomRenderer();
         }
+        drawnByCode = byCode;
         if (h != fingerprint) {
             fingerprint = h;
             REFRESHER.force();

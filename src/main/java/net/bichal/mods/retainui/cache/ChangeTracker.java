@@ -15,6 +15,7 @@ public final class ChangeTracker {
     private static long camera;
     private static long frames;
     private static long content;
+    private static long input;
     private static int displayHz = 60;
     private static long displayHzRead = Long.MIN_VALUE / 2;
 
@@ -43,6 +44,10 @@ public final class ChangeTracker {
 
     static long content() {
         return content;
+    }
+
+    static long input() {
+        return input;
     }
 
     /**
@@ -98,9 +103,13 @@ public final class ChangeTracker {
         }
     }
 
-    /** A key, mouse button or scroll input: anything on screen may react to it. */
+    /**
+     * A key, mouse button or scroll input: anything on screen may react to it, so every
+     * image is due, but checked for changes like any other (see {@link ChangeCheck}): only
+     * what the input actually changed is redrawn, not every image of the HUD and the screen.
+     */
     public static void onInput() {
-        state++;
+        input++;
     }
 
     /** Config change, resource reload: every image is stale. */

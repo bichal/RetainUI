@@ -28,7 +28,9 @@ final class Refresher {
     private long seenTicks = -1;
     private long seenCamera = -1;
     private long seenContent = -1;
+    private long seenInput = -1;
     private boolean forced = true;
+    private boolean followsInput = true;
 
     void configure(RefreshMode mode, int maxFps) {
         configure(mode, maxFps, 0);
@@ -40,6 +42,14 @@ final class Refresher {
         this.maxFps = Math.max(1, maxFps);
         this.minFps = Math.max(0, Math.min(minFps, this.maxFps));
         forced = true;
+    }
+
+    /**
+     * Whether input (a click, a key) makes the image stale. Off for an image whose owner
+     * already tells what the input changed in it, so input alone doesn't redraw it.
+     */
+    void followInput(boolean follow) {
+        followsInput = follow;
     }
 
     /** True if the last {@link #due} was only because the image reached its fewest redraws per second. */
@@ -56,9 +66,9 @@ final class Refresher {
         forced = true;
     }
 
-    /** True if the image is stale for a reason that must not wait a frame: a state change or a forced refresh. */
+    /** True if the image is stale for a reason that must not wait a frame: a state change, input or a forced refresh. */
     boolean urgent() {
-        return forced || ChangeTracker.state() != seenState;
+        return forced || ChangeTracker.state() != seenState || followsInput && ChangeTracker.input() != seenInput;
     }
 
     /** True if something changed that redraws every image (a resize, a resource reload, a forced redraw). */
@@ -72,6 +82,7 @@ final class Refresher {
         boolean stale = forced
                 || ChangeTracker.state() != seenState
                 || !frozen && (mode == RefreshMode.FRAME
+                || followsInput && ChangeTracker.input() != seenInput
                 || mode.followsTicks() && ChangeTracker.ticks() != seenTicks
                 || mode.followsCamera() && ChangeTracker.camera() != seenCamera
                 || mode == RefreshMode.CHANGES && (ChangeTracker.content() != seenContent || idleExpired(now)));
@@ -109,6 +120,7 @@ final class Refresher {
         seenTicks = ChangeTracker.ticks();
         seenCamera = ChangeTracker.camera();
         seenContent = ChangeTracker.content();
+        seenInput = ChangeTracker.input();
         forced = false;
     }
 

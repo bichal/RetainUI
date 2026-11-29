@@ -1,6 +1,7 @@
 package net.bichal.mods.retainui.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import net.bichal.mods.retainui.atlas.ItemIconAtlas;
 import net.bichal.mods.retainui.cache.CaptureTarget;
 import net.bichal.mods.retainui.cache.FrameProbe;
 import org.jetbrains.annotations.Nullable;
@@ -33,6 +34,8 @@ import static org.lwjgl.opengl.GL30.GL_FRAMEBUFFER;
  *   <li>viewports and scissor boxes, which GUI code gives in window pixels, are
  *       scaled to a smaller-than-window image while it is the one drawn to.</li>
  * </ul>
+ * Item icons still queued from the atlas are drawn before the scissor changes, so they are
+ * clipped by the box they were queued under (as vanilla, which draws each item at once).
  * It also tells {@link FrameProbe} which texture each upload goes into, and the image
  * bound when a vertex array is bound outside a measured batch (see {@link CaptureTarget#onBatch}).
  */
@@ -96,6 +99,7 @@ public abstract class GlStateManagerMixin {
     @Inject(method = "_scissorBox", at = @At("HEAD"), cancellable = true)
     private static void retainui$scaleScissor(int x, int y, int width, int height, CallbackInfo ci) {
         if (!retainui$scaling) {
+            ItemIconAtlas.flushQueued();
             CaptureTarget.recordScissorBox(x, y, width, height);
         }
         if (!retainui$scaling && CaptureTarget.isScaling()) {
@@ -113,11 +117,13 @@ public abstract class GlStateManagerMixin {
 
     @Inject(method = "_enableScissorTest", at = @At("HEAD"))
     private static void retainui$scissorOn(CallbackInfo ci) {
+        ItemIconAtlas.flushQueued();
         CaptureTarget.recordScissorTest(true);
     }
 
     @Inject(method = "_disableScissorTest", at = @At("HEAD"))
     private static void retainui$scissorOff(CallbackInfo ci) {
+        ItemIconAtlas.flushQueued();
         CaptureTarget.recordScissorTest(false);
     }
 

@@ -296,11 +296,9 @@ public final class CaptureTarget {
             maxZ = Math.max(maxZ, z);
         }
         RenderSystem.getProjectionMatrix().mul(RenderSystem.getModelViewMatrix(), transform);
-        int imageWidth = image.target.width;
         int imageHeight = image.target.height;
-        Window window = Minecraft.getInstance().getWindow();
-        float toGuiX = (float) window.getGuiScaledWidth() / imageWidth;
-        float toGuiY = (float) window.getGuiScaledHeight() / imageHeight;
+        // an image pixel is `divisor` window pixels, a GUI pixel `scale` of them
+        float toGui = (float) (image.divisor / Minecraft.getInstance().getWindow().getGuiScale());
         int vx = GlStateManager.Viewport.x();
         int vy = GlStateManager.Viewport.y();
         int vw = GlStateManager.Viewport.width();
@@ -316,8 +314,8 @@ public final class CaptureTarget {
             // clip space -> the image's pixels (the viewport's y runs up) -> GUI pixels
             float px = vx + (corner.x / corner.w + 1f) * 0.5f * vw;
             float py = imageHeight - (vy + (corner.y / corner.w + 1f) * 0.5f * vh);
-            float gx = px * toGuiX;
-            float gy = py * toGuiY;
+            float gx = px * toGui;
+            float gy = py * toGui;
             box[0] = Math.min(box[0], gx);
             box[1] = Math.min(box[1], gy);
             box[2] = Math.max(box[2], gx);
@@ -412,9 +410,16 @@ public final class CaptureTarget {
                 return; // all of it off screen
             }
         }
-        float u1 = x1 / w, u2 = x2 / w;
+        // The image is the window's pixels (or 1/divisor of them), and the GUI's size is
+        // the window's divided by its scale, rounded up: GUI coordinates are mapped through
+        // the scale, not through the GUI's size, or a window whose size isn't a multiple of
+        // the scale would have its image stretched by up to a pixel or more.
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        float perGuiX = (float) (scale / divisor / target.width);
+        float perGuiY = (float) (scale / divisor / target.height);
+        float u1 = x1 * perGuiX, u2 = x2 * perGuiX;
         // the image's rows run bottom-up, so the screen's top samples v = 1
-        float v1 = 1f - y1 / h, v2 = 1f - y2 / h;
+        float v1 = 1f - y1 * perGuiY, v2 = 1f - y2 * perGuiY;
         float qx1 = x1, qy1 = y1, qx2 = x2, qy2 = y2;
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
