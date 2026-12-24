@@ -10,23 +10,27 @@ group = "net.bichal.mods"
 package = "net.bichal.mods.retainui"
 version = "0.1.0"
 authors = "Bichal"
-description = "Replaces vanilla immediate-mode HUD/Screen rendering with persistent Stasis API retained-mode widgets."
-side = "BOTH"
+description = "Draws the HUD once per tick and repeats it from video memory in the frames between. It looks exactly the same. Client-side only."
+side = "CLIENT"
 issues = "https://github.com/bichal/RetainUI/issues"
 banner = ""
 
-# Releases and descriptions (bichal-build-logic/publishing). README.md is the
-# description on GitHub, Modrinth and CurseForge. Add modrinth_id /
-# curseforge_id once the projects exist; until then releases go to GitHub only.
+# Resolved from mavenLocal() first (publishToMavenLocal in StasisAPI), then from `maven`.
 [depends_on.stasis]
 version = "0.1.0"
 version_range = "[0.1.0,)"
 artifact = "net.bichal.mods:stasis-{mc}"
 maven = "https://bichal.github.io/StasisAPI/maven"
+repo = "bichal/StasisAPI"
+# 0.1.0 is not released yet: CI builds Stasis's main branch. Remove this line once it is.
+ci_build_from_source = true
 
+# Releases and descriptions (bichal-build-logic/publishing). README.md is the
+# description on GitHub, Modrinth and CurseForge. Add modrinth_id /
+# curseforge_id once the projects exist; until then releases go to GitHub only.
 [publish]
 client_side = "required"
-server_side = "required"
+server_side = "unsupported"
 
 [stonecutter]
 versions = ["1.21.1"]

@@ -12,24 +12,26 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
+# Client-only: servers never have it, so the server list should not flag it.
+displayTest = "IGNORE_ALL_VERSION"
 
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
 versionRange = "${neo_version_range}"
 ordering = "NONE"
-side = "BOTH"
+side = "CLIENT"
 
 [[dependencies."${mod_id}"]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
-side = "BOTH"
+side = "CLIENT"
 
 [[dependencies."${mod_id}"]]
 modId = "stasis"
 type = "required"
-versionRange = "[0.1.0,)"
+versionRange = "${stasis_version_range}"
 ordering = "AFTER"
-side = "BOTH"
+side = "CLIENT"

@@ -1,42 +1,40 @@
 package net.bichal.mods.retainui.render;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
-import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Opt-in registry mapping a container screen class to a Stasis-baked
- * background renderer. {@code AbstractContainerScreenMixin} only cancels
- * vanilla's {@code renderBg} for a screen class registered here — every other
- * container screen (vanilla ones not yet ported, and any third-party screen)
- * keeps rendering exactly as before. This is deliberately empty at ship time:
- * wiring every vanilla menu type (chest, furnace, crafting table, anvil, ...)
- * each with its own distinct panel texture/slot layout is substantial, mostly
- * mechanical follow-up work, not an architectural gap — the mechanism below is
- * what the spec's "container screens" requirement actually needed, and it is
- * complete; populating it per screen class is the next phase.
+ * Backgrounds for container screens in place of their own {@code renderBg}, by the exact class of the screen. None is
+ * registered by RetainUI: vanilla's are one or two quads, which there is nothing to gain from repeating.
  */
 public final class ContainerScreenBridge {
 
-    private static final Map<Class<?>, Consumer<AbstractContainerScreen<?>>> BACKGROUNDS = new IdentityHashMap<>();
+    /** Draws what {@code renderBg} would, with what it is given. A Stasis {@code Recording} makes it cheap to repeat. */
+    @FunctionalInterface
+    public interface Background<T extends AbstractContainerScreen<?>> {
+        void render(T screen, GuiGraphics graphics, float partialTick, int mouseX, int mouseY);
+    }
+
+    private static final Map<Class<?>, Background<AbstractContainerScreen<?>>> BACKGROUNDS = new ConcurrentHashMap<>();
 
     private ContainerScreenBridge() {
     }
 
-    public static <T extends AbstractContainerScreen<?>> void register(Class<T> screenClass, Consumer<AbstractContainerScreen<?>> renderer) {
-        BACKGROUNDS.put(screenClass, renderer);
+    public static <T extends AbstractContainerScreen<?>> void register(Class<T> screen, Background<? super T> background) {
+        BACKGROUNDS.put(screen, (instance, graphics, partialTick, mouseX, mouseY) ->
+                background.render(screen.cast(instance), graphics, partialTick, mouseX, mouseY));
     }
 
-    public static boolean hasStasisBackground(AbstractContainerScreen<?> screen) {
-        return BACKGROUNDS.containsKey(screen.getClass());
-    }
-
-    public static void renderStasisBackground(AbstractContainerScreen<?> screen) {
-        Consumer<AbstractContainerScreen<?>> renderer = BACKGROUNDS.get(screen.getClass());
-        if (renderer != null) {
-            renderer.accept(screen);
+    /** Draws the background registered for {@code screen}. False if there is none. */
+    public static boolean render(AbstractContainerScreen<?> screen, GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        Background<AbstractContainerScreen<?>> background = BACKGROUNDS.get(screen.getClass());
+        if (background == null) {
+            return false;
         }
+        background.render(screen, graphics, partialTick, mouseX, mouseY);
+        return true;
     }
 }
