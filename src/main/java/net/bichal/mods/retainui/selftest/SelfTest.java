@@ -33,7 +33,7 @@ public final class SelfTest {
     static final Logger LOGGER = LoggerFactory.getLogger("RetainUI/SelfTest");
 
     private static final boolean ENABLED = Boolean.getBoolean("retainui.selftest");
-    private static final int SETTLE_TICKS = 50, TIMEOUT_TICKS = 20 * 600;
+    private static final int SETTLE_TICKS = 50, TIMEOUT_TICKS = 20 * 1800;
 
     private static final List<String> LINES = new ArrayList<>();
     private static List<Scenario> scenarios;
@@ -75,12 +75,25 @@ public final class SelfTest {
         } else if (scenarios == null) {
             TestWorld.freeze(mc);
             scenarios = selected();
+        } else if (index == scenarios.size()) {
+            survey(mc);
         } else if (!prepared) {
             scenarios.get(index).prepare(mc);
             prepared = true;
             waited = 0;
         } else {
             waited++;
+        }
+    }
+
+    private static void survey(Minecraft mc) {
+        try {
+            if (!Survey.tick(mc, directory(mc), LINES)) {
+                passed &= Survey.passed();
+                finish(mc);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -108,9 +121,7 @@ public final class SelfTest {
         }
         prepared = false;
         write(mc, "INCOMPLETE FAIL");
-        if (++index == scenarios.size()) {
-            finish(mc);
-        }
+        index++;
     }
 
     private static void guarded(Minecraft mc, Runnable step) {

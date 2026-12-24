@@ -207,7 +207,7 @@ final class Scenarios {
         player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Blocks.OAK_STAIRS, 7));
     }
 
-    private static void fullInventory(ServerPlayer player) {
+    static void fullInventory(ServerPlayer player) {
         allKindsOfItems(player);
         wearArmor(player);
         List<ItemLike> more = List.of(Items.BREAD, Blocks.STONE, Blocks.FURNACE, Items.IRON_INGOT, Blocks.OAK_LOG, Items.STICK,

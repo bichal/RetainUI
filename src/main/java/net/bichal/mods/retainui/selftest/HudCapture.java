@@ -1,6 +1,6 @@
 package net.bichal.mods.retainui.selftest;
 
-import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -17,100 +17,130 @@ import org.lwjgl.opengl.GL11;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.BitSet;
 import java.util.function.Consumer;
 
-/** Renders the HUD into an offscreen target, set up the way the game renders its GUI, over a flat grey. */
+/** Renders the GUI the way the game does, over a flat grey in place of the world. */
 final class HudCapture {
 
     private static final float BACKGROUND = 0.35f;
-    private static TextureTarget target;
 
     private HudCapture() {
     }
 
-    record Result(int differing, int maxDifference, int vanillaError, int retainedError) {
+    /**
+     * @param differing the pixels that do, numbered from the top left
+     * @param unsteady  how many pixels were left out, because two pictures without the mod differ in them already
+     */
+    record Result(BitSet differing, int width, int maxDifference, int unsteady, int vanillaError, int retainedError) {
 
         boolean pass() {
-            return differing == 0 && vanillaError == GL11.GL_NO_ERROR && retainedError == GL11.GL_NO_ERROR;
+            // An error that is there without the mod is another's.
+            return differing.isEmpty() && (retainedError == GL11.GL_NO_ERROR || vanillaError != GL11.GL_NO_ERROR);
         }
 
         String describe() {
-            return (pass() ? "PASS" : "FAIL") + " differingPixels=" + differing + " maxChannelDiff=" + maxDifference
-                    + " glError=" + vanillaError + "/" + retainedError;
+            return (pass() ? "PASS" : "FAIL") + " differingPixels=" + differing.cardinality() + " maxChannelDiff=" + maxDifference
+                    + (unsteady > 0 ? " unsteadyPixels=" + unsteady : "") + " glError=" + vanillaError + "/" + retainedError;
         }
     }
 
-    /** Both renders happen now, one after the other, so nothing but the renderer differs between them. */
+    /** What is drawn to be compared, with the mod or without. */
+    @FunctionalInterface
+    interface Content {
+        void draw(GuiGraphics graphics, boolean retained);
+    }
+
+    /** All renders happen now, one after the other, so nothing but the renderer differs between them. */
     static Result compare(Minecraft mc, Scenario scenario, Path directory, boolean sample) throws IOException {
-        String name = scenario.name();
-        Files.createDirectories(directory);
         // What is recorded now is out of date after it.
         render(mc, true, sample);
         scenario.meanwhile().accept(mc);
+        return compare(mc, scenario.name(), directory, gui(mc, sample));
+    }
+
+    static Result compare(Minecraft mc, String name, Path directory, Content content) throws IOException {
+        Files.createDirectories(directory);
         Files.deleteIfExists(directory.resolve(name + "-diff.png"));
         // Lets vanilla's HUD state (heart blink, displayed health) catch up before the first image.
-        render(mc, false, sample);
+        draw(mc, false, content);
         drainErrors();
-        render(mc, false, sample);
+        draw(mc, false, content);
         int vanillaError = drainErrors();
         try (NativeImage vanilla = read(mc)) {
-            vanilla.writeToFile(directory.resolve(name + "-vanilla.png"));
             // Twice in one tick: the second only repeats what the first recorded.
-            render(mc, true, sample);
-            render(mc, true, sample);
+            draw(mc, true, content);
+            draw(mc, true, content);
             int retainedError = drainErrors();
-            try (NativeImage retained = read(mc);
-                 NativeImage diff = new NativeImage(vanilla.getWidth(), vanilla.getHeight(), false)) {
-                retained.writeToFile(directory.resolve(name + "-retained.png"));
-                int differing = 0, max = 0;
-                for (int y = 0; y < vanilla.getHeight(); y++) {
-                    for (int x = 0; x < vanilla.getWidth(); x++) {
-                        int a = vanilla.getPixelRGBA(x, y), b = retained.getPixelRGBA(x, y);
-                        int difference = 0;
-                        for (int shift = 0; shift < 24; shift += 8) {
-                            difference = Math.max(difference, Math.abs((a >>> shift & 0xFF) - (b >>> shift & 0xFF)));
+            try (NativeImage retained = read(mc)) {
+                draw(mc, false, content);
+                drainErrors();
+                try (NativeImage again = read(mc);
+                     NativeImage diff = new NativeImage(vanilla.getWidth(), vanilla.getHeight(), false)) {
+                    BitSet differing = new BitSet();
+                    int max = 0, unsteady = 0;
+                    for (int y = 0; y < vanilla.getHeight(); y++) {
+                        for (int x = 0; x < vanilla.getWidth(); x++) {
+                            int before = vanilla.getPixelRGBA(x, y);
+                            int difference = difference(before, retained.getPixelRGBA(x, y));
+                            if (difference(before, again.getPixelRGBA(x, y)) != 0) {
+                                unsteady++;
+                                difference = 0;
+                            }
+                            differing.set(y * vanilla.getWidth() + x, difference != 0);
+                            max = Math.max(max, difference);
+                            diff.setPixelRGBA(x, y, difference == 0 ? (before >>> 2 & 0x3F3F3F) | 0xFF000000 : 0xFFFF00FF);
                         }
-                        differing += difference == 0 ? 0 : 1;
-                        max = Math.max(max, difference);
-                        diff.setPixelRGBA(x, y, difference == 0 ? (a >>> 2 & 0x3F3F3F) | 0xFF000000 : 0xFFFF00FF);
                     }
+                    vanilla.writeToFile(directory.resolve(name + "-vanilla.png"));
+                    retained.writeToFile(directory.resolve(name + "-retained.png"));
+                    if (!differing.isEmpty()) {
+                        diff.writeToFile(directory.resolve(name + "-diff.png"));
+                    }
+                    return new Result(differing, vanilla.getWidth(), max, unsteady, vanillaError, retainedError);
                 }
-                if (differing > 0) {
-                    diff.writeToFile(directory.resolve(name + "-diff.png"));
-                }
-                return new Result(differing, max, vanillaError, retainedError);
             }
         } finally {
             RetainedLayer.enabled = true;
-            mc.getMainRenderTarget().bindWrite(true);
         }
+    }
+
+    private static int difference(int a, int b) {
+        int difference = 0;
+        for (int shift = 0; shift < 24; shift += 8) {
+            difference = Math.max(difference, Math.abs((a >>> shift & 0xFF) - (b >>> shift & 0xFF)));
+        }
+        return difference;
     }
 
     static void render(Minecraft mc, boolean retained, boolean sample) {
-        RetainedLayer.enabled = retained;
-        draw(mc, gui -> {
-            mc.gui.render(gui, mc.getTimer());
-            if (sample) {
-                Sample.draw(gui, retained);
-            }
-            if (mc.screen != null) {
-                // Over a slot, if it is an inventory.
-                mc.screen.renderWithTooltip(gui, gui.guiWidth() / 2 + 3, gui.guiHeight() / 2 + 8, mc.getTimer().getGameTimeDeltaPartialTick(true));
-            }
-        });
+        draw(mc, retained, gui(mc, sample));
     }
 
-    private static void draw(Minecraft mc, Consumer<GuiGraphics> content) {
-        var window = mc.getWindow();
-        if (target == null || target.width != window.getWidth() || target.height != window.getHeight()) {
-            if (target != null) {
-                target.destroyBuffers();
+    /** The HUD, and the open screen over it. */
+    static Content gui(Minecraft mc, boolean sample) {
+        return (graphics, retained) -> {
+            mc.gui.render(graphics, mc.getTimer());
+            if (sample) {
+                Sample.draw(graphics, retained);
             }
-            target = new TextureTarget(window.getWidth(), window.getHeight(), true, Minecraft.ON_OSX);
-            target.setClearColor(BACKGROUND, BACKGROUND, BACKGROUND, 1);
-        }
-        target.clear(Minecraft.ON_OSX);
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            if (mc.screen != null) {
+                // The mouse is over a slot, if it is an inventory.
+                ClientHooks.drawScreen(mc.screen, graphics, graphics.guiWidth() / 2 + 3, graphics.guiHeight() / 2 + 8,
+                        mc.getTimer().getGameTimeDeltaTicks());
+            }
+        };
+    }
+
+    /** Into the game's own target, which mods may bind and vanilla blurs. The next frame draws over it. */
+    private static void draw(Minecraft mc, boolean retained, Content content) {
+        RetainedLayer.enabled = retained;
+        var window = mc.getWindow();
+        RenderTarget target = mc.getMainRenderTarget();
         target.bindWrite(true);
+        RenderSystem.clearColor(BACKGROUND, BACKGROUND, BACKGROUND, 1);
+        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.backupProjectionMatrix();
         float farPlane = ClientHooks.getGuiFarPlane();
         RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, (float) (window.getWidth() / window.getGuiScale()),
@@ -125,7 +155,7 @@ final class HudCapture {
         // Forget the vertex array vanilla believes is bound, so every render starts the same.
         BufferUploader.reset();
         GuiGraphics gui = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-        content.accept(gui);
+        content.draw(gui, retained);
         gui.flush();
         modelView.popMatrix();
         RenderSystem.applyModelViewMatrix();
@@ -133,6 +163,7 @@ final class HudCapture {
     }
 
     private static NativeImage read(Minecraft mc) {
+        RenderTarget target = mc.getMainRenderTarget();
         NativeImage image = new NativeImage(target.width, target.height, false);
         RenderSystem.bindTexture(target.getColorTextureId());
         image.downloadTexture(0, true);
