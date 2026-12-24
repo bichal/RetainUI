@@ -3,6 +3,7 @@ package net.bichal.mods.retainui.hud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 
 /** The items that look different in every frame, and not just in every tick. Glinting ones are Stasis's business. */
 public final class MovingItems {
@@ -17,7 +18,8 @@ public final class MovingItems {
 
     /** Whether the hotbar has one. That of a spectator is a menu which fades. */
     public static boolean inHotbar() {
-        if (!(Minecraft.getInstance().getCameraEntity() instanceof Player player) || player.isSpectator()) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gameMode.getPlayerMode() == GameType.SPECTATOR || !(mc.getCameraEntity() instanceof Player player)) {
             return true;
         }
         for (int slot = 0; slot < 9; slot++) {

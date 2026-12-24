@@ -1,8 +1,8 @@
 package net.bichal.mods.retainui.render;
 
+import net.bichal.mods.retainui.hud.HudState;
 import net.bichal.mods.retainui.hud.MovingItems;
 import net.bichal.mods.retainui.hud.RetainedLayer;
-import net.bichal.mods.stasis.Stasis;
 import net.bichal.mods.stasis.record.Recording;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,9 +33,8 @@ public final class SlotGrid {
 
     private static WeakReference<AbstractContainerScreen<?>> screen = new WeakReference<>(null);
     private static Recording recording = new Recording("");
-    private static int inputs;
-    /** Of the recording. */
-    private static int tick, reload, input;
+    /** The {@link HudState} it was recorded in. */
+    private static int state;
     private static boolean moves;
     /** In the frame under way. */
     private static boolean drawn;
@@ -48,11 +47,6 @@ public final class SlotGrid {
         synchronized (LEFT_ALONE) {
             LEFT_ALONE.add(screen);
         }
-    }
-
-    /** The mouse or a key did something, which may show in the slots before the next tick. */
-    public static void onInput() {
-        inputs++;
     }
 
     /** A container screen starts to draw itself. */
@@ -69,7 +63,9 @@ public final class SlotGrid {
         if (drawn) {
             return;
         }
-        if (moves || tick != Stasis.ticks() || reload != Stasis.reloads() || input != inputs) {
+        int now = HudState.current(graphics);
+        if (moves || state != now) {
+            state = now;
             record(current, drawing);
             if (recording.refused()) {
                 drawing.draw(graphics, slot);
@@ -89,7 +85,7 @@ public final class SlotGrid {
         }
         screen = new WeakReference<>(current);
         recording = new Recording("The slots of " + current.getClass().getName());
-        input = inputs - 1;
+        state = 0;
         return true;
     }
 
@@ -100,9 +96,6 @@ public final class SlotGrid {
     }
 
     private static void record(AbstractContainerScreen<?> current, SlotDrawing drawing) {
-        tick = Stasis.ticks();
-        reload = Stasis.reloads();
-        input = inputs;
         moves = false;
         var player = Minecraft.getInstance().player;
         recording.record(recorder -> {

@@ -4,6 +4,8 @@ import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.hud.MovingItems;
 import net.bichal.mods.retainui.hud.RetainedLayer;
 import net.bichal.mods.retainui.render.SlotGrid;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -21,12 +23,16 @@ public final class RetainUIHooks {
 
     /**
      * Those of vanilla that only change from one tick to the next. The others move with every frame (crosshair, boss
-     * bars, titles, action bar, jump and sleep overlays) or show frame times (F3).
+     * bars, titles, action bar, jump and sleep overlays) or are too small to matter.
      */
     private static final Map<ResourceLocation, BooleanSupplier> LAYERS = new LinkedHashMap<>();
 
     static {
         LAYERS.put(VanillaGuiLayers.HOTBAR, MovingItems::inHotbar);
+        LAYERS.put(VanillaGuiLayers.DEBUG_OVERLAY, () -> {
+            DebugScreenOverlay debug = Minecraft.getInstance().getDebugOverlay();
+            return debug.showFpsCharts() || debug.showNetworkCharts();
+        });
         for (ResourceLocation still : List.of(
                 VanillaGuiLayers.EXPERIENCE_BAR,
                 VanillaGuiLayers.PLAYER_HEALTH,

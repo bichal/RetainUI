@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -28,6 +29,7 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import net.neoforged.neoforge.client.ClientHooks;
 
 import java.util.List;
 
@@ -78,6 +80,10 @@ final class Scenarios {
             Scenario.server("sidebar", Scenarios::sidebar),
             new Scenario("player-list", Scenarios::sidebar, mc -> mc.options.keyPlayerList.setDown(true), false),
             new Scenario("inventory", Scenarios::items, mc -> mc.setScreen(new InventoryScreen(mc.player)), false),
+            Scenario.server("mouse-wheel", Scenarios::items).then(mc -> mc.player.getInventory().selected = 5),
+            new Scenario("click-in-inventory", Scenarios::items, mc -> mc.setScreen(new InventoryScreen(mc.player)), false)
+                    .then(mc -> clickSlot(mc, 37)),
+            new Scenario("debug-screen", player -> { }, mc -> mc.getDebugOverlay().toggleOverlay(), true).unsteady(),
             new Scenario("full-inventory", Scenarios::fullInventory, mc -> mc.setScreen(new InventoryScreen(mc.player)), true),
             new Scenario("benchmark", player -> {
                 wearArmor(player);
@@ -98,6 +104,9 @@ final class Scenarios {
         mc.options.hideGui = false;
         mc.options.keyPlayerList.setDown(false);
         mc.gui.getChat().clearMessages(true);
+        if (mc.getDebugOverlay().showDebugScreen()) {
+            mc.getDebugOverlay().toggleOverlay();
+        }
         mc.player.getInventory().selected = 0;
     }
 
@@ -230,6 +239,18 @@ final class Scenarios {
         horse.setHealth(17);
         player.serverLevel().addFreshEntity(horse);
         player.startRiding(horse, true);
+    }
+
+    /** As the mouse handler does it. */
+    private static void clickSlot(Minecraft mc, int index) {
+        var screen = (InventoryScreen) mc.screen;
+        Slot slot = screen.getMenu().slots.get(index);
+        double x = screen.getGuiLeft() + slot.x + 8, y = screen.getGuiTop() + slot.y + 8;
+        ClientHooks.onScreenMouseClickedPre(screen, x, y, 0);
+        screen.mouseClicked(x, y, 0);
+        if (slot.hasItem() || screen.getMenu().getCarried().isEmpty()) {
+            throw new IllegalStateException("The click did not take the item");
+        }
     }
 
     private static void chat(Minecraft mc) {

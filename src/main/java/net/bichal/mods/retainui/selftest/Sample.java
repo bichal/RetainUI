@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +31,10 @@ final class Sample {
     /** Inside a retained layer, which has to notice that this one repeats itself. */
     private static final LayeredDraw.Layer LAYER = new RetainedLayer(
             ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "sample"), new StasisLayer(Tree::new));
+
+    /** Items, one of them glinting and see-through, with something over it. */
+    private static final LayeredDraw.Layer TINTED = new RetainedLayer(
+            ResourceLocation.fromNamespaceAndPath(RetainUI.MOD_ID, "tinted"), (graphics, delta) -> tinted(graphics));
 
     private Sample() {
     }
@@ -50,6 +55,22 @@ final class Sample {
         }
         graphics.setColor(1, 1, 1, 1);
         pose.popPose();
+        if (retained) {
+            TINTED.render(graphics, DeltaTracker.ZERO);
+        } else {
+            tinted(graphics);
+        }
+    }
+
+    private static void tinted(GuiGraphics graphics) {
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        graphics.renderItem(new ItemStack(Items.APPLE), 200, 20);
+        graphics.setColor(1, 0.5f, 1, 0.4f);
+        graphics.renderItem(sword, 216, 20);
+        graphics.renderItem(new ItemStack(Items.BREAD), 232, 20);
+        graphics.setColor(1, 1, 1, 1);
+        graphics.fill(210, 30, 240, 34, 0x8000FF00);
     }
 
     private static void shapes(GuiGraphics graphics) {
@@ -81,7 +102,6 @@ final class Sample {
         Tree() {
             addChild(new Widget(Sample::shapes));
             addChild(text);
-            // Items cannot be repeated: this one is drawn every frame.
             addChild(new Widget(Sample::item));
         }
 

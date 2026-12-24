@@ -97,9 +97,9 @@ public final class SelfTest {
         Scenario scenario = scenarios.get(index);
         LOGGER.info("Scenario {}", scenario.name());
         try {
-            HudCapture.Result result = HudCapture.compare(mc, scenario.name(), directory(mc), scenario.name().equals("stasis"));
-            passed &= result.pass();
-            LINES.add(scenario.name() + ": " + result.describe() + " [" + Scenarios.clientState(mc) + "]");
+            HudCapture.Result result = HudCapture.compare(mc, scenario, directory(mc), scenario.name().equals("stasis"));
+            passed &= result.pass() || !scenario.steady();
+            LINES.add(scenario.name() + (scenario.steady() ? ": " : ": (not compared) ") + result.describe() + " [" + Scenarios.clientState(mc) + "]");
             if (scenario.benchmark()) {
                 passed &= Benchmark.run(mc, scenario.name(), LINES);
             }

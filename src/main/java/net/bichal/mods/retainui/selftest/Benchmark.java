@@ -2,7 +2,6 @@ package net.bichal.mods.retainui.selftest;
 
 import com.sun.management.ThreadMXBean;
 import net.bichal.mods.retainui.hud.RetainedLayer;
-import net.bichal.mods.retainui.render.SlotGrid;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 
@@ -32,7 +31,6 @@ final class Benchmark {
         void render(Minecraft mc) {
             if (this == RECORDED) {
                 RetainedLayer.recordAgain();
-                SlotGrid.onInput();
             }
             HudCapture.render(mc, this != VANILLA, false);
         }

@@ -41,8 +41,12 @@ final class HudCapture {
     }
 
     /** Both renders happen now, one after the other, so nothing but the renderer differs between them. */
-    static Result compare(Minecraft mc, String name, Path directory, boolean sample) throws IOException {
+    static Result compare(Minecraft mc, Scenario scenario, Path directory, boolean sample) throws IOException {
+        String name = scenario.name();
         Files.createDirectories(directory);
+        // What is recorded now is out of date after it.
+        render(mc, true, sample);
+        scenario.meanwhile().accept(mc);
         Files.deleteIfExists(directory.resolve(name + "-diff.png"));
         // Lets vanilla's HUD state (heart blink, displayed health) catch up before the first image.
         render(mc, false, sample);
@@ -90,7 +94,8 @@ final class HudCapture {
                 Sample.draw(gui, retained);
             }
             if (mc.screen != null) {
-                mc.screen.renderWithTooltip(gui, 0, 0, mc.getTimer().getGameTimeDeltaPartialTick(true));
+                // Over a slot, if it is an inventory.
+                mc.screen.renderWithTooltip(gui, gui.guiWidth() / 2 + 3, gui.guiHeight() / 2 + 8, mc.getTimer().getGameTimeDeltaPartialTick(true));
             }
         });
     }

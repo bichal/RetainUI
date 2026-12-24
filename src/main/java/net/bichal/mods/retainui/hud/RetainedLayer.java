@@ -24,7 +24,6 @@ public final class RetainedLayer implements LayeredDraw.Layer {
     private final LayeredDraw.Layer layer;
     private final Recording recording;
     private final BooleanSupplier moving;
-    /** What it shows changes with every frame for now, so it is recorded in every one. */
     private boolean moves;
 
     /** The {@link HudState} it was recorded in, and where the layers before it had left the two sides of the HUD. */
@@ -67,23 +66,29 @@ public final class RetainedLayer implements LayeredDraw.Layer {
         }
         Gui gui = Minecraft.getInstance().gui;
         int now = HudState.current(graphics);
-        if (moves || state != now || leftHeight != gui.leftHeight || rightHeight != gui.rightHeight) {
+        if (state != now || leftHeight != gui.leftHeight || rightHeight != gui.rightHeight) {
             state = now;
             moves = moving.getAsBoolean();
             leftHeight = gui.leftHeight;
             rightHeight = gui.rightHeight;
-            recording.record(recorder -> layer.render(recorder, delta));
-            if (recording.refused()) {
-                gui.leftHeight = leftHeight;
-                gui.rightHeight = rightHeight;
-                layer.render(graphics, delta);
-                return;
+            if (!moves) {
+                record(gui, delta);
             }
-            leftGrowth = gui.leftHeight - leftHeight;
-            rightGrowth = gui.rightHeight - rightHeight;
+        }
+        if (moves || recording.refused()) {
+            layer.render(graphics, delta);
+            return;
         }
         gui.leftHeight = leftHeight + leftGrowth;
         gui.rightHeight = rightHeight + rightGrowth;
         recording.draw(graphics);
+    }
+
+    private void record(Gui gui, DeltaTracker delta) {
+        recording.record(recorder -> layer.render(recorder, delta));
+        leftGrowth = gui.leftHeight - leftHeight;
+        rightGrowth = gui.rightHeight - rightHeight;
+        gui.leftHeight = leftHeight;
+        gui.rightHeight = rightHeight;
     }
 }

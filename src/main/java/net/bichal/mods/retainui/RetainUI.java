@@ -1,7 +1,7 @@
 package net.bichal.mods.retainui;
 
 import net.bichal.mods.retainui.api.RetainUIHooks;
-import net.bichal.mods.retainui.render.SlotGrid;
+import net.bichal.mods.retainui.hud.HudState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Puts a {@link net.bichal.mods.retainui.hud.RetainedLayer} around the layers of the HUD that can be repeated, and tells
- * the {@link SlotGrid} of container screens about input.
+ * {@link HudState} about input.
  */
 @Mod(value = RetainUI.MOD_ID, dist = Dist.CLIENT)
 public final class RetainUI {
@@ -26,16 +26,16 @@ public final class RetainUI {
         // Last, to go around what other mods put around them.
         modBus.addListener(EventPriority.LOWEST, RegisterGuiLayersEvent.class, RetainUIHooks::wrapLayers);
         // Before the screen gets to see them, which it does before the next frame. Canceled or not.
-        slotsFollow(ScreenEvent.MouseButtonPressed.Pre.class);
-        slotsFollow(ScreenEvent.MouseButtonReleased.Pre.class);
-        slotsFollow(ScreenEvent.MouseDragged.Pre.class);
-        slotsFollow(ScreenEvent.MouseScrolled.Pre.class);
-        slotsFollow(ScreenEvent.KeyPressed.Pre.class);
-        slotsFollow(ScreenEvent.KeyReleased.Pre.class);
-        slotsFollow(ScreenEvent.CharacterTyped.Pre.class);
+        showAtOnce(ScreenEvent.MouseButtonPressed.Pre.class);
+        showAtOnce(ScreenEvent.MouseButtonReleased.Pre.class);
+        showAtOnce(ScreenEvent.MouseDragged.Pre.class);
+        showAtOnce(ScreenEvent.MouseScrolled.Pre.class);
+        showAtOnce(ScreenEvent.KeyPressed.Pre.class);
+        showAtOnce(ScreenEvent.KeyReleased.Pre.class);
+        showAtOnce(ScreenEvent.CharacterTyped.Pre.class);
     }
 
-    private static <T extends ScreenEvent> void slotsFollow(Class<T> input) {
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, input, event -> SlotGrid.onInput());
+    private static <T extends ScreenEvent> void showAtOnce(Class<T> input) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, input, event -> HudState.changed());
     }
 }
