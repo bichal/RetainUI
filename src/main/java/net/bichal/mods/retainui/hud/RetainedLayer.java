@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * A layer of the HUD that runs once per tick, which is as often as what it shows can change, and is repeated from
  * video memory in the frames between. The layer itself does the drawing, with whatever other mods do to it, so there
@@ -21,6 +23,9 @@ public final class RetainedLayer implements LayeredDraw.Layer {
     private final ResourceLocation id;
     private final LayeredDraw.Layer layer;
     private final Recording recording;
+    private final BooleanSupplier moving;
+    /** What it shows changes with every frame for now, so it is recorded in every one. */
+    private boolean moves;
 
     /** The {@link HudState} it was recorded in, and where the layers before it had left the two sides of the HUD. */
     private int state;
@@ -29,8 +34,14 @@ public final class RetainedLayer implements LayeredDraw.Layer {
     private int leftGrowth, rightGrowth;
 
     public RetainedLayer(ResourceLocation id, LayeredDraw.Layer layer) {
+        this(id, layer, () -> false);
+    }
+
+    /** @param moving asked at least once per tick: whether the layer has to run in every frame until it says otherwise */
+    public RetainedLayer(ResourceLocation id, LayeredDraw.Layer layer, BooleanSupplier moving) {
         this.id = id;
         this.layer = layer;
+        this.moving = moving;
         recording = new Recording("The HUD layer " + id);
     }
 
@@ -56,8 +67,9 @@ public final class RetainedLayer implements LayeredDraw.Layer {
         }
         Gui gui = Minecraft.getInstance().gui;
         int now = HudState.current(graphics);
-        if (state != now || leftHeight != gui.leftHeight || rightHeight != gui.rightHeight) {
+        if (moves || state != now || leftHeight != gui.leftHeight || rightHeight != gui.rightHeight) {
             state = now;
+            moves = moving.getAsBoolean();
             leftHeight = gui.leftHeight;
             rightHeight = gui.rightHeight;
             recording.record(recorder -> layer.render(recorder, delta));

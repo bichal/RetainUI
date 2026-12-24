@@ -101,7 +101,7 @@ public final class SelfTest {
             passed &= result.pass();
             LINES.add(scenario.name() + ": " + result.describe() + " [" + Scenarios.clientState(mc) + "]");
             if (scenario.benchmark()) {
-                passed &= Benchmark.run(mc, LINES);
+                passed &= Benchmark.run(mc, scenario.name(), LINES);
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);

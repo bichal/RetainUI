@@ -51,6 +51,8 @@ final class TestWorld {
 
     static void freeze(Minecraft mc) {
         mc.options.pauseOnLostFocus = false;
+        // Its place is a matter of the clock, and there is time between two pictures.
+        mc.options.glintSpeed().set(0.0);
         mc.options.guiScale().set(GUI_SCALE);
         mc.resizeDisplay();
         server(mc, player -> {

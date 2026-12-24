@@ -2,6 +2,7 @@ package net.bichal.mods.retainui.selftest;
 
 import com.sun.management.ThreadMXBean;
 import net.bichal.mods.retainui.hud.RetainedLayer;
+import net.bichal.mods.retainui.render.SlotGrid;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 
@@ -10,7 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Cost of {@code Gui.render} on the render thread, in each {@link Mode}. */
+/** Cost of drawing the HUD, and the open screen over it, on the render thread, in each {@link Mode}. */
 final class Benchmark {
 
     private static final int ITERATIONS = Integer.getInteger("retainui.selftest.iterations", 2000);
@@ -31,13 +32,14 @@ final class Benchmark {
         void render(Minecraft mc) {
             if (this == RECORDED) {
                 RetainedLayer.recordAgain();
+                SlotGrid.onInput();
             }
             HudCapture.render(mc, this != VANILLA, false);
         }
     }
 
     /** False when a render left a GL error. */
-    static boolean run(Minecraft mc, List<String> out) {
+    static boolean run(Minecraft mc, String scenario, List<String> out) {
         for (Mode mode : Mode.values()) {
             for (int i = 0; i < ITERATIONS; i++) {
                 mode.render(mc);
@@ -48,7 +50,7 @@ final class Benchmark {
         // Alternating rounds, so a drift of the machine does not favour one side.
         for (int round = 1; round <= ROUNDS; round++) {
             for (Mode mode : Mode.values()) {
-                ok &= measure(mc, mode, round, out);
+                ok &= measure(mc, scenario, mode, round, out);
             }
         }
         RetainedLayer.enabled = true;
@@ -56,7 +58,7 @@ final class Benchmark {
         return ok;
     }
 
-    private static boolean measure(Minecraft mc, Mode mode, int round, List<String> out) {
+    private static boolean measure(Minecraft mc, String scenario, Mode mode, int round, List<String> out) {
         long[] wall = new long[ITERATIONS];
         long cpu = 0, allocated = 0;
         long thread = Thread.currentThread().threadId();
@@ -76,8 +78,8 @@ final class Benchmark {
         int error = HudCapture.drainErrors();
         Arrays.sort(wall);
         out.add(String.format(Locale.ROOT,
-                "benchmark round %d %s iterations=%d cpuMeanUs=%.1f wallMedianUs=%.1f wallP95Us=%.1f allocBytesPerFrame=%d glError=%d",
-                round, mode, ITERATIONS, cpu / 1e3 / ITERATIONS, wall[ITERATIONS / 2] / 1e3,
+                "%s round %d %s iterations=%d cpuMeanUs=%.1f wallMedianUs=%.1f wallP95Us=%.1f allocBytesPerFrame=%d glError=%d",
+                scenario, round, mode, ITERATIONS, cpu / 1e3 / ITERATIONS, wall[ITERATIONS / 2] / 1e3,
                 wall[ITERATIONS * 95 / 100] / 1e3, allocated / ITERATIONS, error));
         return error == GL11.GL_NO_ERROR;
     }

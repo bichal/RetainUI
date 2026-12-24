@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -61,6 +64,11 @@ final class Scenarios {
             experience("xp-partial", 0.37f),
             experience("xp-full", 1f),
             Scenario.server("items", Scenarios::items),
+            Scenario.server("all-kinds-of-items", Scenarios::allKindsOfItems),
+            Scenario.server("cooldown", player -> {
+                items(player);
+                player.getCooldowns().addCooldown(Items.APPLE, 200);
+            }),
             Scenario.server("effects", player -> {
                 effect(player, MobEffects.DIG_SPEED, 1);
                 effect(player, MobEffects.NIGHT_VISION, 0);
@@ -70,6 +78,7 @@ final class Scenarios {
             Scenario.server("sidebar", Scenarios::sidebar),
             new Scenario("player-list", Scenarios::sidebar, mc -> mc.options.keyPlayerList.setDown(true), false),
             new Scenario("inventory", Scenarios::items, mc -> mc.setScreen(new InventoryScreen(mc.player)), false),
+            new Scenario("full-inventory", Scenarios::fullInventory, mc -> mc.setScreen(new InventoryScreen(mc.player)), true),
             new Scenario("benchmark", player -> {
                 wearArmor(player);
                 food(player, 17);
@@ -100,6 +109,7 @@ final class Scenarios {
         }
         Scoreboard scoreboard = player.serverLevel().getScoreboard();
         List.copyOf(scoreboard.getObjectives()).forEach(scoreboard::removeObjective);
+        player.getCooldowns().removeCooldown(Items.APPLE);
         player.setGameMode(GameType.SURVIVAL);
         player.removeAllEffects();
         player.getInventory().clearContent();
@@ -170,6 +180,34 @@ final class Scenarios {
         scoreboard.getOrCreatePlayerScore(player, objective).set(42);
         scoreboard.setDisplayObjective(DisplaySlot.SIDEBAR, objective);
         scoreboard.setDisplayObjective(DisplaySlot.LIST, objective);
+    }
+
+    /** Flat, block, see-through, tinted, damaged, glinting, animated, and drawn by code of its own. */
+    private static void allKindsOfItems(ServerPlayer player) {
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        sword.setDamageValue(700);
+        ItemStack tunic = new ItemStack(Items.LEATHER_CHESTPLATE);
+        tunic.set(DataComponents.DYED_COLOR, new DyedItemColor(0x3377CC, true));
+        List<ItemStack> stacks = List.of(sword, new ItemStack(Blocks.RED_STAINED_GLASS, 3), new ItemStack(Blocks.CHEST, 5),
+                new ItemStack(Blocks.MAGMA_BLOCK, 64), tunic, new ItemStack(Items.COMPASS), new ItemStack(Blocks.OAK_LEAVES, 9),
+                new ItemStack(Items.SHIELD), new ItemStack(Blocks.RED_STAINED_GLASS_PANE, 2));
+        for (int slot = 0; slot < stacks.size(); slot++) {
+            player.getInventory().setItem(slot, stacks.get(slot));
+        }
+        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Blocks.OAK_STAIRS, 7));
+    }
+
+    private static void fullInventory(ServerPlayer player) {
+        allKindsOfItems(player);
+        wearArmor(player);
+        List<ItemLike> more = List.of(Items.BREAD, Blocks.STONE, Blocks.FURNACE, Items.IRON_INGOT, Blocks.OAK_LOG, Items.STICK,
+                Items.BUCKET, Blocks.CACTUS, Items.POTION, Blocks.SLIME_BLOCK, Items.ARROW, Blocks.RAIL, Blocks.ANVIL, Items.CLOCK);
+        for (int slot = 9; slot < 36; slot++) {
+            ItemStack stack = new ItemStack(more.get(slot % more.size()));
+            stack.setCount(Math.min(stack.getMaxStackSize(), slot));
+            player.getInventory().setItem(slot, stack);
+        }
     }
 
     private static void column(ServerLevel level, Block inside, Block wall) {
