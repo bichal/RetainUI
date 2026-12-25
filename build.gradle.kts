@@ -15,6 +15,7 @@ val modProps = extensions.getByType(BichalModExtension::class.java).props
 //
 //   xvfb-run ./gradlew :1.21.1:runSelftest [-PselftestScenarios=chat,horse] [-PselftestIterations=500]
 //       [-PselftestMods=<directories of jars, with commas>] [-PselftestSurvey=items,screens]
+//       [-PselftestSkip=<starts of the ids of blocks not to open>] [-PselftestExperimental=true]
 //
 // With mods, what moves by itself in vanilla does not count. The survey goes through every item there is, and the
 // screen of every block that has one.
@@ -58,7 +59,7 @@ neoForge {
         client()
         gameDirectory.set(selftestDirectory)
         systemProperty("retainui.selftest", "true")
-        listOf("Scenarios", "Iterations", "Survey").forEach { option ->
+        listOf("Scenarios", "Iterations", "Survey", "Skip", "Experimental").forEach { option ->
             (findProperty("selftest$option") as String?)?.let { systemProperty("retainui.selftest.${option.lowercase()}", it) }
         }
         programArguments.addAll("--width", "854", "--height", "480")

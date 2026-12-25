@@ -6,6 +6,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import net.bichal.mods.retainui.experimental.PausedFrame;
+import net.bichal.mods.retainui.experimental.ScreenSnapshot;
 import net.bichal.mods.retainui.hud.RetainedLayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,6 +26,9 @@ import java.util.function.Consumer;
 final class HudCapture {
 
     private static final float BACKGROUND = 0.35f;
+    /** With the experimental mode on. What is see-through is blended twice, and rounded twice. */
+    static final boolean EXPERIMENTAL = Boolean.getBoolean("retainui.selftest.experimental");
+    private static final int TOLERANCE = EXPERIMENTAL ? 3 : 0;
 
     private HudCapture() {
     }
@@ -54,6 +59,7 @@ final class HudCapture {
     /** All renders happen now, one after the other, so nothing but the renderer differs between them. */
     static Result compare(Minecraft mc, Scenario scenario, Path directory, boolean sample) throws IOException {
         // What is recorded now is out of date after it.
+        RetainedLayer.recordAgain();
         render(mc, true, sample);
         scenario.meanwhile().accept(mc);
         return compare(mc, scenario.name(), directory, gui(mc, sample));
@@ -87,6 +93,9 @@ final class HudCapture {
                                 unsteady++;
                                 difference = 0;
                             }
+                            if (difference <= TOLERANCE) {
+                                difference = 0;
+                            }
                             differing.set(y * vanilla.getWidth() + x, difference != 0);
                             max = Math.max(max, difference);
                             diff.setPixelRGBA(x, y, difference == 0 ? (before >>> 2 & 0x3F3F3F) | 0xFF000000 : 0xFFFF00FF);
@@ -94,6 +103,9 @@ final class HudCapture {
                     }
                     vanilla.writeToFile(directory.resolve(name + "-vanilla.png"));
                     retained.writeToFile(directory.resolve(name + "-retained.png"));
+                    if (unsteady > 0) {
+                        again.writeToFile(directory.resolve(name + "-again.png"));
+                    }
                     if (!differing.isEmpty()) {
                         diff.writeToFile(directory.resolve(name + "-diff.png"));
                     }
@@ -127,8 +139,9 @@ final class HudCapture {
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             if (mc.screen != null) {
                 // The mouse is over a slot, if it is an inventory.
-                ClientHooks.drawScreen(mc.screen, graphics, graphics.guiWidth() / 2 + 3, graphics.guiHeight() / 2 + 8,
-                        mc.getTimer().getGameTimeDeltaTicks());
+                int x = graphics.guiWidth() / 2 + 3, y = graphics.guiHeight() / 2 + 8;
+                ScreenSnapshot.draw(mc.screen, graphics, x, y, mc.getTimer().getGameTimeDeltaTicks(),
+                        (to, delta) -> ClientHooks.drawScreen(mc.screen, to, x, y, delta));
             }
         };
     }
@@ -160,6 +173,44 @@ final class HudCapture {
         modelView.popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.restoreProjectionMatrix();
+    }
+
+    /** @return what is wrong with how the frames of a paused game are drawn again, or null */
+    static String pausedFrames() {
+        Minecraft mc = Minecraft.getInstance();
+        int[] drawn = new int[1];
+        Runnable frame = () -> {
+            drawn[0]++;
+            fill(mc, 1, 0);
+        };
+        drainErrors();
+        RetainedLayer.recordAgain();
+        PausedFrame.draw(frame);
+        // As a mod that draws over the finished frame.
+        fill(mc, 0, 1);
+        PausedFrame.draw(frame);
+        if (drawn[0] != 1) {
+            return "it was drawn " + drawn[0] + " times";
+        }
+        try (NativeImage image = read(mc)) {
+            int pixel = image.getPixelRGBA(image.getWidth() / 2, image.getHeight() / 2) & 0xFFFFFF;
+            if (pixel != 0xFF) {
+                return "it shows " + Integer.toHexString(pixel);
+            }
+        }
+        RetainedLayer.recordAgain();
+        PausedFrame.draw(frame);
+        if (drawn[0] != 2) {
+            return "it was not drawn after an input";
+        }
+        int error = drainErrors();
+        return error == GL11.GL_NO_ERROR ? null : "glError=" + error;
+    }
+
+    private static void fill(Minecraft mc, float red, float green) {
+        mc.getMainRenderTarget().bindWrite(true);
+        RenderSystem.clearColor(red, green, 0, 1);
+        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
     private static NativeImage read(Minecraft mc) {

@@ -1,5 +1,6 @@
 package net.bichal.mods.retainui.selftest;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.hud.RetainedLayer;
@@ -40,6 +41,8 @@ final class Sample {
     }
 
     static void draw(GuiGraphics graphics, boolean retained) {
+        // Other mods may leave it off.
+        RenderSystem.enableDepthTest();
         var pose = graphics.pose();
         pose.pushPose();
         // Neither the place nor the size it was baked at.

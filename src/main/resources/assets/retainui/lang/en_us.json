@@ -1,0 +1,18 @@
+{
+  "retainui.configuration.title": "RetainUI",
+  "retainui.configuration.section.retainui.client.toml": "RetainUI",
+  "retainui.configuration.section.retainui.client.toml.title": "RetainUI",
+  "retainui.configuration.experimental": "Experimental",
+  "retainui.configuration.experimental.button": "Open",
+  "retainui.configuration.experimental.tooltip": "Much faster, less fluid, and not certain to look right with every mod.",
+  "retainui.configuration.snapshots": "Pictures of the HUD and screens",
+  "retainui.configuration.snapshots.tooltip": "Shows the whole HUD and whole screens, those of other mods too, from pictures taken a few times per second. Much faster, but what moves in them does so in steps, and with some mods it may look wrong.",
+  "retainui.configuration.hudPerSecond": "HUD, per second",
+  "retainui.configuration.hudPerSecond.tooltip": "Pictures of the HUD per second. Health, food, the selected slot and the like show at once.",
+  "retainui.configuration.screensPerSecond": "Screens, per second",
+  "retainui.configuration.screensPerSecond.tooltip": "Pictures of the open screen per second while nobody touches it. Clicks and keys show at once.",
+  "retainui.configuration.screensPerSecondWithMouse": "Screens with the mouse moving, per second",
+  "retainui.configuration.screensPerSecondWithMouse.tooltip": "The same while the mouse moves over it.",
+  "retainui.configuration.pausedPerSecond": "Paused game, per second",
+  "retainui.configuration.pausedPerSecond.tooltip": "Whole frames per second, the world included, while the game is paused and nobody touches anything."
+}

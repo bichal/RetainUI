@@ -15,6 +15,9 @@ import java.lang.ref.WeakReference;
 public final class HudState {
 
     private static int number;
+    /** The {@link #moment} of it. */
+    private static int moment;
+    private static int moments;
     private static boolean known;
     private static int tick, reload, change;
     private static int changes;
@@ -36,6 +39,7 @@ public final class HudState {
     /** Has the present state count as another one. */
     static void forget() {
         known = false;
+        changes++;
     }
 
     /** The mouse wheel turns it at any time. */
@@ -45,20 +49,38 @@ public final class HudState {
 
     /** The number of the present state: the same as before if nothing changed, and never one of an older state. */
     public static int current(GuiGraphics graphics) {
+        int now = moment(graphics);
+        if (!known || tick != Stasis.ticks() || moment != now) {
+            known = true;
+            tick = Stasis.ticks();
+            moment = now;
+            number++;
+        }
+        return number;
+    }
+
+    /** The same without the tick: it only changes for what has to show at once. */
+    public static int moment(GuiGraphics graphics) {
+        return moment(graphics.guiWidth(), graphics.guiHeight());
+    }
+
+    public static int moment() {
+        var window = Minecraft.getInstance().getWindow();
+        return moment(window.getGuiScaledWidth(), window.getGuiScaledHeight());
+    }
+
+    private static int moment(int nowWidth, int nowHeight) {
         Minecraft mc = Minecraft.getInstance();
-        if (known && tick == Stasis.ticks() && reload == Stasis.reloads() && change == changes
-                && width == graphics.guiWidth() && height == graphics.guiHeight()
+        if (reload == Stasis.reloads() && change == changes && width == nowWidth && height == nowHeight
                 && hidden == mc.options.hideGui && listingPlayers == mc.options.keyPlayerList.isDown()
                 && debugging == mc.getDebugOverlay().showDebugScreen() && selectedSlot == selectedSlot(mc)
                 && screen.refersTo(mc.screen) && camera.refersTo(mc.cameraEntity)) {
-            return number;
+            return moments;
         }
-        known = true;
-        tick = Stasis.ticks();
         reload = Stasis.reloads();
         change = changes;
-        width = graphics.guiWidth();
-        height = graphics.guiHeight();
+        width = nowWidth;
+        height = nowHeight;
         hidden = mc.options.hideGui;
         listingPlayers = mc.options.keyPlayerList.isDown();
         debugging = mc.getDebugOverlay().showDebugScreen();
@@ -69,6 +91,6 @@ public final class HudState {
         if (!camera.refersTo(mc.cameraEntity)) {
             camera = new WeakReference<>(mc.cameraEntity);
         }
-        return ++number;
+        return ++moments;
     }
 }

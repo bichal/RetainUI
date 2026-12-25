@@ -2,7 +2,12 @@ package net.bichal.mods.retainui.selftest;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.ShareToLanScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -84,6 +89,16 @@ final class Scenarios {
             new Scenario("click-in-inventory", Scenarios::items, mc -> mc.setScreen(new InventoryScreen(mc.player)), false)
                     .then(mc -> clickSlot(mc, 37)),
             new Scenario("debug-screen", player -> { }, mc -> mc.getDebugOverlay().toggleOverlay(), true).unsteady(),
+            new Scenario("creative-inventory", player -> player.setGameMode(GameType.CREATIVE), mc -> mc.setScreen(
+                    new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true)), false),
+            Scenario.client("advancements", mc -> mc.setScreen(new AdvancementsScreen(mc.player.connection.getAdvancements()))),
+            Scenario.client("chat-screen", mc -> mc.setScreen(new ChatScreen("/gamemode "))),
+            Scenario.client("options", mc -> mc.setScreen(new OptionsScreen(new ShareToLanScreen(null), mc.options))),
+            Scenario.client("title", mc -> {
+                mc.gui.setTitle(Component.literal("Title"));
+                mc.gui.setSubtitle(Component.literal("Subtitle").withStyle(ChatFormatting.YELLOW));
+                mc.gui.setOverlayMessage(Component.literal("Action bar"), false);
+            }),
             new Scenario("full-inventory", Scenarios::fullInventory, mc -> mc.setScreen(new InventoryScreen(mc.player)), true),
             new Scenario("benchmark", player -> {
                 wearArmor(player);
@@ -104,6 +119,8 @@ final class Scenarios {
         mc.options.hideGui = false;
         mc.options.keyPlayerList.setDown(false);
         mc.gui.getChat().clearMessages(true);
+        mc.gui.clear();
+        mc.gui.resetTitleTimes();
         if (mc.getDebugOverlay().showDebugScreen()) {
             mc.getDebugOverlay().toggleOverlay();
         }

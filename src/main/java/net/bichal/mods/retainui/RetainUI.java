@@ -1,13 +1,18 @@
 package net.bichal.mods.retainui;
 
 import net.bichal.mods.retainui.api.RetainUIHooks;
+import net.bichal.mods.retainui.experimental.Experimental;
 import net.bichal.mods.retainui.hud.HudState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,7 +27,9 @@ public final class RetainUI {
     public static final String MOD_ID = "retainui";
     public static final Logger LOGGER = LoggerFactory.getLogger("RetainUI");
 
-    public RetainUI(IEventBus modBus) {
+    public RetainUI(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, Experimental.SPEC);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         // Last, to go around what other mods put around them.
         modBus.addListener(EventPriority.LOWEST, RegisterGuiLayersEvent.class, RetainUIHooks::wrapLayers);
         // Before the screen gets to see them, which it does before the next frame. Canceled or not.

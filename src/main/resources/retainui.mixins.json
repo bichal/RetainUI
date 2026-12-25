@@ -5,7 +5,11 @@
   "compatibilityLevel": "${java}",
   "client": [
     "AbstractContainerScreenMixin",
-    "ClientPacketListenerMixin"
+    "ClientPacketListenerMixin",
+    "GameRendererMixin",
+    "GlStateManagerMixin",
+    "GuiLayerManagerMixin",
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -57,7 +57,7 @@ final class Benchmark {
     }
 
     private static boolean measure(Minecraft mc, String scenario, Mode mode, int round, List<String> out) {
-        long[] wall = new long[ITERATIONS];
+        long[] wall = new long[ITERATIONS], drawn = new long[ITERATIONS];
         long cpu = 0, allocated = 0;
         long thread = Thread.currentThread().threadId();
         HudCapture.drainErrors();
@@ -70,15 +70,17 @@ final class Benchmark {
             wall[i] = System.nanoTime() - start;
             cpu += THREADS.getCurrentThreadCpuTime() - cpuStart;
             allocated += THREADS.getThreadAllocatedBytes(thread) - bytes;
-            // Outside the timing: the software rasterizer's work must not pile up.
+            // Until all of it is drawn. It must not pile up either.
             GL11.glFinish();
+            drawn[i] = System.nanoTime() - start;
         }
         int error = HudCapture.drainErrors();
         Arrays.sort(wall);
+        Arrays.sort(drawn);
         out.add(String.format(Locale.ROOT,
-                "%s round %d %s iterations=%d cpuMeanUs=%.1f wallMedianUs=%.1f wallP95Us=%.1f allocBytesPerFrame=%d glError=%d",
+                "%s round %d %s iterations=%d cpuMeanUs=%.1f wallMedianUs=%.1f wallP95Us=%.1f drawnMedianUs=%.1f allocBytesPerFrame=%d glError=%d",
                 scenario, round, mode, ITERATIONS, cpu / 1e3 / ITERATIONS, wall[ITERATIONS / 2] / 1e3,
-                wall[ITERATIONS * 95 / 100] / 1e3, allocated / ITERATIONS, error));
+                wall[ITERATIONS * 95 / 100] / 1e3, drawn[ITERATIONS / 2] / 1e3, allocated / ITERATIONS, error));
         return error == GL11.GL_NO_ERROR;
     }
 }

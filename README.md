@@ -20,6 +20,30 @@ the game that draws them; only less often. Built on [Stasis API](https://github.
 The crosshair, boss bars and titles are vanilla's as ever: they move with every frame. F3 is refreshed twenty times a
 second, except while it has charts.
 
+## 🧪 Experimental mode
+
+Off by default. In the mod list, *RetainUI → Config → Experimental*, or `config/retainui-client.toml`:
+
+| Setting | What it does |
+|---|---|
+| **`snapshots`** | Turns it on. The whole HUD and whole screens, those of other mods too, are shown from pictures taken a few times per second. While the game is paused, so is everything else |
+| **`hudPerSecond`** (10) | Health, food, the selected slot, picked up items and opened screens still show at once |
+| **`screensPerSecond`** (15) | While nobody touches the screen. Clicks and keys show at once |
+| **`screensPerSecondWithMouse`** (60) | While the mouse moves over it |
+| **`pausedPerSecond`** (15) | Whole frames while a paused game is left alone |
+
+What moves in the HUD or in a screen moves in steps: glint, minimaps, the player in the inventory, and the world behind a
+screen that blurs it. A layer or screen that cannot be in a picture, because it inverts what is behind it, fails, or reads
+the screen, is found out and drawn in every frame again. If the graphics card cannot take pictures at all, the mode turns
+itself off until the next start. One thing may still look wrong without being found out: a mod that goes around the game's
+own rendering code.
+
+## 🤝 With other mods
+
+Tried with more than a hundred mods that change or add interfaces, and with the usual performance mods. Layers and screens
+of other mods work as without RetainUI, and only the experimental mode makes them cheaper. With Sodium, some blocks with
+slanted faces are shaded in the hotbar and in slots as vanilla does it, not as Sodium does.
+
 ## 📋 Requirements
 
 | | |
@@ -48,8 +72,10 @@ git clone https://github.com/bichal/BichalBuildLogic.git bichal-build-logic
 cd RetainUI && ./gradlew buildAndCollect
 ```
 
-`xvfb-run ./gradlew :1.21.1:runSelftest` opens a game, compares the HUD with and without the mod pixel by pixel in more
-than twenty situations, and times both. The report and the pictures go to `versions/1.21.1/run-selftest`.
+`xvfb-run ./gradlew :1.21.1:runSelftest` opens a game, compares it with and without the mod pixel by pixel in some thirty
+situations, and times both. The report and the pictures go to `versions/1.21.1/run-selftest`. `-PselftestMods=<directory>`
+loads the jars in it, `-PselftestSurvey=items,screens` also goes through every item and the screen of every block, and
+`-PselftestExperimental=true` tests the experimental mode. `-PselftestSkip=` takes the starts of the ids of blocks not to open.
 
 ## Releasing
 

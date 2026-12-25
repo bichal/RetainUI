@@ -1,0 +1,18 @@
+{
+  "retainui.configuration.title": "RetainUI",
+  "retainui.configuration.section.retainui.client.toml": "RetainUI",
+  "retainui.configuration.section.retainui.client.toml.title": "RetainUI",
+  "retainui.configuration.experimental": "Experimental",
+  "retainui.configuration.experimental.button": "Abrir",
+  "retainui.configuration.experimental.tooltip": "Mucho más rápido, menos fluido y sin garantía de verse bien con todos los mods.",
+  "retainui.configuration.snapshots": "Imágenes del HUD y las pantallas",
+  "retainui.configuration.snapshots.tooltip": "Muestra todo el HUD y las pantallas enteras, también los de otros mods, a partir de imágenes tomadas unas pocas veces por segundo. Es mucho más rápido, pero lo que se mueve en ellas va a saltos, y con algunos mods puede verse mal.",
+  "retainui.configuration.hudPerSecond": "HUD, por segundo",
+  "retainui.configuration.hudPerSecond.tooltip": "Imágenes del HUD por segundo. La vida, el hambre, la ranura elegida y cosas así se ven al instante.",
+  "retainui.configuration.screensPerSecond": "Pantallas, por segundo",
+  "retainui.configuration.screensPerSecond.tooltip": "Imágenes por segundo de la pantalla abierta mientras nadie la toca. Los clics y las teclas se ven al instante.",
+  "retainui.configuration.screensPerSecondWithMouse": "Pantallas con el ratón en movimiento, por segundo",
+  "retainui.configuration.screensPerSecondWithMouse.tooltip": "Lo mismo mientras el ratón se mueve por ella.",
+  "retainui.configuration.pausedPerSecond": "Juego en pausa, por segundo",
+  "retainui.configuration.pausedPerSecond.tooltip": "Fotogramas enteros por segundo, mundo incluido, mientras el juego está en pausa y nadie toca nada."
+}

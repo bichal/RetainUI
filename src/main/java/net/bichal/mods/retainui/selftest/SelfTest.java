@@ -2,6 +2,7 @@ package net.bichal.mods.retainui.selftest;
 
 import net.bichal.mods.retainui.RetainUI;
 import net.bichal.mods.retainui.api.RetainUIHooks;
+import net.bichal.mods.retainui.experimental.Experimental;
 import net.bichal.mods.retainui.hud.RetainedLayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -38,7 +39,7 @@ public final class SelfTest {
     private static final List<String> LINES = new ArrayList<>();
     private static List<Scenario> scenarios;
     private static int ticks, index, waited;
-    private static boolean opening, prepared, passed = true, done;
+    private static boolean opening, prepared, paused, passed = true, done;
 
     private SelfTest() {
     }
@@ -66,7 +67,10 @@ public final class SelfTest {
             fail("timed out after " + TIMEOUT_TICKS + " ticks");
             finish(mc);
         } else if (mc.level == null) {
-            if (!opening && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+            if (scenarios != null) {
+                fail("thrown out of the world");
+                finish(mc);
+            } else if (!opening && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
                 opening = true;
                 TestWorld.open(mc);
             }
@@ -74,7 +78,12 @@ public final class SelfTest {
             waited = 0;
         } else if (scenarios == null) {
             TestWorld.freeze(mc);
+            if (HudCapture.EXPERIMENTAL) {
+                Experimental.force();
+            }
             scenarios = selected();
+        } else if (index == scenarios.size() && HudCapture.EXPERIMENTAL && !paused) {
+            pause(mc);
         } else if (index == scenarios.size()) {
             survey(mc);
         } else if (!prepared) {
@@ -86,9 +95,27 @@ public final class SelfTest {
         }
     }
 
+    /** Pauses the game, which takes a frame or two, and has frames drawn into it. */
+    private static void pause(Minecraft mc) {
+        if (!mc.isPaused()) {
+            if (mc.screen == null || !mc.screen.isPauseScreen()) {
+                mc.setScreen(null);
+                mc.pauseGame(false);
+            }
+            return;
+        }
+        String wrong = HudCapture.pausedFrames();
+        LINES.add("paused-frames: " + (wrong == null ? "PASS" : "FAIL " + wrong));
+        passed &= wrong == null;
+        paused = true;
+        mc.setScreen(null);
+    }
+
     private static void survey(Minecraft mc) {
         try {
-            if (!Survey.tick(mc, directory(mc), LINES)) {
+            boolean more = Survey.tick(mc, directory(mc), LINES);
+            write(mc, "INCOMPLETE FAIL");
+            if (!more) {
                 passed &= Survey.passed();
                 finish(mc);
             }
