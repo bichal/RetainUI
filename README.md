@@ -1,58 +1,84 @@
 # RetainUI
 
-Draws the HUD and the items in inventories once per tick, and repeats them from video memory in the frames between. They look the same, because it is
-the game that draws them; only less often. Built on [Stasis API](https://github.com/bichal/StasisAPI).
+<p align="center">
+<img src="https://img.shields.io/badge/Minecraft-1.21.1-3c8527?style=for-the-badge" alt="Minecraft 1.21.1">
+<img src="https://img.shields.io/badge/NeoForge-Client_only-e8710a?style=for-the-badge" alt="NeoForge, client only">
+<img src="https://img.shields.io/badge/Type-Optimization-7c3aed?style=for-the-badge" alt="Optimization">
+</p>
 
----
+> **RetainUI makes the interface cheaper to draw.** Minecraft draws every heart, item and line of text again in every
+> frame, even if nothing changed. RetainUI has it draw them once per tick, 20 times a second, and repeats the result in
+> the frames between. It looks the same, because it is still the game that draws it.
 
-## ✨ Features
+## 📦 Requirements
 
-| Feature | What it does |
-|---|---|
-| **Fourteen layers** | Hotbar, health, armor, food, air, mount health, experience bar and level, held item name, effects, scoreboard, chat, player list and F3 |
-| **Container slots** | The items of any inventory, chest or machine, which vanilla draws one by one, each with calls of its own. Clicks, keys and what the server sends show in the next frame |
-| **Nothing reimplemented** | Vanilla's own code draws each layer, with whatever resource packs and other mods change in it: item models, absorption, poison, hardcore hearts, chat colors, fonts |
-| **One draw call per layer** | Vanilla makes one for every heart, drumstick, item and piece of text, in every frame |
-| **No delay you can see** | A change shows on the next tick, at most a twentieth of a second later. The window size, F1, the mouse wheel, the player list key and opened screens count at once |
-| **What moves, moves** | Enchanted items glint, and items that are cooling down or were just picked up are drawn in every frame |
-| **Steps aside** | A layer that cannot be repeated, because a mod draws in it some other way or a resource pack has its own text shaders, is left as it was |
+- 🟩 **Minecraft:** 1.21.1
+- 🔶 **Loader:** NeoForge 21.1
+- 📚 **Needs:** [Stasis API](https://github.com/bichal/StasisAPI)
+- ☕ **Java:** 21, which the official launcher already brings
+- 🖥️ **Where:** only on your client. You can join any server with it.
 
-The crosshair, boss bars and titles are vanilla's as ever: they move with every frame. F3 is refreshed twenty times a
-second, except while it has charts.
+## ⚡ What gets cheaper
+
+- ❤️ **The HUD.** Hotbar, health, armor, food, air, mount health, experience, held item name, effects, scoreboard, chat
+  and player list.
+- 🎒 **Inventories.** The items in chests, machines and any other container.
+- 🔍 **F3.** The text of the debug screen, except while it shows charts.
+
+There is nothing to set up. The crosshair, boss bars and titles stay as they are, because they move in every frame.
+
+## 👀 It looks the same
+
+- ✅ Clicks, keys, the mouse wheel and opened screens show at once. Everything else shows on the next tick, at most a
+  twentieth of a second later.
+- ✅ Enchanted items still glint, and items on cooldown still move smoothly.
+- ✅ Resource packs work: the game's own code draws everything, with whatever they change in it.
+- ✅ A part that cannot be repeated, because another mod draws it in a way of its own, is drawn in every frame, as
+  without RetainUI.
+
+## 🏁 How fast
+
+Processor time to draw one frame of the interface, in milliseconds, when it is repeated:
+
+| | Vanilla | RetainUI | Experimental mode |
+|---|---|---|---|
+| HUD | 1.16 | **0.34** | **0.15** |
+| Full inventory | 2.81 | **1.23** | **0.35** |
+| F3 | 1.20 | **0.51** | **0.19** |
+
+The frames that do draw the interface anew cost more than that. How many FPS you gain depends on your computer: the
+more frames it draws and the more the processor holds it back, the more it helps. If the world is what slows your game
+down, you will notice little.
+
+Minecraft 1.21.1 without other mods, December 2026, on a shared 4-core cloud machine without a graphics card.
 
 ## 🧪 Experimental mode
 
-Off by default. In the mod list, *RetainUI → Config → Experimental*, or `config/retainui-client.toml`:
+Off by default, for those who want to go much further. It takes pictures of the whole HUD and of whole screens, **those of
+other mods too**, a few times per second, and shows them in the frames between.
 
-| Setting | What it does |
-|---|---|
-| **`snapshots`** | Turns it on. The whole HUD and whole screens, those of other mods too, are shown from pictures taken a few times per second. While the game is paused, so is everything else |
-| **`hudPerSecond`** (10) | Health, food, the selected slot, picked up items and opened screens still show at once |
-| **`screensPerSecond`** (15) | While nobody touches the screen. Clicks and keys show at once |
-| **`screensPerSecondWithMouse`** (60) | While the mouse moves over it |
-| **`pausedPerSecond`** (15) | Whole frames while a paused game is left alone |
+- **What you gain:** in a pack full of mods, their bars and screens get cheaper too.
+- **What you lose:** what moves in the interface moves in steps, like glint or your character in the inventory.
+  Health, food, clicks and keys still show at once.
+- **What may go wrong:** what does not work from a picture is usually noticed and drawn as always, but some mod may
+  look wrong. If it does, turn the mode off.
 
-What moves in the HUD or in a screen moves in steps: glint, minimaps, the player in the inventory, and the world behind a
-screen that blurs it. A layer or screen that cannot be in a picture, because it inverts what is behind it, fails, or reads
-the screen, is found out and drawn in every frame again. If the graphics card cannot take pictures at all, the mode turns
-itself off until the next start. One thing may still look wrong without being found out: a mod that goes around the game's
-own rendering code.
+Turn it on in *Mods → RetainUI → Config → Experimental*, or with `snapshots` in `config/retainui-client.toml`. How many
+pictures it takes per second is set there too:
+
+| Setting | Default | For |
+|---|---|---|
+| `hudPerSecond` | 10 | the HUD |
+| `screensPerSecond` | 15 | an open screen that nobody touches |
+| `screensPerSecondWithMouse` | 60 | an open screen while the mouse moves |
+| `pausedPerSecond` | 15 | everything, while the game is paused |
 
 ## 🤝 With other mods
 
-Tried with more than a hundred mods that change or add interfaces, and with the usual performance mods. Layers and screens
-of other mods work as without RetainUI, and only the experimental mode makes them cheaper. With Sodium, some blocks with
-slanted faces are shaded in the hotbar and in slots as vanilla does it, not as Sodium does.
+Tested with more than a hundred mods that add or change interfaces, and with performance mods such as Sodium, Iris and
+ImmediatelyFast. Something looks wrong? [Tell me](https://github.com/bichal/RetainUI/issues), with the list of your mods.
 
-## 📋 Requirements
-
-| | |
-|---|---|
-| **Minecraft** | 1.21.1 |
-| **Loader** | NeoForge 21.1.x |
-| **Java** | 21+ |
-| **Needs** | [Stasis API](https://github.com/bichal/StasisAPI) |
-| **Side** | Client only |
+With Sodium, some blocks with slanted faces are shaded in slots as vanilla does it, not as Sodium does.
 
 <!-- publish:off -->
 
