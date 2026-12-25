@@ -1,4 +1,4 @@
-# RetainUI
+![RetainUI](./docs/media/banner.png)
 
 <p align="center">
 <img src="https://img.shields.io/badge/Minecraft-1.21.1-3c8527?style=for-the-badge" alt="Minecraft 1.21.1">

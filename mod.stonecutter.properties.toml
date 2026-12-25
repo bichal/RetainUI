@@ -13,7 +13,9 @@ authors = "Bichal"
 description = "Makes the HUD, F3 and inventories cheaper to draw: they are drawn once per tick and repeated in the frames between. They look the same. Client-side only, needs Stasis API."
 side = "CLIENT"
 issues = "https://github.com/bichal/RetainUI/issues"
-banner = ""
+# Packed into the jar: banner (wide) is for NeoForge's mod list. The README and the sites use the same files.
+icon = "docs/media/logo.png"
+banner = "docs/media/banner.png"
 
 # Resolved from mavenLocal() first (publishToMavenLocal in StasisAPI), then from `maven`.
 [depends_on.stasis]

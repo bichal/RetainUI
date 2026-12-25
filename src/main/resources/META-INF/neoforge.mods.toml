@@ -10,6 +10,7 @@ config = "retainui.mixins.json"
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
+logoFile = "${mod_banner}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 # Client-only: servers never have it, so the server list should not flag it.
