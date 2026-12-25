@@ -38,7 +38,8 @@ server_side = "unsupported"
 [publish.dependencies.stasis]
 type = "required"
 modrinth = "R8GqGJp6"
-curseforge = "stasisapi"
+# CurseForge refuses a relation to a project it has not approved yet: put this back once Stasis API is.
+# curseforge = "stasisapi"
 github = "bichal/StasisAPI"
 
 [stonecutter]
