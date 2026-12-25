@@ -38,7 +38,7 @@ server_side = "unsupported"
 [publish.dependencies.stasis]
 type = "required"
 modrinth = "R8GqGJp6"
-curseforge = "stasis-api"
+curseforge = "stasisapi"
 github = "bichal/StasisAPI"
 
 [stonecutter]
